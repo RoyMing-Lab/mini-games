@@ -1293,6 +1293,7 @@
         var res = scoreCard();
         var bonus = card.bonus;
         var combo = comboRate(streak);
+        var streakBefore = streak;
         var totalMult = res.total * bonus * (1 + combo);
         var payout = Math.floor(bet * totalMult + 1e-6);
 
@@ -1365,11 +1366,11 @@
 
         var kind = res.jack ? 'jack' : (bigMult >= 15 ? 'big' : (win ? 'win' : 'lose'));
         setTimeout(function () {
-            showResult(res, bonus, combo, totalMult, payout, kind);
+            showResult(res, bonus, combo, totalMult, payout, kind, streakBefore);
         }, turbo ? 160 : 700);
     }
 
-    function showResult(res, bonus, combo, totalMult, payout, kind) {
+    function showResult(res, bonus, combo, totalMult, payout, kind, streakBefore) {
         var banner = $('resBanner');
         banner.className = 'resBanner ' + kind;
         if (kind === 'jack') banner.textContent = '🎰 GOLD 777 JACKPOT';
@@ -1392,7 +1393,9 @@
         $('resBet').textContent = fmt(bet) + '칩';
         $('resLineMult').textContent = res.total ? 'x' + res.total : '-';
         $('resBonus').textContent = '×' + bonus;
-        $('resCombo').textContent = combo ? '+' + Math.round(combo * 100) + '% (' + streak + '연승)' : '-';
+        $('resCombo').textContent = (combo && payout > 0)
+            ? '+' + Math.round(combo * 100) + '% · ' + (streakBefore + 1) + '연승'
+            : '-';
         $('resTotalMult').textContent = totalMult ? fmtMult(totalMult) : '-';
         $('resPay').textContent = fmt(payout) + '칩';
         var net = $('resNet');
