@@ -154,11 +154,11 @@
     .bonusText { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
     .bonusText b { font-size: 0.64rem; font-weight: 900; color: var(--gold2); letter-spacing: 0.3px; }
     .bonusText span { font-size: 0.46rem; color: var(--sub); }
-    #bonusScratch { width: 74px; height: 46px; flex-shrink: 0; }
-    #bonusScratch .scell { height: 46px; border-radius: 9px; }
+    #bonusScratch { width: 80px; height: 48px; flex-shrink: 0; }
+    #bonusScratch .scell { height: 48px; border-radius: 9px; }
 
     /* board */
-    .boardWrap { position: relative; }
+    .boardWrap { position: relative; max-width: 440px; margin: 0 auto; }
     .grid {
         display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
     }
@@ -367,7 +367,7 @@
     .resBanner.win { color: #04150f; background: linear-gradient(90deg, #6ff0c0, var(--emerald)); }
     .resBanner.big { color: #1d1405; background: linear-gradient(90deg, var(--gold2), var(--gold) 55%, #e0a93f); }
     .resBanner.jack { color: #24150a; background: linear-gradient(90deg, #fff3c8, var(--gold) 40%, #ff9f43); box-shadow: 0 0 22px rgba(233, 196, 106, 0.6); }
-    .resBanner.lose { color: #fff; background: linear-gradient(90deg, #6b4551, #42303a); }
+    .resBanner.lose { color: #eef2ef; background: linear-gradient(90deg, #4a5a52, #2c3733); }
 
     .resLines { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-bottom: 9px; }
     .rl {
@@ -1027,7 +1027,7 @@
         bel.innerHTML = '<span class="sym">×' + card.bonus + '</span>';
         var bcv = document.createElement('canvas');
         bcv.className = 'foil';
-        bcv.width = 240; bcv.height = 240;
+        bcv.width = 300; bcv.height = 180;
         bel.appendChild(bcv);
         bwrap.appendChild(bel);
         cells.push({
@@ -1059,19 +1059,20 @@
         };
     }
 
-    function brushR(cv) { return cv.width * 0.155; }
+    function brushR(cv) { return cv.width * 0.185; }
 
     function markMask(c, x, y, r) {
-        var N = MASK_N, step = c.canvas.width / N;
-        var i0 = Math.max(0, Math.floor((x - r) / step)), i1 = Math.min(N - 1, Math.floor((x + r) / step));
-        var j0 = Math.max(0, Math.floor((y - r) / step)), j1 = Math.min(N - 1, Math.floor((y + r) / step));
+        var NX = MASK_N, NY = MASK_N;
+        var stepX = c.canvas.width / NX, stepY = c.canvas.height / NY;
+        var i0 = Math.max(0, Math.floor((x - r) / stepX)), i1 = Math.min(NX - 1, Math.floor((x + r) / stepX));
+        var j0 = Math.max(0, Math.floor((y - r) / stepY)), j1 = Math.min(NY - 1, Math.floor((y + r) / stepY));
         var r2 = r * r;
         for (var j = j0; j <= j1; j++) {
-            var cy = (j + 0.5) * step, dy = cy - y;
+            var cy = (j + 0.5) * stepY, dy = cy - y;
             for (var i = i0; i <= i1; i++) {
-                var idx = j * N + i;
+                var idx = j * NX + i;
                 if (c.mask[idx]) continue;
-                var cx = (i + 0.5) * step, dx = cx - x;
+                var cx = (i + 0.5) * stepX, dx = cx - x;
                 if (dx * dx + dy * dy <= r2) { c.mask[idx] = 1; c.count++; }
             }
         }
