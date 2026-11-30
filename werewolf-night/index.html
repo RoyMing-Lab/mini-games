@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#05060f">
+<title>🐺 늑대인간의 밤 - Werewolf Night</title>
+<style>
+    :root {
+        --bg: #04050c;
+        --bg2: #080d1e;
+        --panel: #0a0f21;
+        --panel2: #0f162f;
+        --panel3: #141d3d;
+        --line: #1f2a52;
+        --moon: #f5f0d8;
+        --moon2: #cfd8ff;
+        --silver: #c9d3f2;
+        --sub: #7f8ab0;
+        --crimson: #d61f3c;
+        --crimson2: #ff5c78;
+        --gold: #e9c46a;
+        --gold2: #ffeaa8;
+        --violet: #8b7cf6;
+        --text: #eef1fb;
+        --green: #4ade80;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        background: var(--bg);
+        background-image:
+            radial-gradient(ellipse at 50% -18%, #1a2350 0%, #0a0f22 42%, #04050c 82%),
+            radial-gradient(ellipse at 88% 4%, rgba(214, 31, 60, 0.16) 0%, transparent 48%),
+            radial-gradient(ellipse at 6% 34%, rgba(139, 124, 246, 0.14) 0%, transparent 52%),
+            radial-gradient(circle at 24% 78%, rgba(233, 196, 106, 0.04) 0%, transparent 40%);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 7px 7px 26px;
+        overflow-x: hidden;
+    }
+
+    #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 88; }
+
+    .toast {
+        position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%) translateY(14px);
+        background: rgba(10, 15, 33, 0.97); border: 1px solid rgba(233, 196, 106, 0.45);
+        color: var(--gold2); font-size: 0.72rem; font-weight: 700; padding: 9px 14px; border-radius: 11px;
+        opacity: 0; pointer-events: none; transition: all 0.24s ease; z-index: 96; max-width: 88vw;
+        text-align: center; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    }
+    .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .app { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* ---------- header ---------- */
+    .top {
+        display: flex; align-items: center; gap: 6px; padding: 7px 8px;
+        background: linear-gradient(180deg, rgba(139, 124, 246, 0.14), rgba(10, 15, 33, 0.96));
+        border: 1px solid rgba(139, 124, 246, 0.32);
+        border-radius: 13px;
+        box-shadow: inset 0 1px 0 rgba(207, 216, 255, 0.14), 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    .lobby {
+        font-size: 0.62rem; font-weight: 800; color: var(--moon2); text-decoration: none;
+        background: rgba(139, 124, 246, 0.14); border: 1px solid rgba(139, 124, 246, 0.38);
+        padding: 6px 8px; border-radius: 9px; white-space: nowrap;
+    }
+
+    .brand { flex: 1; display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+    .brand b {
+        font-size: 0.82rem; letter-spacing: 0.4px;
+        background: linear-gradient(92deg, var(--moon), var(--moon2) 45%, var(--crimson2));
+        -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .brand span { font-size: 0.45rem; color: var(--sub); letter-spacing: 1.1px; white-space: nowrap; }
+
+    .ic {
+        background: rgba(139, 124, 246, 0.1); border: 1px solid rgba(139, 124, 246, 0.28);
+        color: var(--moon2); border-radius: 9px; width: 30px; height: 30px; font-size: 0.8rem; cursor: pointer;
+        flex-shrink: 0;
+    }
+    .ic:active { transform: translateY(1px); }
+
+    .wallet {
+        display: flex; align-items: center; gap: 3px; font-size: 0.72rem; font-weight: 900;
+        color: var(--gold2); background: rgba(233, 196, 106, 0.13);
+        border: 1px solid rgba(233, 196, 106, 0.4); padding: 6px 7px; border-radius: 9px; white-space: nowrap;
+    }
+    .wallet.flash { animation: wflash 0.7s ease-out; }
+    @keyframes wflash {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.08); box-shadow: 0 0 18px 4px rgba(233, 196, 106, 0.42); }
+        100% { transform: scale(1); box-shadow: none; }
+    }
+
+    /* ---------- panels ---------- */
+    .panel {
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        border: 1px solid var(--line); border-radius: 14px; padding: 9px;
+        box-shadow: inset 0 1px 0 rgba(207, 216, 255, 0.05);
+    }
+    .pTitle {
+        display: flex; align-items: center; justify-content: space-between;
+        font-size: 0.55rem; font-weight: 800; letter-spacing: 0.9px; color: var(--sub);
+        margin-bottom: 7px;
+    }
+    .pTitle b { color: var(--gold); letter-spacing: 0.3px; }
+
+    /* ---------- stage ---------- */
+    .stage { position: relative; overflow: hidden; padding-bottom: 10px; }
+    .stage::before {
+        content: ''; position: absolute; top: -66px; right: -30px; width: 190px; height: 190px;
+        background: radial-gradient(circle, rgba(245, 240, 216, 0.16) 0%, rgba(245, 240, 216, 0.05) 38%, transparent 68%);
+        pointer-events: none;
+    }
+    .stageHead { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; position: relative; }
+    .phaseBadge {
+        flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        min-width: 56px; padding: 6px 7px; border-radius: 11px; line-height: 1.1;
+        background: linear-gradient(160deg, rgba(139, 124, 246, 0.24), rgba(10, 15, 33, 0.9));
+        border: 1px solid rgba(139, 124, 246, 0.45);
+    }
+    .phaseBadge b { font-size: 1rem; }
+    .phaseBadge small { font-size: 0.46rem; color: var(--moon2); font-weight: 800; letter-spacing: 0.5px; }
+    .phaseBadge.night {
+        background: linear-gradient(160deg, rgba(214, 31, 60, 0.26), rgba(10, 15, 33, 0.92));
+        border-color: rgba(214, 31, 60, 0.5);
+    }
+    .phaseBadge.dawn {
+        background: linear-gradient(160deg, rgba(233, 196, 106, 0.24), rgba(10, 15, 33, 0.92));
+        border-color: rgba(233, 196, 106, 0.55);
+    }
+    .phaseMeta { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
+    .phaseMeta b { font-size: 0.78rem; font-weight: 900; color: var(--text); }
+    .phaseMeta span { font-size: 0.53rem; color: var(--sub); }
+    .cashView {
+        flex-shrink: 0; text-align: right; line-height: 1.15;
+        font-size: 0.46rem; color: var(--sub); font-weight: 800; letter-spacing: 0.4px;
+    }
+    .cashView b { display: block; font-size: 0.82rem; color: var(--gold2); font-variant-numeric: tabular-nums; }
+
+    /* ladder */
+    .ladder { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 8px; }
+    .rung {
+        position: relative; text-align: center; padding: 5px 2px 4px; border-radius: 9px;
+        background: rgba(6, 9, 22, 0.7); border: 1px solid rgba(139, 124, 246, 0.16); line-height: 1.15;
+    }
+    .rung small { display: block; font-size: 0.44rem; color: var(--sub); font-weight: 700; letter-spacing: 0.2px; }
+    .rung b { font-size: 0.63rem; font-weight: 900; color: var(--sub); font-variant-numeric: tabular-nums; }
+    .rung.cleared {
+        background: linear-gradient(180deg, rgba(233, 196, 106, 0.2), rgba(6, 9, 22, 0.8));
+        border-color: rgba(233, 196, 106, 0.6);
+    }
+    .rung.cleared b { color: var(--gold2); }
+    .rung.now {
+        border-color: var(--moon2);
+        box-shadow: 0 0 14px rgba(207, 216, 255, 0.32), inset 0 0 12px rgba(139, 124, 246, 0.24);
+        animation: rungPulse 1.7s ease-in-out infinite;
+    }
+    .rung.now b { color: #ffffff; }
+    @keyframes rungPulse {
+        0%, 100% { box-shadow: 0 0 10px rgba(207, 216, 255, 0.2), inset 0 0 10px rgba(139, 124, 246, 0.18); }
+        50% { box-shadow: 0 0 20px rgba(207, 216, 255, 0.46), inset 0 0 16px rgba(139, 124, 246, 0.34); }
+    }
+
+    /* village board */
+    .boardWrap { position: relative; border-radius: 12px; padding: 7px 6px 5px;
+        background: radial-gradient(ellipse at 50% -10%, rgba(207, 216, 255, 0.12), rgba(4, 6, 14, 0.92) 62%);
+        border: 1px solid rgba(31, 42, 82, 0.9);
+    }
+    .board { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .vch {
+        position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px;
+        padding: 4px 1px 3px; border-radius: 9px; line-height: 1.1;
+        background: rgba(13, 19, 40, 0.85); border: 1px solid rgba(31, 42, 82, 0.95);
+        transition: all 0.2s ease; min-width: 0;
+    }
+    .vch .face { font-size: 1.15rem; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+    .vch .nm {
+        font-size: 0.44rem; font-weight: 800; color: var(--silver); max-width: 100%;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .vch .st { font-size: 0.4rem; font-weight: 900; letter-spacing: 0.3px; color: var(--sub); }
+    .vch.suspect {
+        border-color: var(--moon2);
+        background: linear-gradient(180deg, rgba(207, 216, 255, 0.2), rgba(13, 19, 40, 0.9));
+        box-shadow: 0 0 12px rgba(207, 216, 255, 0.28);
+    }
+    .vch.exiled { opacity: 0.55; border-color: rgba(214, 31, 60, 0.5); background: rgba(40, 10, 18, 0.65); }
+    .vch.exiled .st { color: var(--crimson2); }
+    .vch.dead { opacity: 0.45; border-color: rgba(120, 60, 70, 0.5); }
+    .vch.wolfReveal { border-color: var(--crimson2); box-shadow: 0 0 14px rgba(255, 92, 120, 0.4); }
+    .vch .badge {
+        position: absolute; top: -5px; right: -3px; font-size: 0.55rem;
+        filter: drop-shadow(0 1px 2px #000);
+    }
+    .boardFoot {
+        display: flex; align-items: center; justify-content: space-between;
+        font-size: 0.45rem; color: var(--sub); font-weight: 700; margin-top: 4px; padding: 0 2px;
+    }
+    .boardFoot b { color: var(--silver); }
+
+    /* clue */
+    .clue {
+        margin-top: 7px; border-radius: 11px; padding: 7px 8px;
+        background: linear-gradient(120deg, rgba(139, 124, 246, 0.13), rgba(8, 12, 26, 0.85));
+        border: 1px solid rgba(139, 124, 246, 0.34); line-height: 1.45;
+    }
+    .clue .ct { font-size: 0.46rem; font-weight: 900; letter-spacing: 1px; color: var(--violet); margin-bottom: 3px; }
+    .clue .hint { font-size: 0.63rem; font-weight: 800; color: var(--moon2); }
+    .clue .hint.strong { color: var(--gold2); }
+    .clue .odds { font-size: 0.47rem; color: var(--sub); margin-top: 3px; }
+    .clue .odds b { color: var(--silver); }
+    .clue .line { font-size: 0.52rem; color: var(--sub); margin-top: 3px; }
+    .clue .line i { font-style: normal; color: var(--silver); font-weight: 800; }
+    .clue.night { background: linear-gradient(120deg, rgba(214, 31, 60, 0.14), rgba(8, 12, 26, 0.86)); border-color: rgba(214, 31, 60, 0.36); }
+    .clue.night .ct { color: var(--crimson2); }
+    .clue.dawn { background: linear-gradient(120deg, rgba(233, 196, 106, 0.14), rgba(8, 12, 26, 0.86)); border-color: rgba(233, 196, 106, 0.36); }
+    .clue.dawn .ct { color: var(--gold); }
+
+    /* choices */
+    .choices { display: grid; gap: 5px; margin-top: 7px; }
+    .choices.c2 { grid-template-columns: 1fr 1fr; }
+    .choices.c3 { grid-template-columns: repeat(3, 1fr); }
+    .chc {
+        display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 4px 7px;
+        border-radius: 11px; cursor: pointer; line-height: 1.15; position: relative;
+        background: linear-gradient(180deg, rgba(20, 29, 61, 0.95), rgba(9, 13, 29, 0.95));
+        border: 1px solid rgba(139, 124, 246, 0.38);
+        box-shadow: inset 0 1px 0 rgba(207, 216, 255, 0.08);
+        transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .chc:active { transform: translateY(1px) scale(0.99); }
+    .chc .f { font-size: 1.4rem; }
+    .chc .n { font-size: 0.63rem; font-weight: 900; color: var(--text); }
+    .chc .t { font-size: 0.44rem; color: var(--sub); font-weight: 700; }
+    .chc .qv { position: absolute; top: 4px; right: 4px; font-size: 0.42rem; font-weight: 900; color: var(--green); }
+    .chc.excl { opacity: 0.42; border-style: dashed; }
+    .chc.excl .qv { color: var(--green); }
+    .chc.locked { pointer-events: none; }
+    .chc.correct {
+        border-color: var(--gold2); background: linear-gradient(180deg, rgba(233, 196, 106, 0.28), rgba(9, 13, 29, 0.95));
+        box-shadow: 0 0 18px rgba(233, 196, 106, 0.45); animation: chcPop 0.4s ease-out;
+    }
+    .chc.wrong {
+        border-color: var(--crimson2); background: linear-gradient(180deg, rgba(214, 31, 60, 0.3), rgba(9, 13, 29, 0.95));
+        box-shadow: 0 0 18px rgba(214, 31, 60, 0.45);
+    }
+    @keyframes chcPop { 0% { transform: scale(0.94); } 60% { transform: scale(1.03); } 100% { transform: scale(1); } }
+    .chc.dim { opacity: 0.36; }
+
+    .banner {
+        margin-top: 7px; border-radius: 10px; padding: 7px 8px; text-align: center; line-height: 1.35;
+        font-size: 0.6rem; font-weight: 800; display: none;
+    }
+    .banner.on { display: block; }
+    .banner.ok { color: var(--gold2); background: rgba(233, 196, 106, 0.14); border: 1px solid rgba(233, 196, 106, 0.5); }
+    .banner.bad { color: #ffd7de; background: rgba(214, 31, 60, 0.18); border: 1px solid rgba(214, 31, 60, 0.55); }
+    .banner b { font-size: 0.68rem; }
+
+    .stageActs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 7px; }
+    .stageActs.single { grid-template-columns: 1fr; }
+    .stageActs button {
+        padding: 12px 4px; font-size: 0.7rem; font-weight: 900; border-radius: 11px; cursor: pointer;
+        border: 1px solid transparent; font-variant-numeric: tabular-nums;
+    }
+    #cashBtn {
+        color: #1d1405; background: linear-gradient(180deg, var(--gold2), var(--gold) 50%, #c9992f);
+        border-color: rgba(255, 243, 200, 0.85); box-shadow: 0 6px 18px rgba(233, 196, 106, 0.32);
+    }
+    #nextBtn {
+        color: #eef1fb; background: linear-gradient(180deg, #2b3570, #1a2150 60%, #131938);
+        border-color: rgba(139, 124, 246, 0.6); box-shadow: 0 6px 18px rgba(60, 70, 140, 0.35);
+    }
+    .stageActs button:active { transform: translateY(1px); }
+
+    /* ---------- bet ---------- */
+    .betRow { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .betView { flex: 1; display: flex; flex-direction: column; line-height: 1.1; }
+    .betView small { font-size: 0.47rem; letter-spacing: 0.8px; color: var(--sub); font-weight: 800; }
+    .betView b { font-size: 1.02rem; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
+    .betView b em { font-style: normal; font-size: 0.55rem; color: var(--sub); font-weight: 700; }
+
+    .chips { display: flex; gap: 4px; flex-wrap: wrap; }
+    .chips button {
+        flex: 1; min-width: 40px; padding: 7px 2px; font-size: 0.58rem; font-weight: 800;
+        color: var(--sub); background: rgba(139, 124, 246, 0.07);
+        border: 1px solid rgba(139, 124, 246, 0.2); border-radius: 8px; cursor: pointer;
+        font-variant-numeric: tabular-nums;
+    }
+    .chips button.on { border-color: rgba(233, 196, 106, 0.75); color: var(--gold2); background: rgba(233, 196, 106, 0.15); }
+
+    .quick { display: flex; gap: 4px; margin-top: 5px; }
+    .quick button {
+        flex: 1; padding: 6px 2px; font-size: 0.56rem; font-weight: 800; cursor: pointer;
+        color: var(--moon2); background: rgba(139, 124, 246, 0.1);
+        border: 1px solid rgba(139, 124, 246, 0.3); border-radius: 8px;
+    }
+    .quick button:active { transform: translateY(1px); }
+
+    .acts { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 7px; }
+    #startBtn {
+        padding: 13px 4px; font-size: 0.78rem; font-weight: 900; letter-spacing: 0.3px;
+        border-radius: 11px; cursor: pointer; border: 1px solid rgba(255, 92, 120, 0.55);
+        color: #fff; background: linear-gradient(180deg, #e2405c, var(--crimson) 55%, #8f0f24);
+        box-shadow: 0 6px 20px rgba(214, 31, 60, 0.34); font-variant-numeric: tabular-nums;
+    }
+    #startBtn:disabled { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.4); }
+    #startBtn:active:not(:disabled) { transform: translateY(1px); }
+
+    .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 6px; }
+    .tools button {
+        padding: 7px 3px; font-size: 0.56rem; font-weight: 800; cursor: pointer;
+        color: var(--moon2); background: rgba(139, 124, 246, 0.07);
+        border: 1px solid rgba(139, 124, 246, 0.24); border-radius: 9px;
+    }
+    .tools button:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    /* ---------- stats / history ---------- */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .st {
+        background: rgba(5, 8, 18, 0.55); border: 1px solid rgba(139, 124, 246, 0.12);
+        border-radius: 9px; padding: 6px 3px; text-align: center; line-height: 1.15;
+    }
+    .st small { display: block; font-size: 0.45rem; color: var(--sub); letter-spacing: 0.2px; }
+    .st b { font-size: 0.68rem; font-weight: 900; color: var(--moon2); font-variant-numeric: tabular-nums; }
+    .st b.pos { color: var(--green); }
+    .st b.neg { color: var(--crimson2); }
+
+    .histHead {
+        display: flex; align-items: center; justify-content: space-between;
+        font-size: 0.53rem; font-weight: 800; color: var(--sub); margin-bottom: 5px;
+    }
+    .histList { display: flex; flex-direction: column; gap: 3px; max-height: 168px; overflow-y: auto; }
+    .hItem {
+        display: grid; grid-template-columns: 34px 1fr 56px 62px; gap: 4px; align-items: center;
+        font-size: 0.55rem; padding: 5px 6px; border-radius: 7px;
+        background: rgba(5, 8, 18, 0.5); border: 1px solid rgba(139, 124, 246, 0.1);
+    }
+    .hItem .hn { font-weight: 900; color: var(--sub); font-variant-numeric: tabular-nums; }
+    .hItem .hd { color: var(--sub); font-size: 0.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hItem .hd b { color: var(--silver); }
+    .hItem .hm { text-align: right; color: var(--moon2); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .hItem .hp { text-align: right; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .hItem .hp.pos { color: var(--green); }
+    .hItem .hp.neg { color: var(--crimson2); }
+    .hItem.full { border-color: rgba(233, 196, 106, 0.55); background: rgba(233, 196, 106, 0.09); }
+    .hEmpty { font-size: 0.56rem; color: var(--sub); text-align: center; padding: 12px 0; }
+
+    .foot { text-align: center; font-size: 0.5rem; color: var(--sub); padding: 4px 0 0; letter-spacing: 0.2px; }
+
+    /* ---------- overlays ---------- */
+    .ov {
+        position: fixed; inset: 0; z-index: 92; display: none; align-items: center; justify-content: center;
+        padding: 16px; background: rgba(2, 8, 24, 0.86); backdrop-filter: blur(4px);
+    }
+    .ov.on { display: flex; }
+    .ovBox {
+        width: 100%; max-width: 384px; border-radius: 18px; padding: 17px;
+        background: linear-gradient(180deg, #131c3c, #060a18 74%);
+        border: 1px solid rgba(139, 124, 246, 0.42);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(207, 216, 255, 0.16);
+        text-align: center; animation: ovIn 0.22s ease-out; max-height: 92vh; overflow-y: auto;
+    }
+    @keyframes ovIn { from { transform: translateY(14px) scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
+    .ovTitle { font-size: 1rem; font-weight: 900; color: var(--moon2); margin-bottom: 7px; letter-spacing: 0.3px; }
+    .ovDesc { font-size: 0.64rem; color: var(--sub); line-height: 1.5; margin-bottom: 10px; }
+    .ovDesc b { color: var(--gold2); }
+    .ovBtns { display: flex; gap: 7px; margin-top: 12px; }
+    .btn {
+        flex: 1; padding: 11px 6px; font-size: 0.68rem; font-weight: 900; border-radius: 10px;
+        cursor: pointer; border: 1px solid transparent;
+    }
+    .btn.gold { color: #1d1405; background: linear-gradient(180deg, var(--gold2), var(--gold) 52%, #c9992f); border-color: rgba(255, 243, 200, 0.85); }
+    .btn.ghost { color: var(--sub); background: rgba(139, 124, 246, 0.08); border-color: rgba(139, 124, 246, 0.25); }
+
+    .barAd { height: 8px; border-radius: 99px; background: rgba(5, 8, 18, 0.8); overflow: hidden; border: 1px solid rgba(139, 124, 246, 0.22); }
+    .barAd i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--moon2)); transition: width 0.9s linear; }
+    .ovTime { font-size: 0.58rem; color: var(--sub); margin-top: 6px; }
+
+    .resBanner {
+        font-size: 0.88rem; font-weight: 900; letter-spacing: 1.1px; padding: 8px 0; border-radius: 9px;
+        margin-bottom: 9px;
+    }
+    .resBanner.cash { color: #1d1405; background: linear-gradient(90deg, var(--gold2), var(--gold) 55%, #dcae45); }
+    .resBanner.full { color: #24150a; background: linear-gradient(90deg, #fff6d4, var(--gold) 42%, #ff9f43); box-shadow: 0 0 22px rgba(233, 196, 106, 0.6); }
+    .resBanner.lose { color: #eef2ef; background: linear-gradient(90deg, #4b2540, #2a1424); border: 1px solid rgba(214, 31, 60, 0.5); }
+
+    .resTable { display: flex; flex-direction: column; gap: 4px; }
+    .resRow {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        font-size: 0.62rem; color: var(--sub); padding: 5px 8px; border-radius: 7px;
+        background: rgba(5, 8, 18, 0.55);
+    }
+    .resRow b { color: var(--moon2); font-weight: 900; font-variant-numeric: tabular-nums; }
+    .resRow.big { background: rgba(233, 196, 106, 0.12); border: 1px solid rgba(233, 196, 106, 0.34); }
+    .resRow.big span { color: var(--gold); font-weight: 800; }
+    .resRow.big b { font-size: 0.9rem; }
+    .resRow.big b.pos { color: var(--green); }
+    .resRow.big b.neg { color: var(--crimson2); }
+
+    .revealBox { margin-top: 9px; text-align: left; font-size: 0.58rem; color: var(--sub); line-height: 1.6; }
+    .revealBox .rh { font-size: 0.52rem; font-weight: 900; letter-spacing: 0.8px; color: var(--crimson2); margin-bottom: 3px; }
+    .revealBox i { font-style: normal; color: var(--silver); font-weight: 800; }
+
+    .ptBox { max-height: 58vh; overflow-y: auto; text-align: left; font-size: 0.6rem; line-height: 1.55; color: var(--sub); }
+    .ptBox b { color: var(--gold2); }
+    .ptHead { font-size: 0.62rem; font-weight: 900; color: var(--gold); margin: 10px 0 5px; letter-spacing: 0.3px; }
+    .ptTable { width: 100%; border-collapse: collapse; font-size: 0.58rem; }
+    .ptTable td { padding: 3px 2px; border-bottom: 1px dashed rgba(139, 124, 246, 0.12); }
+    .ptTable td:first-child { width: 46px; color: var(--silver); font-weight: 800; }
+    .ptTable td:nth-child(2) { color: var(--text); font-weight: 700; }
+    .ptTable td:nth-child(3) { text-align: right; color: var(--sub); }
+    .ptTable td:last-child { text-align: right; color: var(--gold2); font-weight: 900; }
+    .ptTable tr.fin td { color: var(--gold2); }
+    .ptSub { margin-top: 9px; font-size: 0.58rem; line-height: 1.62; color: var(--sub); }
+
+    @media (max-width: 380px) {
+        .brand span { display: none; }
+        .brand b { font-size: 0.74rem; }
+        .wallet { font-size: 0.65rem; padding: 5px 6px; }
+        .ic { width: 27px; height: 27px; font-size: 0.72rem; }
+        .vch .face { font-size: 1rem; }
+        .vch .nm { font-size: 0.4rem; }
+        .rung b { font-size: 0.58rem; }
+        .chc .f { font-size: 1.2rem; }
+        .hItem { grid-template-columns: 30px 1fr 50px 56px; font-size: 0.52rem; }
+        .st b { font-size: 0.62rem; }
+    }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast"></div>
+
+<div class="app">
+    <header class="top">
+        <a class="lobby" href="../index.html">🏠 로비</a>
+        <div class="brand"><b>🐺 WEREWOLF NIGHT</b><span>MOONLIT VILLAGE SALON</span></div>
+        <button id="muteBtn" class="ic" title="소리 켜기/끄기" aria-label="소리 켜기/끄기">🔊</button>
+        <button id="infoBtn" class="ic" title="규칙·배당표" aria-label="규칙과 배당표">📖</button>
+        <button id="adBtn" class="ic" title="무료 칩" aria-label="무료 칩 충전">📺</button>
+        <div class="wallet" id="walletBox">🪙 <span id="balance">10,000</span></div>
+    </header>
+
+    <!-- 마을 광장 -->
+    <section class="panel stage">
+        <div class="stageHead">
+            <div class="phaseBadge" id="phaseBadge"><b>🌙</b><small>대기</small></div>
+            <div class="phaseMeta">
+                <b id="phaseTitle">보름달 아래의 마을</b>
+                <span id="phaseSub">베팅을 정하고 마을에 입장하세요</span>
+            </div>
+            <div class="cashView">캐시아웃<b id="cashView">-</b></div>
+        </div>
+
+        <div class="ladder" id="ladder"></div>
+
+        <div class="boardWrap">
+            <div class="board" id="board"></div>
+            <div class="boardFoot">
+                <span id="boardLeft">마을 생존자 <b>7</b>명 · 늑대인간 <b>2</b>마리</span>
+                <span id="boardRight">🌕 밤이 깊어간다</span>
+            </div>
+        </div>
+
+        <div class="clue" id="clueBox">
+            <div class="ct" id="clueTitle">🔮 마을의 목소리</div>
+            <div class="hint" id="clueHint">아직 아무 일도 일어나지 않았다. 마을은 조용하다.</div>
+            <div class="odds" id="clueOdds"></div>
+            <div class="line" id="clueLine"></div>
+        </div>
+
+        <div class="choices" id="choices"></div>
+        <div class="banner" id="banner"></div>
+        <div class="stageActs" id="stageActs" style="display:none;"></div>
+    </section>
+
+    <!-- 베팅 -->
+    <section class="panel">
+        <div class="betRow">
+            <div class="betView"><small>BET · 한 판</small><b id="betView">100 <em>칩</em></b></div>
+            <div class="betView" style="align-items:flex-end;">
+                <small>현재 국면</small><b id="phaseView" style="color:#7f8ab0;">-</b>
+            </div>
+        </div>
+        <div class="chips" id="chips">
+            <button data-chip="100">100</button>
+            <button data-chip="500">500</button>
+            <button data-chip="1000">1K</button>
+            <button data-chip="5000">5K</button>
+            <button data-chip="10000">10K</button>
+        </div>
+        <div class="quick">
+            <button data-act="half">½</button>
+            <button data-act="double">2X</button>
+            <button data-act="max">MAX</button>
+            <button data-act="allin">ALL IN</button>
+        </div>
+        <div class="acts">
+            <button id="startBtn">🐺 마을 입장 · 100칩</button>
+        </div>
+        <div class="tools">
+            <button id="resetBtn">↩ 초기화</button>
+            <button id="rebetBtn">🔁 재베팅</button>
+            <button id="helpBtn">📖 규칙</button>
+        </div>
+    </section>
+
+    <!-- 전적 -->
+    <section class="panel">
+        <div class="pTitle"><span>실시간 전적</span><b id="statTag">0판</b></div>
+        <div class="stats">
+            <div class="st"><small>총 게임</small><b id="stGames">0</b></div>
+            <div class="st"><small>승리</small><b id="stWins" class="pos">0</b></div>
+            <div class="st"><small>승률</small><b id="stRate">0%</b></div>
+            <div class="st"><small>순손익</small><b id="stNet">0</b></div>
+            <div class="st"><small>최고 배수</small><b id="stBestMult">-</b></div>
+            <div class="st"><small>최대 당첨</small><b id="stBestPay">-</b></div>
+            <div class="st"><small>마을 완전 승리</small><b id="stFull">0</b></div>
+            <div class="st"><small>최고 도달</small><b id="stBestPhase">-</b></div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="histHead"><span>최근 12판</span><span id="histCount">0건</span></div>
+        <div class="histList" id="histList"><div class="hEmpty">아직 기록이 없습니다</div></div>
+    </section>
+
+    <div class="foot">RoyMing-Lab · Mini Games Arcade · 공용 코인 지갑 연동</div>
+</div>
+
+<!-- 광고 -->
+<div class="ov" id="adOverlay">
+    <div class="ovBox">
+        <div class="ovTitle">📺 무료 칩 충전</div>
+        <div class="ovDesc">광고를 끝까지 보면 <b>+5,000칩</b>이 공용 지갑에 충전됩니다.</div>
+        <div class="barAd"><i id="adFill"></i></div>
+        <div class="ovTime" id="adTime">5초 후 충전 완료...</div>
+        <div class="ovBtns"><button class="btn ghost" id="adCancel">건너뛰기</button></div>
+    </div>
+</div>
+
+<!-- 구호금 -->
+<div class="ov" id="reliefOverlay">
+    <div class="ovBox">
+        <div class="ovTitle">💸 긴급 구호금</div>
+        <div class="ovDesc">보유 칩이 <b>100칩 미만</b>입니다.<br>긴급 구호금 <b>+2,000칩</b>으로 다시 도전하세요.</div>
+        <div class="ovBtns">
+            <button class="btn gold" id="reliefBtn">+2,000칩 받기</button>
+            <button class="btn ghost" id="reliefClose">닫기</button>
+        </div>
+    </div>
+</div>
+
+<!-- 정산 -->
+<div class="ov" id="resultOverlay">
+    <div class="ovBox">
+        <div class="ovTitle" id="resTitle">마을의 밤</div>
+        <div class="resBanner cash" id="resBanner">CASH OUT</div>
+        <div class="resTable">
+            <div class="resRow"><span>도달 국면</span><b id="resPhase">-</b></div>
+            <div class="resRow"><span>최종 배수</span><b id="resMult">-</b></div>
+            <div class="resRow"><span>베팅</span><b id="resBet">100칩</b></div>
+            <div class="resRow"><span>지급액</span><b id="resPay">0칩</b></div>
+            <div class="resRow big"><span>순손익</span><b id="resNet">0</b></div>
+        </div>
+        <div class="revealBox" id="resReveal"></div>
+        <div class="ovBtns">
+            <button class="btn gold" id="resAgain">🐺 한 판 더</button>
+            <button class="btn ghost" id="resClose">닫기</button>
+        </div>
+    </div>
+</div>
+
+<!-- 규칙 -->
+<div class="ov" id="infoOverlay">
+    <div class="ovBox">
+        <div class="ovTitle">📖 늑대인간의 밤</div>
+        <div class="ptBox" id="ptBody"></div>
+        <div class="ovBtns"><button class="btn gold" id="infoClose">닫기</button></div>
+    </div>
+</div>
+
+<script src="../shared/wallet.js"></script>
+<script>
+(function () {
+    'use strict';
+
+    /* =========================================================
+       설정 (downloads/werewolf-night/rtp_check.py 와 동일)
+       ========================================================= */
+    var LADDER = [2.4, 6, 15, 30, 60];          // 국면별 누적 캐시아웃 배수
+    var PHASES = [
+        { kind: 'day',   icon: '🌅', name: '낮 1', title: '첫 번째 재판', sub: '광장에 세 명의 용의자가 끌려나왔다' },
+        { kind: 'night', icon: '🌙', name: '밤 1', title: '첫 번째 습격', sub: '추방된 늑대인간이 마을로 돌아온다' },
+        { kind: 'day',   icon: '🌅', name: '낮 2', title: '두 번째 재판', sub: '남은 한 마리를 사냥할 시간' },
+        { kind: 'night', icon: '🌑', name: '밤 2', title: '마지막 습격', sub: '두 늑대인간이 동시에 덮친다' },
+        { kind: 'dawn',  icon: '🗡️', name: '새벽', title: '최후의 심판', sub: '심장이 잠든 성물을 찾아라' }
+    ];
+    var HINT_P = 0.4;                            // 3후보 국면에서 단서가 후보를 좁힐 확률
+    var MIN_BET = 100, MAX_BET = 100000, BAILOUT_AT = 100;
+    var STORE_STATS = 'werewolf_stats_v1', STORE_BET = 'werewolf_bet_v1', STORE_SOUND = 'werewolf_sound_v1';
+
+    var CAST_POOL = [
+        { n: '한스', f: '🧔', t: '대장장이' },
+        { n: '미라', f: '👩', t: '약초꾼' },
+        { n: '토비', f: '👦', t: '사제의 시종' },
+        { n: '그레타', f: '👵', t: '빵집 주인' },
+        { n: '오스카', f: '👨‍🦱', t: '사냥꾼' },
+        { n: '리나', f: '👩‍🦰', t: '여관 주인' },
+        { n: '에밀', f: '🧑', t: '목동' },
+        { n: '클라라', f: '👱‍♀️', t: '재봉사' },
+        { n: '요한', f: '👨‍🦳', t: '종지기' },
+        { n: '사라', f: '👩‍🦳', t: '산파' }
+    ];
+    var RELICS = [
+        { id: 'key',    f: '🗝️', n: '은빛 성물함', t: '봉인된 유물' },
+        { id: 'candle', f: '🕯️', n: '검은 촛대',   t: '꺼지지 않는 불' }
+    ];
+
+    /* =========================================================
+       유틸
+       ========================================================= */
+    function $(id) { return document.getElementById(id); }
+    function fmt(n) { return Math.max(0, Math.round(Number(n) || 0)).toLocaleString('en-US'); }
+    function fmtMult(m) {
+        var v = Math.round(Number(m) * 100) / 100;
+        if (v >= 100) return '×' + Math.round(v).toLocaleString('en-US');
+        return '×' + String(v);
+    }
+    function pickOne(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function shuffle(a) {
+        for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+    }
+
+    /* =========================================================
+       사운드
+       ========================================================= */
+    var Sound = (function () {
+        var ctx = null, muted = false;
+        try { muted = localStorage.getItem(STORE_SOUND) === '1'; } catch (e) {}
+
+        function ac() {
+            if (!ctx) {
+                try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+            }
+            return ctx;
+        }
+        function tone(freq, dur, type, vol, delay, slideTo) {
+            if (muted) return;
+            var c = ac(); if (!c) return;
+            var t0 = c.currentTime + (delay || 0);
+            var o = c.createOscillator(), g = c.createGain();
+            o.type = type || 'sine';
+            o.frequency.setValueAtTime(freq, t0);
+            if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t0 + dur);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(vol || 0.1, t0 + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            o.connect(g); g.connect(c.destination);
+            o.start(t0); o.stop(t0 + dur + 0.03);
+        }
+        function noise(dur, vol, delay, center, q) {
+            if (muted) return;
+            var c = ac(); if (!c) return;
+            var n = Math.floor(c.sampleRate * dur);
+            var buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+            for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+            var src = c.createBufferSource(); src.buffer = buf;
+            var f = c.createBiquadFilter(); f.type = 'bandpass';
+            f.frequency.value = center || 900; f.Q.value = q || 1.1;
+            var g = c.createGain(); g.gain.value = vol || 0.07;
+            src.connect(f); f.connect(g); g.connect(c.destination);
+            src.start(c.currentTime + (delay || 0));
+        }
+        return {
+            resume: function () { var c = ac(); if (c && c.state === 'suspended') c.resume(); },
+            click: function () { tone(640, 0.05, 'square', 0.08); },
+            chip: function () { tone(880, 0.05, 'triangle', 0.12); tone(1180, 0.05, 'triangle', 0.08, 0.04); },
+            bell: function () {
+                tone(784, 0.9, 'sine', 0.11);
+                tone(1175, 0.7, 'sine', 0.05, 0.04);
+                tone(1568, 0.5, 'sine', 0.03, 0.09);
+            },
+            howl: function () {
+                tone(300, 0.85, 'sine', 0.1, 0, 120);
+                tone(452, 0.7, 'triangle', 0.045, 0.12, 168);
+                noise(0.9, 0.035, 0, 620, 0.7);
+            },
+            gong: function () { tone(146, 1.1, 'sine', 0.12, 0, 92); tone(220, 0.8, 'triangle', 0.05, 0.05, 140); },
+            phase: function (kind) {
+                if (kind === 'night') Sound.howl();
+                else if (kind === 'dawn') Sound.gong();
+                else Sound.bell();
+            },
+            pick: function () { tone(720, 0.06, 'square', 0.07); noise(0.12, 0.03, 0, 1800, 1.4); },
+            hit: function () {
+                [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.17, 'triangle', 0.14, i * 0.06); });
+                noise(0.3, 0.04, 0.02, 2600, 0.9);
+            },
+            shield: function () {
+                noise(0.16, 0.09, 0, 2400, 2.2);
+                tone(1318, 0.28, 'triangle', 0.1, 0.01);
+                tone(1975, 0.2, 'sine', 0.05, 0.05);
+            },
+            cash: function () {
+                [1046, 1318, 1568, 2093].forEach(function (f, i) { tone(f, 0.13, 'triangle', 0.12, i * 0.05); });
+            },
+            mega: function () {
+                [523, 659, 784, 1046, 1318, 1568, 2093].forEach(function (f, i) {
+                    tone(f, 0.22, 'triangle', 0.14, i * 0.075);
+                    tone(f / 2, 0.24, 'sine', 0.05, i * 0.075);
+                });
+                noise(0.7, 0.05, 0.1, 3000, 0.8);
+            },
+            lose: function () {
+                tone(300, 0.3, 'sawtooth', 0.08);
+                tone(196, 0.5, 'sawtooth', 0.07, 0.18, 120);
+                noise(0.5, 0.04, 0, 400, 0.7);
+            },
+            bankrupt: function () { tone(160, 0.6, 'sawtooth', 0.12, 0, 62); },
+            toggle: function () {
+                muted = !muted;
+                try { localStorage.setItem(STORE_SOUND, muted ? '1' : '0'); } catch (e) {}
+                if (!muted) Sound.chip();
+                return muted;
+            },
+            muted: function () { return muted; }
+        };
+    })();
+
+    /* =========================================================
+       파티클
+       ========================================================= */
+    var FX = (function () {
+        var cv = $('fx'), ctx = cv.getContext('2d'), parts = [], raf = null;
+        function size() {
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            cv.width = Math.floor(window.innerWidth * dpr);
+            cv.height = Math.floor(window.innerHeight * dpr);
+            cv.style.width = window.innerWidth + 'px';
+            cv.style.height = window.innerHeight + 'px';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        size();
+        window.addEventListener('resize', size);
+        function frame() {
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            for (var i = parts.length - 1; i >= 0; i--) {
+                var p = parts[i];
+                p.vy += p.g;
+                p.x += p.vx; p.y += p.vy;
+                p.life -= 1;
+                if (p.life <= 0 || p.y > window.innerHeight + 40) { parts.splice(i, 1); continue; }
+                ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 40));
+                ctx.fillStyle = p.c;
+                if (p.round) {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillRect(p.x, p.y, p.s, p.s * 0.6);
+                }
+            }
+            ctx.globalAlpha = 1;
+            if (parts.length) raf = requestAnimationFrame(frame);
+            else { raf = null; ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); }
+        }
+        function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+        return {
+            burst: function (x, y, n, colors) {
+                var cols = colors || ['#e9c46a', '#ffeaa8', '#cfd8ff', '#8b7cf6'];
+                for (var i = 0; i < n; i++) {
+                    var a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 5;
+                    parts.push({
+                        x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2,
+                        g: 0.12 + Math.random() * 0.1, s: 2 + Math.random() * 3, life: 34 + Math.random() * 26,
+                        c: pickOne(cols), round: Math.random() > 0.5
+                    });
+                }
+                kick();
+            },
+            rain: function (n) {
+                var cols = ['#e9c46a', '#ffeaa8', '#ffffff', '#8b7cf6', '#ff5c78'];
+                for (var i = 0; i < n; i++) {
+                    parts.push({
+                        x: Math.random() * window.innerWidth, y: -20 - Math.random() * 120,
+                        vx: -2 + Math.random() * 4, vy: 1.5 + Math.random() * 3.5,
+                        g: 0.05, s: 3 + Math.random() * 4, life: 130 + Math.random() * 60,
+                        c: pickOne(cols), round: Math.random() > 0.4
+                    });
+                }
+                kick();
+            },
+            blood: function () {
+                var cols = ['#d61f3c', '#ff5c78', '#7a0f20'];
+                for (var i = 0; i < 46; i++) {
+                    var a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 7;
+                    parts.push({
+                        x: window.innerWidth / 2, y: window.innerHeight * 0.42,
+                        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1,
+                        g: 0.3, s: 2 + Math.random() * 4, life: 40 + Math.random() * 30,
+                        c: pickOne(cols), round: Math.random() > 0.6
+                    });
+                }
+                kick();
+            }
+        };
+    })();
+
+    /* =========================================================
+       상태
+       ========================================================= */
+    var stats = { games: 0, wins: 0, full: 0, net: 0, bestMult: 0, bestPay: 0, bestPhase: 0 };
+    var history = [];
+    var balance = 0;
+    var bet = 100, lastBet = 100;
+    var stage = 'idle';          // idle | await | resolved
+    var cast = [], options = [], answer = null, picked = null;
+    var phaseIdx = 0, mult = 0, roundWin = false;
+    var clue = { kind: 'none', title: '', hint: '', strong: false, odds: '', excl: null, lines: [] };
+
+    /* =========================================================
+       저장소
+       ========================================================= */
+    function loadStore() {
+        try {
+            var raw = localStorage.getItem(STORE_STATS);
+            if (raw) {
+                var o = JSON.parse(raw);
+                if (o && typeof o === 'object') {
+                    stats.games = Math.max(0, Number(o.games) || 0);
+                    stats.wins = Math.max(0, Number(o.wins) || 0);
+                    stats.full = Math.max(0, Number(o.full) || 0);
+                    stats.net = Number(o.net) || 0;
+                    stats.bestMult = Number(o.bestMult) || 0;
+                    stats.bestPay = Number(o.bestPay) || 0;
+                    stats.bestPhase = Math.max(0, Number(o.bestPhase) || 0);
+                    if (Array.isArray(o.history)) history = o.history.slice(0, 12);
+                }
+            }
+        } catch (e) {}
+        try {
+            var b = Number(localStorage.getItem(STORE_BET));
+            if (isFinite(b) && b >= MIN_BET) { bet = Math.min(MAX_BET, Math.floor(b / 100) * 100); lastBet = bet; }
+        } catch (e) {}
+    }
+
+    function saveStore() {
+        try {
+            localStorage.setItem(STORE_STATS, JSON.stringify({
+                games: stats.games, wins: stats.wins, full: stats.full, net: stats.net,
+                bestMult: stats.bestMult, bestPay: stats.bestPay, bestPhase: stats.bestPhase,
+                history: history
+            }));
+            localStorage.setItem(STORE_BET, String(bet));
+        } catch (e) {}
+    }
+
+    /* =========================================================
+       렌더
+       ========================================================= */
+    function renderBalance(flash) {
+        $('balance').textContent = Wallet.format(balance);
+        if (flash) {
+            var box = $('walletBox');
+            box.classList.remove('flash');
+            void box.offsetWidth;
+            box.classList.add('flash');
+        }
+    }
+
+    function renderLadder() {
+        var host = $('ladder');
+        host.innerHTML = '';
+        for (var i = 0; i < LADDER.length; i++) {
+            var d = document.createElement('div');
+            d.className = 'rung';
+            if (i < phaseIdx || (stage === 'resolved' && roundWin && i === phaseIdx)) d.className += ' cleared';
+            if (stage !== 'idle' && i === phaseIdx && stage === 'await') d.className += ' now';
+            if (i === LADDER.length - 1 && stage !== 'idle') d.className += ' final';
+            d.innerHTML = '<small>' + PHASES[i].name + '</small><b>' + fmtMult(LADDER[i]) + '</b>';
+            host.appendChild(d);
+        }
+    }
+
+    function renderHeader() {
+        var badge = $('phaseBadge'), ph = PHASES[phaseIdx];
+        if (stage === 'idle') {
+            badge.className = 'phaseBadge';
+            badge.innerHTML = '<b>🌙</b><small>대기</small>';
+            $('phaseTitle').textContent = '보름달 아래의 마을';
+            $('phaseSub').textContent = '베팅을 정하고 마을에 입장하세요';
+            $('phaseView').textContent = '-';
+            $('cashView').textContent = '-';
+        } else {
+            badge.className = 'phaseBadge ' + ph.kind;
+            badge.innerHTML = '<b>' + ph.icon + '</b><small>' + ph.name + '</small>';
+            $('phaseTitle').textContent = ph.title;
+            $('phaseSub').textContent = ph.sub;
+            $('phaseView').textContent = (phaseIdx + 1) + ' / ' + PHASES.length;
+            $('cashView').textContent = mult > 0 ? fmtMult(mult) : '-';
+        }
+    }
+
+    function roleOf(c) {
+        if (c.role === 'wolf') return '🐺 ' + c.wolfTag;
+        if (c.role === 'seer') return '🔮 예언자';
+        if (c.role === 'knight') return '🛡️ 기사';
+        return '👤 주민';
+    }
+
+    function renderBoard() {
+        var host = $('board');
+        host.innerHTML = '';
+        var alive = 0, wolvesIn = 0;
+        cast.forEach(function (c) {
+            var el = document.createElement('div');
+            var cls = 'vch';
+            if (c.status === 'exiled') cls += ' exiled';
+            if (c.status === 'dead') cls += ' dead';
+            if (stage === 'await' && PHASES[phaseIdx].kind !== 'dawn' && options.indexOf(c.id) >= 0) cls += ' suspect';
+            if (c.revealed && c.role === 'wolf') cls += ' wolfReveal';
+            el.className = cls;
+
+            var stTxt = '생존';
+            if (c.status === 'exiled') stTxt = '추방';
+            if (c.status === 'dead') stTxt = '희생';
+
+            var badge = '';
+            if (c.revealed && c.role === 'wolf') badge = '<span class="badge">🐺</span>';
+            else if (c.revealed && c.role === 'seer') badge = '<span class="badge">🔮</span>';
+            else if (c.revealed && c.role === 'knight') badge = '<span class="badge">🛡️</span>';
+
+            el.innerHTML = badge +
+                '<span class="face">' + (c.status === 'dead' ? '💀' : c.f) + '</span>' +
+                '<span class="nm">' + c.n + '</span>' +
+                '<span class="st">' + (c.status === 'alive' ? (c.revealed ? roleOf(c).split(' ')[0] : '생존') : stTxt) + '</span>';
+            host.appendChild(el);
+
+            if (c.status === 'alive') alive++;
+            if (c.status === 'alive' && c.role === 'wolf') wolvesIn++;
+        });
+
+        if (stage === 'idle') {
+            $('boardLeft').innerHTML = '마을 생존자 <b>7</b>명 · 늑대인간 <b>2</b>마리';
+            $('boardRight').textContent = '🌕 밤이 깊어간다';
+        } else {
+            $('boardLeft').innerHTML = '마을 생존자 <b>' + alive + '</b>명 · 마을 안 늑대인간 <b>' + wolvesIn + '</b>마리';
+            var ph = PHASES[phaseIdx];
+            $('boardRight').textContent = ph.kind === 'day' ? '🌅 해가 떠올랐다'
+                : ph.kind === 'night' ? '🌕 보름달이 빛난다' : '🌄 동이 트고 있다';
+        }
+    }
+
+    function renderClue() {
+        var box = $('clueBox');
+        box.className = 'clue' + (clue.kind === 'night' ? ' night' : clue.kind === 'dawn' ? ' dawn' : '');
+        $('clueTitle').textContent = clue.title || '🔮 마을의 목소리';
+        $('clueHint').textContent = clue.hint || '아직 아무 일도 일어나지 않았다. 마을은 조용하다.';
+        $('clueHint').className = 'hint' + (clue.strong ? ' strong' : '');
+        $('clueOdds').innerHTML = clue.odds || '';
+        $('clueLine').innerHTML = (clue.lines || []).map(function (l) { return '<div class="line">' + l + '</div>'; }).join('');
+    }
+
+    function renderChoices() {
+        var host = $('choices');
+        host.innerHTML = '';
+        if (stage === 'idle') { host.className = 'choices'; return; }
+
+        var ph = PHASES[phaseIdx];
+        var isDawn = ph.kind === 'dawn';
+        host.className = 'choices ' + (options.length <= 2 ? 'c2' : 'c3');
+
+        options.forEach(function (id) {
+            var el = document.createElement('div');
+            el.className = 'chc';
+            var f, n, t, qv = '';
+
+            if (isDawn) {
+                var r = RELICS.filter(function (x) { return x.id === id; })[0];
+                f = r.f; n = r.n; t = r.t;
+            } else {
+                var c = cast.filter(function (x) { return x.id === id; })[0];
+                f = c.f; n = c.n; t = c.t;
+                    if (clue.excl === id) {
+                    el.className += ' excl';
+                    qv = (PHASES[phaseIdx].kind === 'day') ? '🔮 무죄' : '🛡️ 안전';
+                }
+            }
+
+            if (stage === 'resolved') {
+                el.className += ' locked';
+                if (id === answer) el.className += ' correct';
+                else if (id === picked) el.className += ' wrong';
+                else el.className += ' dim';
+            }
+
+            el.innerHTML = (qv ? '<span class="qv">' + qv + '</span>' : '') +
+                '<span class="f">' + f + '</span>' +
+                '<span class="n">' + n + '</span>' +
+                '<span class="t">' + t + '</span>';
+            el.addEventListener('click', function () { choose(id); });
+            host.appendChild(el);
+        });
+    }
+
+    function renderBanner() {
+        var b = $('banner');
+        if (!b.dataset.html || stage !== 'resolved') {
+            if (stage !== 'resolved') { b.className = 'banner'; b.innerHTML = ''; }
+            return;
+        }
+        b.className = 'banner on ' + (roundWin ? 'ok' : 'bad');
+        b.innerHTML = b.dataset.html;
+    }
+
+    function renderStageActs() {
+        var host = $('stageActs');
+        host.innerHTML = '';
+        if (stage !== 'resolved' || !roundWin || phaseIdx >= PHASES.length - 1) {
+            host.style.display = 'none';
+            host.className = 'stageActs';
+            return;
+        }
+        host.style.display = 'grid';
+        host.className = 'stageActs';
+        var cash = document.createElement('button');
+        cash.id = 'cashBtn';
+        cash.innerHTML = '💰 캐시아웃 ' + fmtMult(mult) + ' · ' + fmt(Math.floor(bet * mult)) + '칩';
+        cash.addEventListener('click', cashOut);
+        var next = document.createElement('button');
+        next.id = 'nextBtn';
+        next.innerHTML = '▶ ' + PHASES[phaseIdx + 1].name + '로';
+        next.addEventListener('click', nextPhase);
+        host.appendChild(cash);
+        host.appendChild(next);
+    }
+
+    function renderBet() {
+        document.querySelectorAll('#chips button').forEach(function (b) {
+            b.classList.toggle('on', Number(b.getAttribute('data-chip')) === bet);
+        });
+        $('betView').innerHTML = fmt(bet) + ' <em>칩</em>';
+        var btn = $('startBtn');
+        btn.textContent = (stage === 'idle' || stage === 'done')
+            ? ('🐺 마을 입장 · ' + fmt(bet) + '칩')
+            : '🌙 추리 진행 중...';
+        btn.disabled = stage !== 'idle';
+    }
+
+    function renderStats() {
+        $('statTag').textContent = stats.games + '판';
+        $('stGames').textContent = stats.games;
+        $('stWins').textContent = stats.wins;
+        $('stRate').textContent = stats.games ? Math.round(stats.wins / stats.games * 100) + '%' : '0%';
+        var net = $('stNet');
+        net.textContent = (stats.net > 0 ? '+' : stats.net < 0 ? '-' : '') + fmt(Math.abs(stats.net));
+        net.className = stats.net > 0 ? 'pos' : (stats.net < 0 ? 'neg' : '');
+        $('stBestMult').textContent = stats.bestMult > 0 ? fmtMult(stats.bestMult) : '-';
+        $('stBestPay').textContent = stats.bestPay > 0 ? fmt(stats.bestPay) : '-';
+        $('stFull').textContent = stats.full;
+        $('stBestPhase').textContent = stats.bestPhase > 0 ? stats.bestPhase + ' / 5' : '-';
+    }
+
+    function renderHistory() {
+        var host = $('histList');
+        $('histCount').textContent = history.length + '건';
+        if (!history.length) {
+            host.innerHTML = '<div class="hEmpty">아직 기록이 없습니다</div>';
+            return;
+        }
+        host.innerHTML = history.map(function (h) {
+            var kindTxt = h.k === 'full' ? '🏆 완전 승리' : (h.k === 'cash' ? '💰 캐시아웃' : '💀 마을 함락');
+            var pcls = h.net > 0 ? 'pos' : (h.net < 0 ? 'neg' : '');
+            var psign = h.net > 0 ? '+' : (h.net < 0 ? '-' : '');
+            return '<div class="hItem' + (h.k === 'full' ? ' full' : '') + '">' +
+                '<span class="hn">#' + h.n + '</span>' +
+                '<span class="hd">' + kindTxt + ' · <b>' + h.ph + '/5</b></span>' +
+                '<span class="hm">' + (h.m > 0 ? fmtMult(h.m) : '-') + '</span>' +
+                '<span class="hp ' + pcls + '">' + (h.net === 0 ? '0' : psign + fmt(Math.abs(h.net))) + '</span>' +
+                '</div>';
+        }).join('');
+    }
+
+    function renderAll() {
+        renderHeader();
+        renderLadder();
+        renderBoard();
+        renderClue();
+        renderChoices();
+        renderBanner();
+        renderStageActs();
+        renderBet();
+    }
+
+    /* =========================================================
+       마을 생성 · 국면 생성
+       ========================================================= */
+    function newCast() {
+        var picks = shuffle(CAST_POOL.slice()).slice(0, 7);
+        var roles = shuffle(['wolf', 'wolf', 'seer', 'knight', 'villager', 'villager', 'villager']);
+        var tags = shuffle(['회색 그림자', '핏빛 눈']);
+        var wi = 0;
+        return picks.map(function (p, i) {
+            var r = roles[i];
+            return {
+                id: i, n: p.n, f: p.f, t: p.t, role: r, wolfTag: r === 'wolf' ? tags[wi++] : null,
+                status: 'alive', revealed: false
+            };
+        });
+    }
+
+    function byId(id) {
+        return cast.filter(function (c) { return c.id === id; })[0];
+    }
+    function villageInnocents() {
+        return cast.filter(function (c) { return c.status === 'alive' && c.role !== 'wolf'; });
+    }
+    function roleName(role) {
+        return role === 'seer' ? '예언자' : role === 'knight' ? '기사' : '주민';
+    }
+
+    function buildDayClue(opts, answerId, n) {
+        var seer = cast.filter(function (c) { return c.role === 'seer'; })[0];
+        var others = opts.filter(function (id) { return id !== answerId; });
+        var res = { kind: 'day', title: '🔮 예언자의 계시 · 재판의 단서', strong: false, excl: null, lines: [] };
+
+        if (Math.random() < HINT_P) {
+            var x = pickOne(others);
+            res.strong = true;
+            res.excl = x;
+            res.hint = '「' + seer.n + '」 — “' + byId(x).n + '에게서는 늑대의 피가 흐르지 않는다.”';
+            res.odds = '계시가 후보를 <b>2명</b>으로 좁혔습니다 · 적중 확률 <b>50%</b>';
+        } else {
+            res.hint = '「' + seer.n + '」 — “세 사람 중 한 명에게서 진한 늑대 기운이 난다.”';
+            res.odds = '후보 <b>3명</b> 중 한 명이 늑대입니다 · 적중 확률 <b>33.3%</b>';
+        }
+
+        var speakers = shuffle(opts.slice());
+        var wolfId = answerId;
+        res.lines.push('🗣️ <i>' + byId(speakers[0]).n + '</i> — "나는 어젯밤 ' +
+            (byId(speakers[0]).id === wolfId ? '숲 근처에 있지 않았어. 아마도.' : '성당의 종을 쳤어. 다들 들었을 거야.') + '"');
+        var second = others.filter(function (id) { return id !== speakers[0]; })[0] || speakers[1];
+        if (second !== undefined) {
+            res.lines.push('🗣️ <i>' + byId(second).n + '</i> — "내 손엔 ' +
+                (Math.random() > 0.5 ? '밀가루' : '장작') + ' 냄새만 배어 있어."');
+        }
+        return res;
+    }
+
+    function buildNightClue(opts, answerId, isFinal) {
+        var knight = cast.filter(function (c) { return c.role === 'knight'; })[0];
+        var res = { kind: 'night', title: '🛡️ 기사의 예감 · 습격의 밤', strong: false, excl: null, lines: [] };
+
+        if (!isFinal && Math.random() < HINT_P) {
+            var others = opts.filter(function (id) { return id !== answerId; });
+            var x = pickOne(others);
+            res.strong = true;
+            res.excl = x;
+            res.hint = '「' + knight.n + '」 — “' + byId(x).n + '의 집에서는 늑대의 기척이 느껴지지 않는다.”';
+            res.odds = '예감이 후보를 <b>2채</b>로 좁혔습니다 · 방어 확률 <b>50%</b>';
+        } else if (isFinal) {
+            res.hint = '「' + knight.n + '」 — “두 집 중 한 곳에서 이빨 갈리는 소리가 난다. 내 방패는 하나뿐이다.”';
+            res.odds = '두 집 중 한 곳이 습격 대상입니다 · 방어 확률 <b>50%</b>';
+        } else {
+            res.hint = '「' + knight.n + '」 — “어둠이 세 집을 맴돈다. 어느 집이든 덮칠 수 있어.”';
+            res.odds = '세 집 중 한 곳이 습격 대상입니다 · 방어 확률 <b>33.3%</b>';
+        }
+
+        res.lines.push('🐺 멀리서 <i>늑대 울음</i>이 들려온다. 촛불이 흔들린다.');
+        res.lines.push('🕯️ 마을 사람들은 문을 걸어 잠그고 기도의 노래를 부른다.');
+        return res;
+    }
+
+    function buildDawnClue() {
+        var seer = cast.filter(function (c) { return c.role === 'seer'; })[0];
+        return {
+            kind: 'dawn',
+            title: '🗡️ 예언자의 마지막 계시',
+            strong: true,
+            excl: null,
+            hint: '「' + seer.n + '」 — “늑대의 심장은 두 성물 중 하나에 잠들어 있다. 하나뿐인 기회다.”',
+            odds: '두 성물 중 하나 · 정화 확률 <b>50%</b>',
+            lines: ['🌄 동이 트고, 마을의 마지막 의식이 시작된다.']
+        };
+    }
+
+    function beginPhase(i) {
+        phaseIdx = i;
+        stage = 'await';
+        picked = null;
+        roundWin = false;
+        var ph = PHASES[i];
+
+        if (ph.kind === 'day') {
+            var wolf = cast.filter(function (c) { return c.role === 'wolf' && c.status === 'alive'; })[0];
+            if (!wolf) {   // 안전장치(발생하지 않아야 함)
+                wolf = cast.filter(function (c) { return c.role === 'wolf'; })[0];
+            }
+            var decs = shuffle(villageInnocents().filter(function (c) { return c.id !== wolf.id; })).slice(0, 2);
+            answer = wolf.id;
+            options = shuffle([wolf].concat(decs).map(function (c) { return c.id; }));
+            clue = buildDayClue(options, answer);
+        } else if (ph.kind === 'night') {
+            var final = (i === 3);
+            var pool = shuffle(villageInnocents()).slice(0, final ? 2 : 3);
+            answer = pickOne(pool).id;
+            options = pool.map(function (c) { return c.id; });
+            clue = buildNightClue(options, answer, final);
+        } else {
+            options = RELICS.map(function (r) { return r.id; });
+            answer = pickOne(options);
+            clue = buildDawnClue();
+        }
+
+        $('banner').dataset.html = '';
+        renderAll();
+        Sound.phase(ph.kind);
+    }
+
+    /* =========================================================
+       선택 · 판정
+       ========================================================= */
+    function choose(id) {
+        if (stage !== 'await') return;
+        stage = 'resolved';
+        picked = id;
+        roundWin = (id === answer);
+
+        var ph = PHASES[phaseIdx];
+        var b = $('banner');
+
+        if (roundWin) {
+            mult = LADDER[phaseIdx];
+            if (ph.kind === 'day') {
+                var w = byId(answer);
+                w.status = 'exiled';
+                w.revealed = true;
+                b.dataset.html = '⚖️ <b>검거 성공!</b> 늑대인간 「' + w.wolfTag + '」 — ' + w.n + '이(가) 마을에서 추방되었다.' +
+                    '<br>배당이 <b>' + fmtMult(mult) + '</b>로 상승했다.';
+            } else if (ph.kind === 'night') {
+                b.dataset.html = '🛡️ <b>방어 성공!</b> 기사의 방패가 ' + byId(answer).n + '의 집을 지켜냈다.' +
+                    '<br>배당이 <b>' + fmtMult(mult) + '</b>로 상승했다.';
+            } else {
+                cast.forEach(function (c) { c.revealed = true; });
+                b.dataset.html = '🗡️ <b>정화 성공!</b> ' + (answer === 'key' ? '은빛 성물함' : '검은 촛대') + '에서 늑대의 심장이 타올랐다.' +
+                    '<br>마을이 늑대인간의 저주에서 벗어난다.';
+            }
+            if (ph.kind === 'day') Sound.hit();
+            else if (ph.kind === 'night') Sound.shield();
+            else Sound.hit();
+            var r = $('phaseBadge').getBoundingClientRect();
+            FX.burst(r.left + r.width / 2, r.top + r.height / 2, 22);
+        } else {
+            if (ph.kind === 'night') {
+                var victim = byId(answer);
+                victim.status = 'dead';
+                victim.revealed = true;
+                b.dataset.html = '🩸 <b>수호 실패...</b> 늑대인간이 ' + victim.n + '의 집을 덮쳤다. 마을의 추리가 끊겼다.';
+                FX.blood();
+                Sound.lose();
+            } else if (ph.kind === 'day') {
+                var innocent = byId(picked);
+                innocent.status = 'exiled';
+                innocent.revealed = true;
+                b.dataset.html = '⚖️ <b>잘못된 재판!</b> ' + innocent.n + '은(는) 무고한 주민이었다. 진짜 늑대인간이 밤을 기다린다.';
+                Sound.lose();
+            } else {
+                b.dataset.html = '🌑 <b>정화 실패...</b> 늑대의 심장이 꺼지지 않았다. 마을은 영원한 밤에 잠긴다.';
+                Sound.lose();
+            }
+            cast.forEach(function (c) { if (c.role === 'wolf') c.revealed = true; });
+            if (ph.kind === 'dawn') cast.forEach(function (c) { c.revealed = true; });
+        }
+
+        renderAll();
+        saveStore();
+
+        if (roundWin) {
+            if (phaseIdx === PHASES.length - 1) {
+                setTimeout(megaWin, 900);
+            } else {
+                Sound.cash();
+                toast('💰 ' + fmtMult(mult) + ' 캐시아웃 가능 · 더 가면 늑대인간의 밤이 깊어진다');
+            }
+        } else {
+            setTimeout(function () { settle('lose'); }, 1250);
+        }
+    }
+
+    function cashOut() {
+        if (stage !== 'resolved' || !roundWin) return;
+        Sound.cash();
+        settle('cash');
+    }
+
+    function megaWin() {
+        if (stage !== 'resolved' || !roundWin) return;
+        Sound.mega();
+        FX.rain(110);
+        settle('full');
+    }
+
+    function nextPhase() {
+        if (stage !== 'resolved' || !roundWin) return;
+        if (phaseIdx >= PHASES.length - 1) return;
+        Sound.click();
+        beginPhase(phaseIdx + 1);
+    }
+
+    /* =========================================================
+       정산
+       ========================================================= */
+    function settle(kind) {
+        var payout = 0;
+        if (kind === 'cash') payout = Math.floor(bet * mult);
+        if (kind === 'full') payout = Math.floor(bet * LADDER[LADDER.length - 1]);
+
+        if (payout > 0) {
+            balance = Wallet.setBalance(balance + payout);
+            renderBalance(true);
+        }
+
+        var reached = phaseIdx + (kind === 'lose' ? 0 : 1);
+        stats.games += 1;
+        if (kind !== 'lose') {
+            stats.wins += 1;
+            if (kind === 'full') stats.full += 1;
+        }
+        stats.net += payout - bet;
+        var m = payout > 0 ? payout / bet : 0;
+        if (m > stats.bestMult) stats.bestMult = m;
+        if (payout > stats.bestPay) stats.bestPay = payout;
+        if (reached > stats.bestPhase) stats.bestPhase = reached;
+        if (payout < bet) { /* 손실은 net에 반영 */ }
+
+        history.unshift({ n: stats.games, k: kind, ph: reached, m: m, net: payout - bet });
+        history = history.slice(0, 12);
+        saveStore();
+        renderStats();
+        renderHistory();
+
+        showResult(kind, payout, reached);
+        stage = 'done';
+        renderBet();
+        renderStageActs();
+    }
+
+    function showResult(kind, payout, reached) {
+        var banner = $('resBanner');
+        var net = payout - bet;
+        if (kind === 'full') {
+            banner.className = 'resBanner full';
+            banner.textContent = '🏆 마을 완전 승리 · MEGA WIN';
+            $('resTitle').textContent = '🏆 심판의 새벽';
+        } else if (kind === 'cash') {
+            banner.className = 'resBanner cash';
+            banner.textContent = '💰 CASH OUT ' + fmtMult(payout / bet);
+            $('resTitle').textContent = '💰 캐시아웃 정산';
+        } else {
+            banner.className = 'resBanner lose';
+            banner.textContent = '💀 마을 함락 · WEREWOLF WINS';
+            $('resTitle').textContent = '🌑 늑대인간의 밤';
+        }
+
+        $('resPhase').textContent = reached + ' / 5 국면';
+        $('resMult').textContent = payout > 0 ? fmtMult(payout / bet) : '-';
+        $('resBet').textContent = fmt(bet) + '칩';
+        $('resPay').textContent = fmt(payout) + '칩';
+        var nb = $('resNet');
+        nb.textContent = (net > 0 ? '+' : net < 0 ? '-' : '') + fmt(Math.abs(net)) + '칩';
+        nb.className = net > 0 ? 'pos' : (net < 0 ? 'neg' : '');
+
+        var wolves = cast.filter(function (c) { return c.role === 'wolf'; })
+            .map(function (c) {
+                var st = c.status === 'exiled' ? '추방' : c.status === 'dead' ? '희생' : '생존';
+                return '🐺 <i>' + c.wolfTag + '</i> — ' + c.n + ' (' + st + ')';
+            }).join('<br>');
+        var seer = cast.filter(function (c) { return c.role === 'seer'; })[0];
+        var knight = cast.filter(function (c) { return c.role === 'knight'; })[0];
+        $('resReveal').innerHTML = '<div class="rh">마을의 진실</div>' + wolves +
+            '<br>🔮 예언자 — ' + seer.n + ' · 🛡️ 기사 — ' + knight.n;
+
+        $('resultOverlay').classList.add('on');
+    }
+
+    function closeResult() {
+        $('resultOverlay').classList.remove('on');
+        resetRun();
+        if (balance < BAILOUT_AT) {
+            setTimeout(function () { Sound.bankrupt(); openRelief(); }, 360);
+        }
+    }
+
+    function resetRun() {
+        stage = 'idle';
+        phaseIdx = 0; mult = 0; roundWin = false; picked = null;
+        cast = []; options = []; answer = null;
+        clue = { kind: 'none', title: '', hint: '', strong: false, odds: '', excl: null, lines: [] };
+        $('banner').dataset.html = '';
+        renderAll();
+    }
+
+    /* =========================================================
+       게임 시작
+       ========================================================= */
+    function startRun() {
+        if (stage !== 'idle') return;
+        if (bet < MIN_BET) { toast('최소 베팅은 ' + MIN_BET + '칩입니다'); return; }
+        if (balance < bet) {
+            toast('잔액이 부족합니다 · 베팅을 낮추거나 무료 칩을 충전하세요');
+            if (balance < BAILOUT_AT) openRelief();
+            return;
+        }
+        Sound.resume();
+        Sound.chip();
+        balance = Wallet.setBalance(balance - bet);
+        renderBalance(true);
+        lastBet = bet;
+
+        cast = newCast();
+        mult = 0;
+        beginPhase(0);
+        toast('🌙 마을에 입장했다 · 낮 1 재판이 시작된다');
+    }
+
+    /* =========================================================
+       베팅 조작
+       ========================================================= */
+    function setBet(v) {
+        if (stage !== 'idle') { toast('추리 중에는 베팅을 바꿀 수 없습니다'); return; }
+        bet = Math.max(MIN_BET, Math.min(MAX_BET, Math.floor(v / 100) * 100 || MIN_BET));
+        Sound.chip();
+        renderBet();
+        saveStore();
+    }
+
+    /* =========================================================
+       광고 / 구호금
+       ========================================================= */
+    var adTimer = null;
+    function openAd() {
+        var ov = $('adOverlay'), fill = $('adFill'), timeEl = $('adTime');
+        ov.classList.add('on');
+        fill.style.width = '0%';
+        var left = 5;
+        timeEl.textContent = left + '초 후 충전 완료...';
+        clearInterval(adTimer);
+        setTimeout(function () { fill.style.width = '20%'; }, 60);
+        adTimer = setInterval(function () {
+            left -= 1;
+            fill.style.width = ((5 - left) / 5 * 100) + '%';
+            if (left <= 0) {
+                clearInterval(adTimer);
+                timeEl.textContent = '충전 완료!';
+                setTimeout(function () {
+                    ov.classList.remove('on');
+                    balance = Wallet.setBalance(balance + 5000);
+                    renderBalance(true);
+                    renderBet();
+                    toast('📺 광고 시청 완료 · 무료 칩 +5,000');
+                    Sound.cash();
+                }, 320);
+            } else {
+                timeEl.textContent = left + '초 후 충전 완료...';
+            }
+        }, 1000);
+    }
+
+    function openRelief() { $('reliefOverlay').classList.add('on'); }
+
+    /* =========================================================
+       규칙 · 배당표
+       ========================================================= */
+    function renderPaytable() {
+        var html = '<div class="ptHead">🐺 마을의 밤</div>';
+        html += '보름달 아래 마을에는 <b>늑대인간 두 마리</b>가 숨어 있습니다. 마을에는 <b>예언자·기사·주민 세 명</b>까지 모두 7명. ' +
+            '당신은 마을의 <b>추리자</b>로서 다섯 국면을 통과하며 배당을 키우고, 언제든 캐시아웃할 수 있습니다.<br><br>' +
+            '<b>1. 낮 1 · 재판</b> — 세 용의자 중 한 명이 늑대인간. 예언자의 계시를 따라 지목하세요.<br>' +
+            '<b>2. 밤 1 · 습격</b> — 추방된 늑대가 돌아옵니다. 세 집 중 기사의 방패로 한 집을 지키세요.<br>' +
+            '<b>3. 낮 2 · 두 번째 재판</b> — 남은 한 마리를 찾아냅니다.<br>' +
+            '<b>4. 밤 2 · 마지막 습격</b> — 두 늑대가 동시에 덮칩니다. 두 집 중 하나를 지켜야 합니다.<br>' +
+            '<b>5. 새벽 · 최후의 심판</b> — 두 성물 중 늑대의 심장이 숨은 곳을 찾아내면 <b>마을 완전 승리</b>.';
+
+        html += '<div class="ptHead">🎲 단서와 확률</div>';
+        html += '낮·밤의 <b>3후보 국면</b>에서는 <b>40%</b> 확률로 예언자(기사)의 계시가 후보 하나를 지워 <b>적중 확률이 33.3% → 50%</b>로 올라갑니다. ' +
+            '단서를 무시하면 33.3% 그대로입니다. <b>2후보 국면</b>은 50%.<br>';
+
+        html += '<div class="ptHead">💰 국면별 누적 배당</div>';
+        html += '<table class="ptTable">';
+        var labels = ['낮 1', '밤 1', '낮 2', '밤 2', '새벽'];
+        LADDER.forEach(function (m, i) {
+            var p = i === 4 ? '50%' : (i === 3 ? '50%' : '33.3%→50%');
+            html += '<tr class="' + (i === 4 ? 'fin' : '') + '"><td>' + labels[i] + '</td>' +
+                '<td>' + (i === 4 ? '🏆 마을 완전 승리' : (i % 2 === 0 ? '늑대인간 검거' : '기사 수호')) + '</td>' +
+                '<td>' + p + '</td><td>' + fmtMult(m) + ' · ' + fmt(Math.floor(bet * m)) + '칩</td></tr>';
+        });
+        html += '</table>';
+
+        html += '<div class="ptHead">📊 구조 &amp; RTP</div>';
+        html += '<div class="ptSub">' +
+            '<b>캐시아웃</b> — 한 국면이라도 통과하면 그 자리에서 현재 배당으로 정산할 수 있습니다. 끝까지 통과하면 새벽 국면에서 <b>' + fmtMult(LADDER[4]) + '</b>가 자동 정산됩니다.<br>' +
+            '<b>실패</b> — 낮 재판에서 무고한 주민을 추방하거나, 밤 습격을 막지 못하면 라운드가 끝나고 베팅은 몰수됩니다.<br>' +
+            '<b>RTP</b> — 단서를 따르는 정상 플레이 기준 <b>96.00%</b> (어느 국면에서 캐시아웃해도 동일). 단서를 무시한 무작위 지목은 55.6~80%.<br>' +
+            '<b>완전 승리 확률</b> — 정상 플레이 기준 약 <b>1/62.5</b> (1.60%).<br><br>' +
+            '<b>🪙 잔액</b> — 모든 미니게임과 공용 코인 지갑(localStorage: casino_chips)을 함께 씁니다.<br>' +
+            '<b>⌨️ 단축키</b> — 1·2·3 키로 후보를 지목, Space로 캐시아웃/다음 국면.';
+        $('ptBody').innerHTML = html;
+    }
+
+    /* =========================================================
+       이벤트
+       ========================================================= */
+    var toastTimer = null;
+    function toast(msg) {
+        var el = $('toast');
+        el.textContent = msg;
+        el.classList.add('on');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('on'); }, 2000);
+    }
+
+    function bind() {
+        document.querySelectorAll('#chips button').forEach(function (b) {
+            b.addEventListener('click', function () { setBet(Number(b.getAttribute('data-chip'))); });
+        });
+        document.querySelectorAll('.quick button').forEach(function (b) {
+            b.addEventListener('click', function () {
+                if (stage !== 'idle') { toast('추리 중에는 베팅을 바꿀 수 없습니다'); return; }
+                var act = b.getAttribute('data-act');
+                if (act === 'half') setBet(Math.max(MIN_BET, Math.floor(bet / 2 / 100) * 100));
+                else if (act === 'double') setBet(bet * 2);
+                else if (act === 'max' || act === 'allin') setBet(balance);
+            });
+        });
+
+        $('startBtn').addEventListener('click', startRun);
+        $('resetBtn').addEventListener('click', function () {
+            if (stage !== 'idle') { toast('추리 중에는 베팅을 바꿀 수 없습니다'); return; }
+            setBet(MIN_BET);
+        });
+        $('rebetBtn').addEventListener('click', function () {
+            if (stage !== 'idle') { toast('추리 중에는 베팅을 바꿀 수 없습니다'); return; }
+            setBet(lastBet);
+        });
+        $('helpBtn').addEventListener('click', function () {
+            renderPaytable();
+            $('infoOverlay').classList.add('on');
+        });
+
+        $('infoBtn').addEventListener('click', function () {
+            renderPaytable();
+            $('infoOverlay').classList.add('on');
+        });
+        $('infoClose').addEventListener('click', function () { $('infoOverlay').classList.remove('on'); });
+
+        $('muteBtn').addEventListener('click', function () {
+            var m = Sound.toggle();
+            $('muteBtn').textContent = m ? '🔇' : '🔊';
+        });
+        $('muteBtn').textContent = Sound.muted() ? '🔇' : '🔊';
+
+        $('adBtn').addEventListener('click', openAd);
+        $('adCancel').addEventListener('click', function () {
+            clearInterval(adTimer);
+            $('adFill').style.width = '0%';
+            $('adOverlay').classList.remove('on');
+        });
+
+        $('reliefBtn').addEventListener('click', function () {
+            balance = Wallet.setBalance(balance + 2000);
+            renderBalance(true);
+            renderBet();
+            $('reliefOverlay').classList.remove('on');
+            Sound.chip();
+            toast('💸 긴급 구호금 +2,000칩 지급');
+        });
+        $('reliefClose').addEventListener('click', function () { $('reliefOverlay').classList.remove('on'); });
+
+        $('resClose').addEventListener('click', closeResult);
+        $('resAgain').addEventListener('click', function () {
+            $('resultOverlay').classList.remove('on');
+            resetRun();
+            if (balance < bet) {
+                toast('잔액이 부족합니다 · 베팅을 낮추거나 무료 칩을 충전하세요');
+                if (balance < BAILOUT_AT) openRelief();
+                return;
+            }
+            startRun();
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.code === 'Space') {
+                if (stage === 'resolved' && roundWin && phaseIdx < PHASES.length - 1) {
+                    e.preventDefault();
+                    cashOut();
+                }
+                return;
+            }
+            if (stage !== 'await') return;
+            var n = Number(e.key);
+            if (n >= 1 && n <= options.length) {
+                e.preventDefault();
+                choose(options[n - 1]);
+            }
+        });
+
+        Wallet.subscribe(function (shared) {
+            if (stage !== 'idle' && stage !== 'done') return;
+            if (shared === balance) return;
+            balance = shared;
+            renderBalance(true);
+            renderBet();
+        });
+    }
+
+    /* =========================================================
+       부트
+       ========================================================= */
+    loadStore();
+    balance = Wallet.getBalance();
+    bind();
+    renderBalance();
+    resetRun();
+    renderStats();
+    renderHistory();
+
+    if (balance < BAILOUT_AT) {
+        setTimeout(function () { Sound.bankrupt(); openRelief(); }, 800);
+    }
+})();
+</script>
+</body>
+</html>
