@@ -644,6 +644,15 @@
         return '×' + String(v);
     }
     function pickOne(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    /* 받침에 따라 조사를 고른다: josa('한스','은') → '한스는' */
+    function josa(word, kind) {
+        var last = String(word).charCodeAt(String(word).length - 1);
+        var hasFinal = (last - 0xAC00) % 28 !== 0;
+        if (kind === '은') return word + (hasFinal ? '은' : '는');
+        if (kind === '이') return word + (hasFinal ? '이' : '가');
+        if (kind === '을') return word + (hasFinal ? '을' : '를');
+        return word;
+    }
     function shuffle(a) {
         for (var i = a.length - 1; i > 0; i--) {
             var j = Math.floor(Math.random() * (i + 1));
@@ -1169,13 +1178,18 @@
         }
 
         var speakers = shuffle(opts.slice());
-        var wolfId = answerId;
-        res.lines.push('🗣️ <i>' + byId(speakers[0]).n + '</i> — "나는 어젯밤 ' +
-            (byId(speakers[0]).id === wolfId ? '숲 근처에 있지 않았어. 아마도.' : '성당의 종을 쳤어. 다들 들었을 거야.') + '"');
-        var second = others.filter(function (id) { return id !== speakers[0]; })[0] || speakers[1];
+        // 주민들의 말은 역할과 무관한 분위기 대사만 쓴다(대사로 늑대를 알아내면 추리가 무너진다)
+        var CHATTER = [
+            '"어젯밤 촛불이 바람도 없이 흔들렸어. 기분 탓이면 좋겠는데."',
+            '"성당 종이 새벽 세 시에 혼자 울렸다니까. 아무도 안 쳤는데."',
+            '"숲에서 발자국을 봤어. 사람 발자국이었어."',
+            '"나는 그날 밤 일찍 잠들었어. 아무것도 못 봤어."',
+            '"빵집 굴뚝에서 연기가 올라오면 밤이 길어져. 그런 속설이 있어."'
+        ];
+        res.lines.push('🗣️ <i>' + byId(speakers[0]).n + '</i> — ' + pickOne(CHATTER));
+        var second = others.filter(function (id) { return id !== speakers[0]; })[0];
         if (second !== undefined) {
-            res.lines.push('🗣️ <i>' + byId(second).n + '</i> — "내 손엔 ' +
-                (Math.random() > 0.5 ? '밀가루' : '장작') + ' 냄새만 배어 있어."');
+            res.lines.push('🗣️ <i>' + byId(second).n + '</i> — ' + pickOne(CHATTER));
         }
         return res;
     }
@@ -1268,7 +1282,7 @@
                 var w = byId(answer);
                 w.status = 'exiled';
                 w.revealed = true;
-                b.dataset.html = '⚖️ <b>검거 성공!</b> 늑대인간 「' + w.wolfTag + '」 — ' + w.n + '이(가) 마을에서 추방되었다.' +
+                b.dataset.html = '⚖️ <b>검거 성공!</b> 늑대인간 「' + w.wolfTag + '」 — ' + josa(w.n, '이') + ' 마을에서 추방되었다.' +
                     '<br>배당이 <b>' + fmtMult(mult) + '</b>로 상승했다.';
             } else if (ph.kind === 'night') {
                 b.dataset.html = '🛡️ <b>방어 성공!</b> 기사의 방패가 ' + byId(answer).n + '의 집을 지켜냈다.' +
@@ -1295,7 +1309,7 @@
                 var innocent = byId(picked);
                 innocent.status = 'exiled';
                 innocent.revealed = true;
-                b.dataset.html = '⚖️ <b>잘못된 재판!</b> ' + innocent.n + '은(는) 무고한 주민이었다. 진짜 늑대인간이 밤을 기다린다.';
+                b.dataset.html = '⚖️ <b>잘못된 재판!</b> ' + josa(innocent.n, '은') + ' 무고한 주민이었다. 진짜 늑대인간이 밤을 기다린다.';
                 Sound.lose();
             } else {
                 b.dataset.html = '🌑 <b>정화 실패...</b> 늑대의 심장이 꺼지지 않았다. 마을은 영원한 밤에 잠긴다.';
@@ -1626,6 +1640,13 @@
                 if (stage === 'resolved' && roundWin && phaseIdx < PHASES.length - 1) {
                     e.preventDefault();
                     cashOut();
+                }
+                return;
+            }
+            if (e.code === 'Enter') {
+                if (stage === 'resolved' && roundWin && phaseIdx < PHASES.length - 1) {
+                    e.preventDefault();
+                    nextPhase();
                 }
                 return;
             }
