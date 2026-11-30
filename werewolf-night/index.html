@@ -199,6 +199,7 @@
         background: linear-gradient(180deg, rgba(207, 216, 255, 0.2), rgba(13, 19, 40, 0.9));
         box-shadow: 0 0 12px rgba(207, 216, 255, 0.28);
     }
+    .vch.idle { opacity: 0.42; }
     .vch.exiled { opacity: 0.55; border-color: rgba(214, 31, 60, 0.5); background: rgba(40, 10, 18, 0.65); }
     .vch.exiled .st { color: var(--crimson2); }
     .vch.dead { opacity: 0.45; border-color: rgba(120, 60, 70, 0.5); }
@@ -932,6 +933,17 @@
         var host = $('board');
         host.innerHTML = '';
         var alive = 0, wolvesIn = 0;
+        if (stage === 'idle') {
+            for (var p = 0; p < 7; p++) {
+                var ph = document.createElement('div');
+                ph.className = 'vch idle';
+                ph.innerHTML = '<span class="face">🎭</span><span class="nm">???</span><span class="st">대기</span>';
+                host.appendChild(ph);
+            }
+            $('boardLeft').innerHTML = '마을 생존자 <b>7</b>명 · 늑대인간 <b>2</b>마리';
+            $('boardRight').textContent = '🌕 밤이 깊어간다';
+            return;
+        }
         cast.forEach(function (c) {
             var el = document.createElement('div');
             var cls = 'vch';
@@ -965,9 +977,9 @@
             $('boardRight').textContent = '🌕 밤이 깊어간다';
         } else {
             $('boardLeft').innerHTML = '마을 생존자 <b>' + alive + '</b>명 · 마을 안 늑대인간 <b>' + wolvesIn + '</b>마리';
-            var ph = PHASES[phaseIdx];
-            $('boardRight').textContent = ph.kind === 'day' ? '🌅 해가 떠올랐다'
-                : ph.kind === 'night' ? '🌕 보름달이 빛난다' : '🌄 동이 트고 있다';
+            var ph2 = PHASES[phaseIdx];
+            $('boardRight').textContent = ph2.kind === 'day' ? '🌅 해가 떠올랐다'
+                : ph2.kind === 'night' ? '🌕 보름달이 빛난다' : '🌄 동이 트고 있다';
         }
     }
 
@@ -1133,7 +1145,8 @@
         return cast.filter(function (c) { return c.id === id; })[0];
     }
     function villageInnocents() {
-        return cast.filter(function (c) { return c.status === 'alive' && c.role !== 'wolf'; });
+        // 예언자·기사는 마을의 지주(단서를 주는 존재)라 재판·습격 후보에서 제외한다
+        return cast.filter(function (c) { return c.status === 'alive' && c.role === 'villager'; });
     }
     function roleName(role) {
         return role === 'seer' ? '예언자' : role === 'knight' ? '기사' : '주민';
