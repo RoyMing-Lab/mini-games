@@ -708,6 +708,9 @@
                 [1046, 1318, 1568, 2093].forEach(function (f, i) { tone(f, 0.2, 'sine', 0.11, i * 0.055); });
                 noise(0.24, 0.04, 0.02, 3200, 0.9);
             },
+            cash: function () {
+                [1046, 1318, 1568, 2093].forEach(function (f, i) { tone(f, 0.13, 'triangle', 0.12, i * 0.05); });
+            },
             win: function () {
                 [659, 784, 988, 1318].forEach(function (f, i) { tone(f, 0.16, 'triangle', 0.12, i * 0.06); });
             },
@@ -994,15 +997,15 @@
         ctx.strokeStyle = 'rgba(255,234,168,0.95)';
         ctx.lineWidth = 2.2;
         ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(18, 0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(14, 0); ctx.stroke();
         // 플라이트
         ctx.fillStyle = 'rgba(23,224,138,0.92)';
         ctx.beginPath();
-        ctx.moveTo(18, 0); ctx.lineTo(30, -5.5); ctx.lineTo(30, 5.5); ctx.closePath();
+        ctx.moveTo(14, 0); ctx.lineTo(24, -4.6); ctx.lineTo(24, 4.6); ctx.closePath();
         ctx.fill();
         ctx.fillStyle = 'rgba(233,196,106,0.95)';
         ctx.beginPath();
-        ctx.moveTo(18, 0); ctx.lineTo(26, -3.4); ctx.lineTo(26, 3.4); ctx.closePath();
+        ctx.moveTo(14, 0); ctx.lineTo(21, -2.9); ctx.lineTo(21, 2.9); ctx.closePath();
         ctx.fill();
         // 팁 글로우
         ctx.beginPath();
@@ -1011,22 +1014,27 @@
         ctx.fill();
         ctx.restore();
 
-        // 점수 라벨
+        // 점수 라벨 (다트별로 위치를 엇갈려 겹침 방지)
         var lab = darts[idx] ? darts[idx].label : '';
         if (lab) {
             ctx.save();
             ctx.font = '900 ' + Math.max(10, boardSize * 0.042) + 'px -apple-system, "Segoe UI", Roboto, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            var ly = p.y - 16;
+            var offs = [[-26, -14], [26, -6], [-4, -30]];
+            var off = offs[idx % 3];
+            var lx = p.x + off[0], ly = p.y + off[1];
             ctx.fillStyle = 'rgba(4,10,18,0.8)';
             var tw = ctx.measureText(lab).width + 8;
             ctx.beginPath();
-            ctx.roundRect ? ctx.roundRect(p.x - tw / 2, ly - 8, tw, 16, 6) : ctx.rect(p.x - tw / 2, ly - 8, tw, 16);
+            ctx.roundRect ? ctx.roundRect(lx - tw / 2, ly - 8, tw, 16, 6) : ctx.rect(lx - tw / 2, ly - 8, tw, 16);
             ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(lx, ly + (off[1] > 0 ? -9 : 9)); ctx.lineTo(p.x, p.y); ctx.stroke();
             ctx.fillStyle = darts[idx] && darts[idx].kind === 'bull' ? '#ffeaa8'
                 : (darts[idx] && darts[idx].kind === 'triple' ? '#ffb3be' : '#d8ecff');
-            ctx.fillText(lab, p.x, ly);
+            ctx.fillText(lab, lx, ly);
             ctx.restore();
         }
     }
@@ -1242,7 +1250,8 @@
         darts = [];
         roundScore = 0;
         wind = (Math.random() < 0.5 ? -1 : 1) * (WIND_MIN + Math.random() * (WIND_MAX - WIND_MIN));
-        aim.x = AIM_T20.x; aim.y = AIM_T20.y;
+        aim.x = AIM_T20.x - (autoAim ? wind : 0);
+        aim.y = AIM_T20.y;
         stage = 'aim';
         renderAll();
         if (!autoAim) startPower();
