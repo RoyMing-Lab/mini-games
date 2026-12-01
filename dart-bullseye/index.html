@@ -163,12 +163,13 @@
     #board { display: block; width: 100%; height: auto; border-radius: 12px; touch-action: manipulation; }
 
     .windTag {
-        position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
         font-size: 0.53rem; font-weight: 800; color: #bcd7ff; letter-spacing: 0.2px;
         background: rgba(6, 16, 28, 0.86); border: 1px solid rgba(74, 168, 255, 0.34);
-        padding: 4px 9px; border-radius: 99px; white-space: nowrap; pointer-events: none;
+        padding: 4px 10px; border-radius: 99px; white-space: nowrap;
     }
     .windTag b { color: #8fd0ff; }
+
+    .boardTags { display: flex; justify-content: center; margin-bottom: 5px; }
 
     .reticle {
         position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px;
@@ -193,11 +194,12 @@
     }
 
     .aimTag {
-        position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
         font-size: 0.5rem; font-weight: 800; color: var(--emerald2);
         background: rgba(6, 16, 28, 0.86); border: 1px solid rgba(23, 224, 138, 0.3);
-        padding: 3px 8px; border-radius: 99px; white-space: nowrap; pointer-events: none;
+        padding: 3px 9px; border-radius: 99px; white-space: nowrap;
+        visibility: hidden;
     }
+    .aimTag.on { visibility: visible; }
 
     /* power */
     .powerWrap { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; }
@@ -430,14 +432,14 @@
             <div class="slot" id="slot2"><small>3RD DART</small><b>-</b></div>
         </div>
 
+        <div class="boardTags"><span class="windTag" id="windTag">💨 바람 측정 대기</span></div>
         <div class="boardWrap">
             <div class="boardBox" id="boardBox">
                 <canvas id="board" width="720" height="720"></canvas>
-                <div class="windTag" id="windTag">💨 바람 없음</div>
                 <div class="reticle" id="reticle"><i></i></div>
-                <div class="aimTag" id="aimTag">조준: 트리플 20 · 60점</div>
             </div>
         </div>
+        <div class="boardTags"><span class="aimTag" id="aimTag">조준: 트리플 20 · 60점</span></div>
 
         <div class="powerWrap">
             <span class="pl">SWING</span>
@@ -971,7 +973,7 @@
         ctx.textBaseline = 'middle';
         for (var n = 0; n < 20; n++) {
             var an = (-90 + n * 18) * Math.PI / 180;
-            var rr2 = RB + boardSize * 0.055;
+            var rr2 = RB + boardSize * 0.033;
             ctx.fillStyle = 'rgba(233,196,106,0.95)';
             ctx.fillText(String(SECTORS[n]), Math.cos(an) * rr2, Math.sin(an) * rr2);
         }
@@ -1042,13 +1044,18 @@
 
     function placeReticle() {
         var r = $('reticle');
-        if (stage !== 'aim' && stage !== 'flight') { r.className = 'reticle'; return; }
+        if (stage !== 'aim' && stage !== 'flight') {
+            r.className = 'reticle';
+            $('aimTag').className = 'aimTag';
+            return;
+        }
         var p = toPx(aim.x, aim.y);
         r.style.left = p.x + 'px';
         r.style.top = p.y + 'px';
         r.className = 'reticle on' + (autoAim ? ' auto' : '');
         var z = zoneAt(aim.x, aim.y);
         $('aimTag').textContent = '조준: ' + z.name + (z.n ? ' · ' + z.n + '점' : '');
+        $('aimTag').className = 'aimTag on';
     }
 
     /* =========================================================
