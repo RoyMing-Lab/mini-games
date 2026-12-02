@@ -1707,6 +1707,15 @@
         });
 
         document.addEventListener('keydown', function (e) {
+            if ($('resultOverlay').classList.contains('on')) {
+                if (e.code === 'Space' || e.code === 'Enter') {
+                    e.preventDefault();
+                    $('resAgain').click();
+                }
+                return;
+            }
+            if ($('adOverlay').classList.contains('on') || $('reliefOverlay').classList.contains('on') ||
+                $('infoOverlay').classList.contains('on')) return;
             if (e.code === 'Space') {
                 if (stage === 'live') { e.preventDefault(); pull(); }
                 else if (stage === 'idle' || stage === 'settled') { e.preventDefault(); startRound(); }
