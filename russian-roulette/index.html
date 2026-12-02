@@ -986,13 +986,13 @@
         }
 
         /* 해머 */
-        var hammerA = -42;
+        var hammerA = -56;
         if (hammerT0) {
             var hp = (now - hammerT0) / 560;
             if (hp >= 1) hammerT0 = 0;
-            else if (hp < 0.16) hammerA = -42 + 48 * (hp / 0.16);
+            else if (hp < 0.16) hammerA = -56 + 62 * (hp / 0.16);
             else if (hp < 0.4) hammerA = 6;
-            else hammerA = 6 - 48 * ((hp - 0.4) / 0.6);
+            else hammerA = 6 - 62 * ((hp - 0.4) / 0.6);
         }
 
         if (flash > 0) flash = Math.max(0, flash - 0.035);
