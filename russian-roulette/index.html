@@ -170,6 +170,10 @@
     }
     .riskTag.safe { color: var(--emerald2); border-color: rgba(47, 224, 160, 0.4); }
     .riskTag.full { color: #1b1206; background: linear-gradient(90deg, var(--gold2), var(--gold)); border-color: #fff3cc; }
+    .cylFoot {
+        text-align: center; font-size: 0.46rem; font-weight: 800; letter-spacing: 1.1px;
+        color: rgba(157, 176, 198, 0.62); margin: -2px 0 6px; font-variant-numeric: tabular-nums;
+    }
 
     /* 배당 사다리 */
     .ladder { display: flex; gap: 4px; margin-bottom: 7px; }
@@ -425,6 +429,7 @@
             <canvas id="cyl" width="560" height="470"></canvas>
             <div class="riskTag" id="riskTag">다음 격발 83.3%</div>
         </div>
+        <div class="cylFoot" id="cylFoot">6 CHAMBERS · LOADED 1 · 96.0% RTP</div>
 
         <div class="ladder" id="ladder"></div>
 
@@ -981,13 +986,13 @@
         }
 
         /* 해머 */
-        var hammerA = -32;
+        var hammerA = -42;
         if (hammerT0) {
             var hp = (now - hammerT0) / 560;
             if (hp >= 1) hammerT0 = 0;
-            else if (hp < 0.16) hammerA = -32 + 40 * (hp / 0.16);
-            else if (hp < 0.4) hammerA = 8;
-            else hammerA = 8 - 40 * ((hp - 0.4) / 0.6);
+            else if (hp < 0.16) hammerA = -42 + 48 * (hp / 0.16);
+            else if (hp < 0.4) hammerA = 6;
+            else hammerA = 6 - 48 * ((hp - 0.4) / 0.6);
         }
 
         if (flash > 0) flash = Math.max(0, flash - 0.035);
@@ -1149,12 +1154,6 @@
 
         cx.restore();
 
-        /* 하단 캡션 */
-        cx.font = '800 13px -apple-system, "Segoe UI", Roboto, sans-serif';
-        cx.textAlign = 'center';
-        cx.fillStyle = 'rgba(157,176,198,0.5)';
-        var loaded = round.layout.length ? round.bullets : bullets;
-        cx.fillText('6 CHAMBERS · LOADED ' + loaded + ' · 96.0% RTP', CX, h - 8);
     }
 
     function loop(ts) {
@@ -1258,6 +1257,8 @@
             s.textContent = '다음 라운드를 시작하세요';
         }
 
+        var loaded = round.layout.length ? round.bullets : bullets;
+        $('cylFoot').textContent = '6 CHAMBERS · LOADED ' + loaded + ' · 96.0% RTP';
         renderActions();
     }
 
