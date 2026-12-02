@@ -48,7 +48,7 @@
         overflow-x: hidden;
     }
 
-    #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 88; }
+    #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 94; }
 
     .toast {
         position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%) translateY(14px);
@@ -647,6 +647,7 @@
             var b = Number(localStorage.getItem(STORE_BET));
             if (isFinite(b) && b >= MIN_BET) { bet = Math.min(MAX_BET, Math.floor(b / 100) * 100); lastBet = bet; }
         } catch (e) {}
+        roundNo = stats.rounds + 1;
     }
 
     function saveStore() {
@@ -1213,7 +1214,7 @@
 
     function renderStage() {
         var b = round.layout.length ? round.bullets : bullets;
-        var mm = round.layout.length && round.pulls > 0 ? multOf(b, round.pulls) : null;
+        var mm = round.layout.length && round.pulls > 0 && stage !== 'settled' ? multOf(b, round.pulls) : null;
         var mv = $('multView');
         if (mm !== null) {
             mv.textContent = fmtMult(mm);
@@ -1248,7 +1249,11 @@
             s.textContent = round.bullets + '발 장전 · 무작위 약실 배열';
         } else if (stage === 'live' || stage === 'pulling') {
             t.textContent = round.pulls + '연속 생존 · ' + round.bullets + '발 장전';
-            s.textContent = '방아쇠를 당기거나 ' + fmtMult(multOf(round.bullets, round.pulls)) + '에 캐시아웃';
+            if (round.pulls > 0) {
+                s.textContent = '방아쇠를 당기거나 ' + fmtMult(multOf(round.bullets, round.pulls)) + '에 캐시아웃';
+            } else {
+                s.textContent = '방아쇠를 당기면 ' + fmtMult(multOf(round.bullets, 1)) + ' · 언제든 캐시아웃';
+            }
         } else if (stage === 'ending') {
             t.textContent = '정산 중…';
             s.textContent = '약실을 공개합니다';
@@ -1424,6 +1429,7 @@
                 FX.spark(box2.left + box2.width / 2, box2.top + box2.height * 0.302, 18);
                 if (round.pulls >= maxPulls(round.bullets)) {
                     stage = 'ending';
+                    round.reveal = true;
                     renderAll();
                     setTimeout(function () { settle('full'); }, 620);
                 } else {
@@ -1733,24 +1739,6 @@
         setTimeout(function () { Sound.bankrupt(); openRelief(); }, 800);
     }
 
-    /* QA hook (검증 후 제거) */
-    window.__rrQA = {
-        start: startRound,
-        pull: pull,
-        cash: cashOut,
-        close: closeResult,
-        multOf: multOf,
-        forceLayout: function (a) { round.layout = a.slice(); },
-        setBalance: function (v) { balance = Wallet.setBalance(v); renderBalance(); renderBet(); },
-        forceBullets: function (b) { bullets = b; },
-        state: function () {
-            return {
-                stage: stage, pulls: round.pulls, bullets: round.bullets,
-                bet: bet, balance: balance, layout: round.layout.slice(),
-                mult: round.pulls > 0 ? multOf(round.bullets, round.pulls) : 0
-            };
-        }
-    };
 })();
 </script>
 </body>
