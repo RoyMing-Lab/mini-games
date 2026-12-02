@@ -1214,6 +1214,7 @@
 
     function renderStage() {
         var b = round.layout.length ? round.bullets : bullets;
+        $('rndNo').textContent = (roundNo < 10 ? '0' : '') + roundNo;
         var mm = round.layout.length && round.pulls > 0 && stage !== 'settled' ? multOf(b, round.pulls) : null;
         var mv = $('multView');
         if (mm !== null) {
