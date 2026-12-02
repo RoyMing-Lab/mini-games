@@ -162,7 +162,7 @@
 
     /* 실린더 */
     .cylWrap { position: relative; display: flex; justify-content: center; margin-bottom: 4px; }
-    #cyl { display: block; width: 100%; max-width: 420px; height: auto; touch-action: manipulation; }
+    #cyl { display: block; width: 100%; max-width: 400px; height: auto; touch-action: manipulation; }
     .riskTag {
         position: absolute; top: 4px; right: 4px; font-size: 0.5rem; font-weight: 800;
         color: #ffd9de; background: rgba(20, 6, 12, 0.82); border: 1px solid rgba(224, 36, 70, 0.36);
@@ -422,7 +422,7 @@
         </div>
 
         <div class="cylWrap">
-            <canvas id="cyl" width="720" height="560"></canvas>
+            <canvas id="cyl" width="560" height="470"></canvas>
             <div class="riskTag" id="riskTag">다음 격발 83.3%</div>
         </div>
 
@@ -833,7 +833,7 @@
        실린더 렌더링
        ========================================================= */
     var cv = $('cyl'), cx = cv.getContext('2d');
-    var CX = 360, CY = 330, R_OUT = 200, R_RING = 132, R_CH = 44, R_HUB = 54;
+    var CX = 280, CY = 268, R_OUT = 190, R_RING = 126, R_CH = 42, R_HUB = 52;
 
     function rrPath(c, x, y, w, h, r) {
         c.beginPath();
@@ -1084,64 +1084,77 @@
 
         /* 상단 격발 위치 표식 */
         cx.save();
-        cx.translate(0, -R_OUT - 16);
+        cx.translate(0, -R_OUT - 6);
         cx.beginPath();
-        cx.moveTo(0, 16); cx.lineTo(-15, -6); cx.lineTo(15, -6); cx.closePath();
-        var pg2 = cx.createLinearGradient(0, -10, 0, 16);
+        cx.moveTo(0, 14); cx.lineTo(-13, -5); cx.lineTo(13, -5); cx.closePath();
+        var pg2 = cx.createLinearGradient(0, -10, 0, 14);
         pg2.addColorStop(0, '#ffeab0'); pg2.addColorStop(1, '#b8902f');
         cx.fillStyle = pg2; cx.fill();
         cx.restore();
 
-        /* 해머 */
+        /* 해머 (위에서 내려와 12시 약실을 타격) */
         cx.save();
-        cx.translate(0, -290);
+        cx.translate(0, -260);
         cx.rotate(hammerA * Math.PI / 180);
-        var armG = cx.createLinearGradient(-13, 0, 13, 0);
-        armG.addColorStop(0, '#5c6675');
-        armG.addColorStop(0.45, '#aeb8c6');
-        armG.addColorStop(1, '#3d4552');
-        cx.beginPath(); rrPath(cx, -12, 0, 24, 122, 9);
+        /* 축 */
+        cx.beginPath(); cx.arc(0, 0, 20, 0, TAU);
+        cx.fillStyle = '#59626f'; cx.fill();
+        cx.beginPath(); cx.arc(0, 0, 20, 0, TAU);
+        cx.lineWidth = 2; cx.strokeStyle = 'rgba(0,0,0,0.6)'; cx.stroke();
+        var armG = cx.createLinearGradient(-14, 0, 14, 0);
+        armG.addColorStop(0, '#4c5563');
+        armG.addColorStop(0.42, '#b7c1cf');
+        armG.addColorStop(0.62, '#8b96a6');
+        armG.addColorStop(1, '#333a45');
+        cx.beginPath();
+        cx.moveTo(-15, 0);
+        cx.lineTo(15, 0);
+        cx.lineTo(18, 92);
+        cx.lineTo(-18, 92);
+        cx.closePath();
         cx.fillStyle = armG; cx.fill();
         cx.lineWidth = 1; cx.strokeStyle = 'rgba(0,0,0,0.55)'; cx.stroke();
         /* 해머 헤드 */
-        var headG = cx.createLinearGradient(-46, 108, 46, 164);
-        headG.addColorStop(0, '#cfd8e4');
-        headG.addColorStop(0.4, '#8c97a7');
-        headG.addColorStop(0.72, '#4a5260');
-        headG.addColorStop(1, '#2a303a');
-        cx.beginPath(); rrPath(cx, -44, 108, 88, 54, 10);
+        var headG = cx.createLinearGradient(-36, 88, 36, 140);
+        headG.addColorStop(0, '#dbe4f0');
+        headG.addColorStop(0.34, '#98a3b3');
+        headG.addColorStop(0.7, '#4e5765');
+        headG.addColorStop(1, '#262c35');
+        cx.beginPath(); rrPath(cx, -36, 88, 72, 48, 9);
         cx.fillStyle = headG; cx.fill();
         cx.lineWidth = 1.2; cx.strokeStyle = 'rgba(0,0,0,0.6)'; cx.stroke();
+        /* 골드 인레이 */
+        cx.beginPath(); rrPath(cx, -24, 96, 48, 7, 3);
+        cx.fillStyle = 'rgba(232,195,104,0.55)'; cx.fill();
         /* 타격면 */
-        cx.beginPath(); rrPath(cx, -30, 150, 60, 12, 5);
-        cx.fillStyle = '#d9e2ee'; cx.fill();
-        cx.beginPath(); rrPath(cx, -30, 150, 60, 12, 5);
-        cx.lineWidth = 1; cx.strokeStyle = 'rgba(255,255,255,0.55)'; cx.stroke();
-        cx.restore();
-
-        /* 해머 축 */
-        cx.beginPath(); cx.arc(0, -290, 11, 0, TAU);
-        cx.fillStyle = '#6a7382'; cx.fill();
-        cx.beginPath(); cx.arc(0, -290, 5, 0, TAU);
+        cx.beginPath(); rrPath(cx, -26, 128, 52, 12, 4);
+        cx.fillStyle = '#e6eefa'; cx.fill();
+        cx.beginPath(); rrPath(cx, -26, 128, 52, 12, 4);
+        cx.lineWidth = 1; cx.strokeStyle = 'rgba(255,255,255,0.6)'; cx.stroke();
+        /* 축 나사 */
+        cx.beginPath(); cx.arc(0, 0, 8, 0, TAU);
+        cx.fillStyle = '#2c333c'; cx.fill();
+        cx.beginPath(); cx.arc(-2, -2, 3, 0, TAU);
         cx.fillStyle = '#c9d3e0'; cx.fill();
+        cx.restore();
 
         /* 섬광 */
         if (flash > 0.02) {
-            var fl = cx.createRadialGradient(0, -R_RING, 10, 0, -R_RING, 260);
+            var fl = cx.createRadialGradient(0, -R_RING, 10, 0, -R_RING, 240);
             fl.addColorStop(0, 'rgba(255,240,200,' + (0.85 * flash) + ')');
             fl.addColorStop(0.35, 'rgba(255,150,60,' + (0.45 * flash) + ')');
             fl.addColorStop(1, 'rgba(224,36,70,0)');
-            cx.beginPath(); cx.arc(0, -R_RING, 260, 0, TAU); cx.fillStyle = fl; cx.fill();
+            cx.beginPath(); cx.arc(0, -R_RING, 240, 0, TAU); cx.fillStyle = fl; cx.fill();
         }
 
         cx.restore();
 
-        /* 상단 RISK 표시와 별개로 하단에 남은 실탄 표시 */
-        cx.font = '800 15px -apple-system, "Segoe UI", Roboto, sans-serif';
+        /* 하단 캡션 */
+        cx.font = '800 13px -apple-system, "Segoe UI", Roboto, sans-serif';
         cx.textAlign = 'center';
-        cx.fillStyle = 'rgba(157,176,198,0.55)';
-        var live = round.layout.length ? round.bullets : bullets;
-        cx.fillText('CHAMBER ' + CHAMBERS + ' · LOADED ' + live + ' · RTP 96.0%', CX, h - 16);
+        cx.fillStyle = 'rgba(157,176,198,0.5)';
+        var loaded = round.layout.length ? round.bullets : bullets;
+        cx.fillText('6 CHAMBERS · LOADED ' + loaded + ' · 96.0% RTP', CX, h - 8);
     }
 
     function loop(ts) {
@@ -1397,7 +1410,7 @@
                 Sound.bang();
                 var box = cv.getBoundingClientRect();
                 var fxX = box.left + box.width / 2;
-                var fxY = box.top + box.height * 0.354;
+                var fxY = box.top + box.height * 0.302;
                 FX.burst(fxX, fxY, 110, ['#ff6d84', '#ffb020', '#ffeab0', '#8a1020', '#ffffff']);
                 FX.spark(fxX, fxY, 40, ['#ff6d84', '#ffb020']);
                 renderAll();
@@ -1407,7 +1420,7 @@
                 round.pulls += 1;
                 Sound.empty(round.pulls);
                 var box2 = cv.getBoundingClientRect();
-                FX.spark(box2.left + box2.width / 2, box2.top + box2.height * 0.2, 18);
+                FX.spark(box2.left + box2.width / 2, box2.top + box2.height * 0.302, 18);
                 if (round.pulls >= maxPulls(round.bullets)) {
                     stage = 'ending';
                     renderAll();
