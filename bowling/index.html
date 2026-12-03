@@ -1365,7 +1365,6 @@
         var startX = boardX() * 0.55;
         var arrowX = boardX();
         var impact = currentImpact || { x: POCKET_X, y: 0.945 };
-        var hookK = (spinVal / 100) * cond.hook;
         var y = -0.02 + t * (impact.y + 0.02);
         var x;
         if (t < 0.55) {
@@ -2105,14 +2104,11 @@
        렌더 루프 (핀 물리 · 볼 비행)
        ========================================================= */
     function frameLoop(ts) {
-        var changed = false;
-
         /* 핀 낙하 애니메이션 */
         for (var i = 0; i < pins.length; i++) {
             var p = pins[i];
             if (p.fall > 0 && p.fall < 1) {
                 p.fall = Math.min(1, p.fall + 0.075 + (p.strong ? 0.04 : 0));
-                changed = true;
             }
         }
 
