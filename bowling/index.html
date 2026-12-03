@@ -406,6 +406,11 @@
     .ptTable tr.jack td { color: var(--gold2); }
     .ptSub { margin-top: 9px; font-size: 0.58rem; line-height: 1.62; color: var(--sub); }
 
+    @media (max-width: 430px) {
+        .brand span { display: none; }
+        .brand b { font-size: 0.74rem; }
+    }
+
     @media (max-width: 380px) {
         .brand span { display: none; }
         .brand b { font-size: 0.72rem; }
@@ -962,7 +967,7 @@
 
     function proj(x, y) {
         var t = y < 0 ? 0 : (y > 1 ? 1 : y);
-        var s = 1 - 0.60 * t;
+        var s = 1 - 0.52 * t;
         return {
             x: laneCx + (x / 0.525) * laneHalf * s,
             y: laneBottom - (laneBottom - laneTop) * t,
@@ -980,8 +985,8 @@
         laneCv.style.width = laneW + 'px';
         laneCv.style.height = laneH + 'px';
         laneCx = laneW / 2;
-        laneTop = laneH * 0.085;
-        laneBottom = laneH * 0.955;
+        laneTop = laneH * 0.118;
+        laneBottom = laneH * 0.948;
         laneHalf = laneW * 0.335;
 
         baseCv.width = laneCv.width;
@@ -1010,7 +1015,7 @@
         ctx.stroke();
         ctx.restore();
 
-        var topHalf = laneHalf * 0.40;
+        var topHalf = laneHalf * 0.44;
         var botHalf = laneHalf;
 
         /* 거터 */
@@ -1028,9 +1033,9 @@
 
         /* 레인 표면 */
         var lg = ctx.createLinearGradient(0, laneTop, 0, laneBottom);
-        lg.addColorStop(0, '#16334f');
-        lg.addColorStop(0.35, '#0f2740');
-        lg.addColorStop(1, '#0a1a2c');
+        lg.addColorStop(0, '#1c4265');
+        lg.addColorStop(0.35, '#123049');
+        lg.addColorStop(1, '#0b1e33');
         ctx.fillStyle = lg;
         ctx.beginPath();
         ctx.moveTo(laneCx - topHalf, laneTop);
@@ -1136,12 +1141,19 @@
         }
 
         /* 핀 덱 */
-        var deck = proj(0, 0.885);
-        var deckW = laneHalf * (1 - 0.60 * 0.885) * 2 * 0.94;
-        ctx.fillStyle = 'rgba(10,26,44,0.85)';
+        var deck = proj(0, 0.876);
+        var deckW = laneHalf * (1 - 0.52 * 0.878) * 2 * 0.98;
+        var dg = ctx.createRadialGradient(deck.x, deck.y, deckW * 0.06, deck.x, deck.y, deckW * 0.52);
+        dg.addColorStop(0, 'rgba(58,104,146,0.55)');
+        dg.addColorStop(0.7, 'rgba(24,54,84,0.35)');
+        dg.addColorStop(1, 'rgba(10,26,44,0.05)');
+        ctx.fillStyle = dg;
         ctx.beginPath();
-        ctx.ellipse(deck.x, deck.y + 6, deckW / 2, deckW * 0.16, 0, 0, Math.PI * 2);
+        ctx.ellipse(deck.x, deck.y + 3, deckW / 2, deckW * 0.21, 0, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = 'rgba(53,226,255,0.16)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
 
         /* 핀 스팟 */
         for (var p = 0; p < PIN_POS.length; p++) {
@@ -1167,8 +1179,8 @@
         ctx.save();
         ctx.translate(sx, sy);
         if (st.fall > 0) {
-            ctx.rotate(st.dir * st.fall * 1.35);
-            ctx.translate(st.dir * st.fall * 9 * s, -st.fall * 2 * s);
+            ctx.rotate(st.dir * st.fall * 1.05);
+            ctx.translate(st.dir * st.fall * 6.5 * s, st.fall * 1.5 * s);
             ctx.globalAlpha = 0.95;
         } else if (st.wobble) {
             ctx.rotate(Math.sin(nowMs() / 90) * 0.05 * st.wobble);
@@ -1186,6 +1198,10 @@
         g.addColorStop(0.72, '#eef4ff');
         g.addColorStop(1, '#9fb0c6');
         ctx.fillStyle = g;
+        if (!st.fall) {
+            ctx.shadowColor = 'rgba(168,243,255,0.45)';
+            ctx.shadowBlur = 7 * s;
+        }
         ctx.beginPath();
         ctx.moveTo(-w * 0.46, 0);
         ctx.quadraticCurveTo(-w * 0.64, -h * 0.30, -w * 0.30, -h * 0.56);
@@ -1195,6 +1211,7 @@
         ctx.quadraticCurveTo(w * 0.64, -h * 0.30, w * 0.46, 0);
         ctx.closePath();
         ctx.fill();
+        ctx.shadowBlur = 0;
 
         /* 붉은 스트라이프 */
         ctx.strokeStyle = '#e0384f';
@@ -1219,7 +1236,7 @@
     }
 
     function drawBall(ctx, sx, sy, s, spin) {
-        var r = 10.5 * s;
+        var r = 12.5 * s;
         ctx.save();
         ctx.translate(sx, sy);
         /* 그림자 */
@@ -1310,7 +1327,7 @@
             var st = pins[p];
             if (st.gone) continue;
             var sc = proj(PIN_POS[p].x, PIN_POS[p].y);
-            drawPin(lctx, sc.x, sc.y, sc.s * 1.0, st);
+            drawPin(lctx, sc.x, sc.y, sc.s * 1.34, st);
         }
 
         /* 볼 */
@@ -1318,7 +1335,7 @@
             var k = (ts - rollAnim.t0) / rollAnim.dur;
             if (k < 0) k = 0;
             if (k > 1) k = 1;
-            var e = 1 - Math.pow(1 - k, 2.4);
+            var e = Math.pow(k, 1.12);
             var bp = rollAnim.pathFn ? rollAnim.pathFn(e) : ballPath(e);
             var scr = proj(bp.x, bp.y);
             /* 잔상 */
@@ -1332,9 +1349,9 @@
                 lctx.fill();
             }
             drawBall(lctx, scr.x, scr.y, scr.s, k * 7);
-        } else if (stage === 'aim') {
-            var hold = proj(boardX(), 0.06);
-            drawBall(lctx, hold.x, hold.y, 1.02, 0);
+        } else if (stage === 'aim' || stage === 'idle' || stage === 'done') {
+            var hold = proj(boardX(), 0.055);
+            drawBall(lctx, hold.x, hold.y, 1.04, 0);
         }
     }
 
@@ -1712,7 +1729,7 @@
             Sound.spare();
             toast('✅ SPARE! 남은 핀 전부 정리');
         } else if (fallenCount === 0) {
-            toast(isSecond ? '🕳️ 거터 · 프레임 오픈' : '🕳️ 거터 볼!');
+            toast(isSecond ? '💧 2투구 실패 · 프레임 오픈' : '🕳️ 거터 볼!');
         } else {
             toast((isSecond ? '2투구 ' : '1투구 ') + fallenCount + '핀 · 남은 핀 ' + (10 - ball1Pins - ball2Pins) + '개');
         }
