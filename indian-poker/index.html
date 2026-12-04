@@ -928,6 +928,8 @@
             var bv = parseInt(localStorage.getItem(BET_KEY), 10);
             if (bv && bv >= 100) { state.bet = bv; state.lastBet = bv; }
         } catch (e) {}
+        // 라운드 번호는 세션을 넘어 이어진다(전적 기록과 번호 일치)
+        state.round = state.stats.rounds || 0;
     }
     function saveStats() {
         try { localStorage.setItem(STATS_KEY, JSON.stringify(state.stats)); } catch (e) {}
