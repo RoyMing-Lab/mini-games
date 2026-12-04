@@ -242,7 +242,8 @@
     .gTop .rec { margin-left: auto; font-size: 0.55rem; font-weight: 900; padding: 3px 7px; border-radius: 7px;
         border: 1px solid rgba(242, 198, 109, 0.5); color: var(--gold2); background: rgba(242, 198, 109, 0.14); }
     .gTop .rec.dim { border-color: var(--line); color: var(--sub); background: rgba(0, 0, 0, 0.25); }
-    .gBar { height: 6px; border-radius: 4px; background: rgba(0, 0, 0, 0.42); overflow: hidden; margin: 5px 0 5px; }
+    .gBar { height: 6px; border-radius: 4px; background: rgba(0, 0, 0, 0.42); overflow: hidden; margin: 5px 0 5px; position: relative; }
+    .gBar::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255, 255, 255, 0.22); }
     .gBar i {
         display: block; height: 100%; width: 0%; border-radius: 4px;
         background: linear-gradient(90deg, var(--crimson), var(--gold) 55%, var(--teal));
@@ -251,7 +252,7 @@
     .dist { display: flex; gap: 2px; align-items: flex-end; height: 22px; }
     .dist .dcol { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; height: 100%; }
     .dist .dbar { width: 100%; background: linear-gradient(180deg, var(--violet2), rgba(167, 139, 250, 0.32)); border-radius: 2px 2px 0 0; min-height: 1px; transition: height 0.4s ease; }
-    .dist .dlab { font-size: 0.38rem; color: var(--sub); line-height: 1; }
+    .dist .dlab { font-size: 0.42rem; color: var(--sub); line-height: 1; }
     .dist .dcol.hot .dbar { background: linear-gradient(180deg, var(--gold2), rgba(242, 198, 109, 0.4)); }
     .dist .dcol.hot .dlab { color: var(--gold2); font-weight: 900; }
     .gNote { font-size: 0.5rem; color: var(--sub); margin-top: 4px; line-height: 1.35; }
@@ -1295,6 +1296,9 @@
         state.balance += Math.round(payout);
         syncWallet(); renderWallet();
         state.stake = stakeUsed || state.stake;
+        // 라운드가 끝나면 내 카드도 테이블 위에서 공개
+        setMyCard(state.myCard, true);
+        $('myTag').textContent = '내 카드 · 공개';
 
         var s = state.stats;
         var win = net > 0;
