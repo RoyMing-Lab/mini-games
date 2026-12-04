@@ -969,10 +969,14 @@
     }
 
     function renderBetPanel() {
+        if (state.phase === 'idle' && state.balance >= 100 && state.bet > state.balance) {
+            state.bet = Math.max(100, Math.floor(state.balance / 100) * 100);
+            saveBet();
+        }
         $('betView').textContent = fmt(state.bet);
         $('maxWinTxt').textContent = '최대 지급 ×8.8 · ' + fmt(state.bet * 8.82);
         $('dealBtn').textContent = '🃏 딜 시작 · ' + fmt(state.bet) + '칩';
-        $('dealBtn').disabled = state.phase !== 'idle' || state.balance < 100;
+        $('dealBtn').disabled = state.phase !== 'idle' || state.balance < 100 || state.bet > state.balance;
         var chips = document.querySelectorAll('.chip');
         for (var i = 0; i < chips.length; i++) {
             var v = parseInt(chips[i].getAttribute('data-chip'), 10);
@@ -1140,7 +1144,7 @@
     function startRound() {
         if (state.phase !== 'idle') return;
         if (state.bet < 100) { toast('최소 베팅은 100칩입니다'); return; }
-        if (state.balance < state.bet) { openRelief(); return; }
+        if (state.balance < state.bet) { toast('보유 칩보다 베팅이 큽니다'); renderBetPanel(); return; }
 
         Sound.chip();
         state.balance -= state.bet; syncWallet(); renderWallet();
@@ -1422,7 +1426,7 @@
             else if (q === 'reset') state.bet = 100;
             else if (q === 'rebet') state.bet = state.lastBet;
             if (state.bet > state.balance) state.bet = Math.max(100, state.balance);
-            state.bet = Math.round(state.bet / 100) * 100 || 100;
+            state.bet = Math.floor(state.bet / 100) * 100 || 100;
             saveBet(); Sound.chip(); renderBetPanel();
         });
     });
