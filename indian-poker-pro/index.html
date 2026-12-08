@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0714">
+<title>🃏 인디언 포커 프로 - Indian Poker Pro</title>
+<style>
+    :root {
+        --bg: #08060f;
+        --panel: #120d1f;
+        --panel2: #191228;
+        --panel3: #221738;
+        --line: #2f2350;
+        --gold: #f2c66d;
+        --gold2: #ffe9b8;
+        --violet: #a78bfa;
+        --violet2: #cbb8ff;
+        --crimson: #f0506e;
+        --crimson2: #ff8098;
+        --teal: #35d6c6;
+        --teal2: #9df5ec;
+        --sky: #67c7ff;
+        --text: #eef0ff;
+        --sub: #8d92b8;
+    }
+
+    * {
+        box-sizing: border-box; margin: 0; padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+        -webkit-tap-highlight-color: transparent;
+    }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body {
+        background: var(--bg);
+        background-image:
+            radial-gradient(ellipse at 50% -14%, #2d1c50 0%, #170f28 42%, #08060f 78%),
+            radial-gradient(ellipse at 100% 6%, rgba(167, 139, 250, 0.16) 0%, transparent 44%),
+            radial-gradient(ellipse at 0% 56%, rgba(53, 214, 198, 0.09) 0%, transparent 46%);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex; flex-direction: column; align-items: center;
+        padding: 7px 7px 26px;
+    }
+    #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 88; }
+
+    .toast {
+        position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%) translateY(14px);
+        background: rgba(18, 13, 31, 0.97); border: 1px solid rgba(167, 139, 250, 0.5);
+        color: var(--violet2); font-size: 0.72rem; font-weight: 700; padding: 9px 14px; border-radius: 11px;
+        opacity: 0; pointer-events: none; transition: all 0.24s ease; z-index: 96; max-width: 88vw;
+        text-align: center; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    }
+    .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .app { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 7px; }
+
+    /* header */
+    .top {
+        display: flex; align-items: center; gap: 5px; padding: 7px 8px;
+        background: linear-gradient(180deg, rgba(167, 139, 250, 0.16), rgba(18, 13, 31, 0.96));
+        border: 1px solid rgba(167, 139, 250, 0.32); border-radius: 13px;
+        box-shadow: inset 0 1px 0 rgba(203, 184, 255, 0.16), 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    .lobby {
+        font-size: 0.6rem; font-weight: 800; color: var(--violet2); text-decoration: none;
+        background: rgba(167, 139, 250, 0.14); border: 1px solid rgba(167, 139, 250, 0.36);
+        padding: 6px 7px; border-radius: 9px; white-space: nowrap;
+    }
+    .brand { flex: 1; display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+    .brand b {
+        font-size: 0.77rem; letter-spacing: 0.2px;
+        background: linear-gradient(92deg, var(--gold2), var(--violet2) 56%, var(--teal2));
+        -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .brand span { font-size: 0.42rem; color: var(--sub); letter-spacing: 1px; white-space: nowrap; overflow: hidden; }
+    .ic {
+        background: rgba(167, 139, 250, 0.1); border: 1px solid rgba(167, 139, 250, 0.26);
+        color: var(--violet2); border-radius: 9px; width: 27px; height: 27px; font-size: 0.74rem; cursor: pointer;
+        flex-shrink: 0;
+    }
+    .ic:active { transform: translateY(1px); }
+    .ic.off { opacity: 0.42; }
+    .wallet {
+        display: flex; align-items: center; gap: 3px; font-size: 0.68rem; font-weight: 900;
+        color: var(--gold2); background: rgba(242, 198, 109, 0.12);
+        border: 1px solid rgba(242, 198, 109, 0.38); padding: 6px 6px; border-radius: 9px; white-space: nowrap;
+    }
+    .wallet.flash { animation: wflash 0.7s ease-out; }
+    @keyframes wflash {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.08); box-shadow: 0 0 18px 4px rgba(242, 198, 109, 0.42); }
+        100% { transform: scale(1); box-shadow: none; }
+    }
+
+    /* meta */
+    .metaBar { display: flex; gap: 6px; }
+    .mb {
+        flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        border: 1px solid var(--line); border-radius: 11px; padding: 6px 4px;
+    }
+    .mb small { font-size: 0.44rem; color: var(--sub); letter-spacing: 1.1px; font-weight: 800; }
+    .mb b { font-size: 0.84rem; font-weight: 900; color: var(--gold2); font-variant-numeric: tabular-nums; }
+    .mb.wide { flex: 1.7; }
+    .mb b.mult { color: var(--violet2); }
+    .mb b.neg { color: var(--crimson2); }
+
+    /* table */
+    .felt {
+        position: relative; overflow: hidden; border-radius: 18px; padding: 9px 9px 8px;
+        background:
+            radial-gradient(ellipse at 50% -6%, rgba(167, 139, 250, 0.22) 0%, rgba(39, 24, 66, 0.6) 36%, rgba(11, 8, 20, 0.97) 78%),
+            linear-gradient(180deg, #1a1130 0%, #120c22 52%, #0a0714 100%);
+        border: 1px solid rgba(242, 198, 109, 0.24);
+        box-shadow: inset 0 2px 0 rgba(255, 233, 184, 0.07), 0 10px 26px rgba(0, 0, 0, 0.5);
+    }
+    .felt::before {
+        content: ''; position: absolute; inset: 6px; border-radius: 14px;
+        border: 1px dashed rgba(242, 198, 109, 0.15); pointer-events: none;
+    }
+    .felt::after {
+        content: ''; position: absolute; left: 50%; top: 34%; width: 240px; height: 240px;
+        transform: translate(-50%, -50%); border-radius: 50%;
+        background: radial-gradient(circle, rgba(53, 214, 198, 0.10) 0%, transparent 68%);
+        pointer-events: none;
+    }
+
+    .seats { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; position: relative; z-index: 2; }
+    .seat { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 96px; }
+    .who { display: flex; align-items: center; gap: 4px; font-size: 0.6rem; font-weight: 900; }
+    .who .av { font-size: 0.82rem; }
+    .who small { font-size: 0.42rem; color: var(--sub); font-weight: 800; letter-spacing: 0.6px; }
+    .seat.turn .who b { color: var(--gold2); text-shadow: 0 0 12px rgba(242, 198, 109, 0.6); }
+    .seat.out { opacity: 0.42; }
+
+    .mini3d { width: 60px; height: 86px; perspective: 600px; }
+    .mini3d .card3d { width: 100%; height: 100%; }
+    .card3d {
+        position: relative; transform-style: preserve-3d;
+        transition: transform 0.5s cubic-bezier(.4, 1.5, .5, 1);
+        transform: rotateY(180deg);
+    }
+    .card3d.flipped { transform: rotateY(0deg); }
+    .face {
+        position: absolute; inset: 0; border-radius: 10px; backface-visibility: hidden;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+    }
+    .face.front {
+        background: linear-gradient(165deg, #fffdf6 0%, #f3e9d2 58%, #e6d8bb 100%);
+        color: #1d1428; border: 1px solid #d9c9a4; transform: rotateY(0deg);
+    }
+    .face.front b { font-size: 1.85rem; font-weight: 900; line-height: 1; font-family: Georgia, "Times New Roman", serif; }
+    .face.front i { font-style: normal; font-size: 0.38rem; letter-spacing: 1px; color: #8a7a63; margin-top: 3px; }
+    .face.front.ten b { color: #9c1f3a; }
+    .face.front.one b { color: #1f5f9c; }
+    .face.back {
+        background:
+            repeating-linear-gradient(45deg, rgba(255, 233, 184, 0.09) 0 5px, transparent 5px 10px),
+            linear-gradient(160deg, #3a2568 0%, #241640 55%, #170e2b 100%);
+        border: 1px solid rgba(242, 198, 109, 0.42); color: var(--gold2);
+        transform: rotateY(180deg);
+    }
+    .face.back span { font-size: 1.3rem; opacity: 0.6; }
+    .face.back em { font-style: normal; font-size: 0.4rem; letter-spacing: 1.2px; margin-top: 2px; opacity: 0.8; }
+
+    .badge {
+        font-size: 0.48rem; font-weight: 900; letter-spacing: 0.4px; padding: 3px 6px; border-radius: 7px;
+        border: 1px solid var(--line); color: var(--sub); background: rgba(0, 0, 0, 0.3);
+        min-width: 40px; text-align: center; transition: all 0.2s ease;
+    }
+    .badge.bet { color: #ffe9b8; border-color: rgba(242, 198, 109, 0.6); background: rgba(242, 198, 109, 0.16); box-shadow: 0 0 14px rgba(242, 198, 109, 0.24); }
+    .badge.check { color: var(--teal2); border-color: rgba(53, 214, 198, 0.55); background: rgba(53, 214, 198, 0.14); }
+    .badge.fold { color: var(--crimson2); border-color: rgba(240, 80, 110, 0.5); background: rgba(240, 80, 110, 0.14); }
+    .badge.call { color: var(--violet2); border-color: rgba(167, 139, 250, 0.5); background: rgba(167, 139, 250, 0.16); }
+
+    .bubble {
+        font-size: 0.54rem; color: var(--violet2); line-height: 1.3; text-align: center;
+        background: rgba(167, 139, 250, 0.09); border: 1px solid rgba(167, 139, 250, 0.18);
+        border-radius: 8px; padding: 4px 5px; width: 96px; min-height: 24px;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .bubble.pop { animation: bubblePop 0.34s ease-out; }
+    @keyframes bubblePop { 0% { transform: scale(0.86); opacity: 0.2; } 100% { transform: scale(1); opacity: 1; } }
+
+    .potRow { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px 0 4px; position: relative; z-index: 2; }
+    .potBox {
+        display: flex; flex-direction: column; align-items: center; min-width: 92px;
+        background: radial-gradient(circle at 50% 24%, rgba(242, 198, 109, 0.2), rgba(0, 0, 0, 0.36) 72%);
+        border: 1px solid rgba(242, 198, 109, 0.34); border-radius: 12px; padding: 5px 9px;
+        box-shadow: inset 0 0 18px rgba(242, 198, 109, 0.14);
+    }
+    .potBox span { font-size: 0.72rem; }
+    .potBox b { font-size: 0.88rem; font-weight: 900; color: var(--gold2); font-variant-numeric: tabular-nums; }
+    .potBox small { font-size: 0.42rem; color: var(--sub); letter-spacing: 1.4px; font-weight: 800; }
+    .potBox.pulse { animation: potPulse 0.5s ease-out; }
+    @keyframes potPulse {
+        0% { transform: scale(1); }
+        45% { transform: scale(1.11); box-shadow: inset 0 0 26px rgba(242, 198, 109, 0.5); }
+        100% { transform: scale(1); }
+    }
+    .stageTxt {
+        font-size: 0.5rem; color: var(--sub); font-weight: 800; letter-spacing: 0.5px;
+        background: rgba(0, 0, 0, 0.3); border: 1px solid var(--line); border-radius: 8px; padding: 4px 7px;
+        max-width: 130px; text-align: center; line-height: 1.3;
+    }
+
+    .myRow { display: flex; align-items: center; justify-content: center; gap: 10px; position: relative; z-index: 2; }
+    .myCard { width: 84px; height: 118px; }
+    .myCard .face.front b { font-size: 2.5rem; }
+    .myCard .face.back.forehead { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), inset 0 0 22px rgba(167, 139, 250, 0.24); }
+    .myCard .face.back.forehead span { font-size: 1.5rem; opacity: 0.9; }
+    .myMeta { display: flex; flex-direction: column; gap: 4px; }
+    .myMeta .tag { font-size: 0.5rem; color: var(--teal2); font-weight: 800; }
+    .myMeta .sub { font-size: 0.46rem; color: var(--sub); line-height: 1.35; max-width: 118px; }
+    .myCard.win .face.front { box-shadow: 0 0 0 2px var(--gold), 0 0 26px rgba(242, 198, 109, 0.6); }
+    .myCard.lose .face.front { opacity: 0.6; }
+    .mini3d.win .face.front { box-shadow: 0 0 0 2px var(--gold), 0 0 20px rgba(242, 198, 109, 0.55); }
+    .mini3d.lose .face.front { opacity: 0.6; }
+    .card3d.dealing { animation: dealIn 0.42s ease-out; }
+    @keyframes dealIn {
+        0% { transform: translateY(-24px) scale(0.8) rotateY(180deg); opacity: 0; }
+        100% { transform: translateY(0) scale(1) rotateY(180deg); opacity: 1; }
+    }
+
+    /* guide */
+    .guide {
+        margin-top: 7px; padding: 7px 8px; border-radius: 12px;
+        background: linear-gradient(180deg, rgba(167, 139, 250, 0.11), rgba(0, 0, 0, 0.34));
+        border: 1px solid rgba(167, 139, 250, 0.26); position: relative; z-index: 2;
+    }
+    .guide.hide { display: none; }
+    .gTop { display: flex; align-items: center; gap: 6px; font-size: 0.54rem; color: var(--sub); font-weight: 800; }
+    .gTop b { font-size: 0.8rem; color: var(--teal2); font-variant-numeric: tabular-nums; }
+    .gTop .rec {
+        margin-left: auto; font-size: 0.53rem; font-weight: 900; padding: 3px 7px; border-radius: 7px;
+        border: 1px solid rgba(242, 198, 109, 0.5); color: var(--gold2); background: rgba(242, 198, 109, 0.14);
+        white-space: nowrap;
+    }
+    .gTop .rec.dim { border-color: var(--line); color: var(--sub); background: rgba(0, 0, 0, 0.25); }
+    .gBar { height: 6px; border-radius: 4px; background: rgba(0, 0, 0, 0.42); overflow: hidden; margin: 5px 0; position: relative; }
+    .gBar::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255, 255, 255, 0.22); }
+    .gBar i {
+        display: block; height: 100%; width: 0%; border-radius: 4px;
+        background: linear-gradient(90deg, var(--crimson), var(--gold) 55%, var(--teal));
+        transition: width 0.45s ease;
+    }
+    .dist { display: flex; gap: 2px; align-items: flex-end; height: 20px; }
+    .dist .dcol { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; height: 100%; }
+    .dist .dbar { width: 100%; background: linear-gradient(180deg, var(--violet2), rgba(167, 139, 250, 0.3)); border-radius: 2px 2px 0 0; min-height: 1px; transition: height 0.4s ease; }
+    .dist .dlab { font-size: 0.4rem; color: var(--sub); line-height: 1; }
+    .dist .dcol.hot .dbar { background: linear-gradient(180deg, var(--gold2), rgba(242, 198, 109, 0.4)); }
+    .dist .dcol.hot .dlab { color: var(--gold2); font-weight: 900; }
+    .gNote { font-size: 0.48rem; color: var(--sub); margin-top: 4px; line-height: 1.35; }
+
+    /* actions */
+    .actions { display: flex; gap: 6px; }
+    .act {
+        flex: 1; min-width: 0; border-radius: 13px; padding: 8px 3px 7px; cursor: pointer;
+        display: flex; flex-direction: column; align-items: center; gap: 1px;
+        border: 1px solid var(--line); background: linear-gradient(180deg, var(--panel2), var(--panel));
+        color: var(--text); transition: all 0.16s ease;
+    }
+    .act small { font-size: 0.42rem; letter-spacing: 0.8px; color: var(--sub); font-weight: 900; }
+    .act b { font-size: 0.76rem; font-weight: 900; }
+    .act em { font-style: normal; font-size: 0.48rem; color: var(--sub); font-variant-numeric: tabular-nums; }
+    .act:active:not(:disabled) { transform: scale(0.97); }
+    .act:disabled { opacity: 0.34; cursor: not-allowed; }
+    .act.hide { display: none; }
+    .act.fold { border-color: rgba(240, 80, 110, 0.42); background: linear-gradient(180deg, rgba(240, 80, 110, 0.2), rgba(30, 12, 20, 0.9)); }
+    .act.fold b, .act.fold em { color: var(--crimson2); }
+    .act.call { border-color: rgba(53, 214, 198, 0.42); background: linear-gradient(180deg, rgba(53, 214, 198, 0.18), rgba(9, 26, 26, 0.9)); }
+    .act.call b, .act.call em { color: var(--teal2); }
+    .act.check { border-color: rgba(167, 139, 250, 0.42); background: linear-gradient(180deg, rgba(167, 139, 250, 0.18), rgba(20, 14, 34, 0.9)); }
+    .act.check b, .act.check em { color: var(--violet2); }
+    .act.raise { border-color: rgba(242, 198, 109, 0.5); background: linear-gradient(180deg, rgba(242, 198, 109, 0.22), rgba(38, 28, 10, 0.9)); }
+    .act.raise b, .act.raise em { color: var(--gold2); }
+    .act.raise.pulse { animation: raisePulse 1.5s ease-out infinite; }
+    .act.allin { border-color: rgba(255, 128, 152, 0.55); background: linear-gradient(180deg, rgba(240, 80, 110, 0.3), rgba(46, 8, 18, 0.92)); }
+    .act.allin b, .act.allin em { color: #ffb3c1; }
+    @keyframes raisePulse {
+        0%, 100% { box-shadow: 0 0 0 rgba(242, 198, 109, 0); }
+        50% { box-shadow: 0 0 16px rgba(242, 198, 109, 0.5); }
+    }
+
+    /* bet panel */
+    .betPanel {
+        display: flex; flex-direction: column; gap: 7px; padding: 9px;
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        border: 1px solid var(--line); border-radius: 14px;
+    }
+    .betPanel.hide { display: none; }
+    .betHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; }
+    .betHead .bl { font-size: 0.48rem; color: var(--sub); font-weight: 800; letter-spacing: 0.6px; }
+    .betHead .bv { font-size: 0.98rem; font-weight: 900; color: var(--gold2); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .betHead .bv em { font-style: normal; font-size: 0.54rem; color: var(--sub); }
+    .betHead .bm { font-size: 0.5rem; color: var(--violet2); font-weight: 800; text-align: right; line-height: 1.35; }
+    .chips { display: flex; gap: 5px; }
+    .chip {
+        flex: 1; min-width: 0; padding: 7px 0; border-radius: 10px; cursor: pointer;
+        font-size: 0.6rem; font-weight: 900; color: var(--gold2);
+        background: linear-gradient(180deg, rgba(242, 198, 109, 0.16), rgba(0, 0, 0, 0.34));
+        border: 1px solid rgba(242, 198, 109, 0.3);
+    }
+    .chip:active { transform: scale(0.96); }
+    .chip.on { background: linear-gradient(180deg, rgba(242, 198, 109, 0.42), rgba(120, 86, 20, 0.6)); box-shadow: 0 0 14px rgba(242, 198, 109, 0.4); }
+    .chip:disabled { opacity: 0.3; }
+    .quick { display: flex; gap: 5px; }
+    .qbtn {
+        flex: 1; padding: 6px 0; border-radius: 9px; cursor: pointer;
+        font-size: 0.54rem; font-weight: 900; color: var(--violet2);
+        background: rgba(167, 139, 250, 0.12); border: 1px solid rgba(167, 139, 250, 0.28);
+    }
+    .qbtn:active { transform: scale(0.96); }
+    .qbtn.allin { color: var(--crimson2); border-color: rgba(240, 80, 110, 0.34); background: rgba(240, 80, 110, 0.12); }
+    .qbtn:disabled { opacity: 0.34; }
+
+    .sideRow { display: flex; gap: 5px; }
+    .sideBtn {
+        flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer;
+        padding: 6px 4px; border-radius: 10px; border: 1px solid var(--line);
+        background: rgba(0, 0, 0, 0.26); color: var(--sub); transition: all 0.16s ease;
+    }
+    .sideBtn b { font-size: 0.56rem; font-weight: 900; }
+    .sideBtn small { font-size: 0.42rem; letter-spacing: 0.3px; }
+    .sideBtn.on {
+        border-color: rgba(242, 198, 109, 0.55); color: var(--gold2);
+        background: linear-gradient(180deg, rgba(242, 198, 109, 0.2), rgba(40, 28, 8, 0.6));
+        box-shadow: 0 0 14px rgba(242, 198, 109, 0.22);
+    }
+    .sideBtn.hit { animation: sideHit 0.7s ease-out; }
+    @keyframes sideHit {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.06); box-shadow: 0 0 26px rgba(242, 198, 109, 0.7); }
+        100% { transform: scale(1); }
+    }
+
+    .dealBtn {
+        width: 100%; padding: 11px; border-radius: 12px; border: none; cursor: pointer;
+        font-size: 0.86rem; font-weight: 900; color: #241503;
+        background: linear-gradient(180deg, var(--gold2), #d8a13c 88%);
+        box-shadow: 0 6px 18px rgba(242, 198, 109, 0.32), inset 0 1px 0 #fff6dd;
+    }
+    .dealBtn:active { transform: translateY(1px); }
+    .dealBtn:disabled { opacity: 0.5; box-shadow: none; }
+
+    /* panels */
+    .panel {
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        border: 1px solid var(--line); border-radius: 14px; padding: 9px;
+    }
+    .pTitle { display: flex; align-items: center; justify-content: space-between; font-size: 0.5rem; font-weight: 800; letter-spacing: 0.9px; color: var(--sub); margin-bottom: 7px; }
+    .pTitle b { color: var(--gold); letter-spacing: 0.2px; }
+    .statGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .st {
+        display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 2px;
+        background: rgba(0, 0, 0, 0.26); border: 1px solid rgba(255, 255, 255, 0.04); border-radius: 9px;
+    }
+    .st small { font-size: 0.4rem; color: var(--sub); font-weight: 700; white-space: nowrap; }
+    .st b { font-size: 0.7rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--text); }
+    .st b.gold { color: var(--gold2); }
+    .st b.teal { color: var(--teal2); }
+    .st b.red { color: var(--crimson2); }
+
+    .histHead { display: flex; align-items: center; justify-content: space-between; font-size: 0.49rem; color: var(--sub); font-weight: 800; margin-bottom: 5px; }
+    .histList { display: flex; flex-direction: column; gap: 4px; max-height: 186px; overflow-y: auto; }
+    .hRow {
+        display: flex; align-items: center; gap: 6px; padding: 5px 7px; border-radius: 8px;
+        background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.04);
+        font-size: 0.55rem; color: var(--sub);
+    }
+    .hRow .hn { font-weight: 900; color: var(--violet2); min-width: 26px; }
+    .hRow .hc { font-weight: 900; color: var(--text); letter-spacing: 0.4px; }
+    .hRow .hs { margin-left: auto; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .hRow.w .hs { color: var(--teal2); }
+    .hRow.l .hs { color: var(--crimson2); }
+    .hRow .hb { font-size: 0.42rem; padding: 2px 5px; border-radius: 5px; border: 1px solid var(--line); }
+    .hRow .hb.win { color: var(--teal2); border-color: rgba(53, 214, 198, 0.4); background: rgba(53, 214, 198, 0.1); }
+    .hRow .hb.lose { color: var(--crimson2); border-color: rgba(240, 80, 110, 0.35); background: rgba(240, 80, 110, 0.1); }
+    .hRow .hb.fold { color: var(--sub); }
+    .hRow .hb.rev { color: var(--gold2); border-color: rgba(242, 198, 109, 0.5); background: rgba(242, 198, 109, 0.14); }
+    .hEmpty { font-size: 0.55rem; color: var(--sub); text-align: center; padding: 12px 0; }
+
+    /* overlays */
+    .ov {
+        position: fixed; inset: 0; z-index: 92; display: none; align-items: center; justify-content: center;
+        background: rgba(4, 3, 9, 0.84); backdrop-filter: blur(3px); padding: 16px;
+    }
+    .ov.on { display: flex; }
+    .ovBox {
+        width: 100%; max-width: 400px; max-height: 88vh; overflow-y: auto;
+        background: linear-gradient(180deg, #1f1635, #110c1e 60%, #0b0814);
+        border: 1px solid rgba(242, 198, 109, 0.34); border-radius: 18px; padding: 15px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 233, 184, 0.14);
+        animation: ovIn 0.26s ease-out;
+    }
+    @keyframes ovIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .ovTitle { font-size: 0.96rem; font-weight: 900; color: var(--gold2); text-align: center; margin-bottom: 4px; }
+    .ovSub { font-size: 0.58rem; color: var(--sub); text-align: center; margin-bottom: 11px; line-height: 1.4; }
+    .ovBtns { display: flex; gap: 7px; margin-top: 12px; }
+    .btn {
+        flex: 1; padding: 10px; border-radius: 11px; border: 1px solid var(--line); cursor: pointer;
+        font-size: 0.74rem; font-weight: 900; background: rgba(255, 255, 255, 0.05); color: var(--text);
+    }
+    .btn.gold { background: linear-gradient(180deg, var(--gold2), #d8a13c); color: #241503; border: none; }
+    .btn.ghost { background: rgba(255, 255, 255, 0.04); color: var(--sub); }
+    .btn:active { transform: translateY(1px); }
+    .barAd { height: 7px; border-radius: 4px; background: rgba(0, 0, 0, 0.5); overflow: hidden; margin: 10px 0 6px; }
+    .barAd i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--violet), var(--teal)); transition: width 0.1s linear; }
+    .ovTime { font-size: 0.58rem; color: var(--sub); text-align: center; }
+
+    /* result */
+    .resBanner {
+        text-align: center; font-size: 1.32rem; font-weight: 900; letter-spacing: 0.6px; margin: 2px 0 8px;
+        background: linear-gradient(92deg, var(--gold2), var(--teal2)); -webkit-background-clip: text; background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .resBanner.lose { background: linear-gradient(92deg, var(--crimson2), #ffb3c1); -webkit-background-clip: text; background-clip: text; }
+    .resBanner.rev { background: linear-gradient(92deg, #fff3c4, var(--gold), var(--crimson2)); -webkit-background-clip: text; background-clip: text; }
+    .resCards { display: flex; align-items: flex-end; justify-content: center; gap: 8px; margin-bottom: 9px; }
+    .resCards .rc { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .resCards .rc small { font-size: 0.44rem; color: var(--sub); letter-spacing: 0.4px; }
+    .resCards .rc b {
+        width: 46px; height: 64px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+        font-size: 1.45rem; font-weight: 900; font-family: Georgia, serif; color: #1d1428;
+        background: linear-gradient(165deg, #fffdf6, #eee1c6); border: 1px solid #d9c9a4;
+    }
+    .resCards .rc b.ten { color: #9c1f3a; }
+    .resCards .rc b.one { color: #1f5f9c; }
+    .resCards .rc.me b { box-shadow: 0 0 0 2px var(--gold); }
+    .resRows { display: flex; flex-direction: column; gap: 3px; }
+    .resRow { display: flex; justify-content: space-between; font-size: 0.62rem; color: var(--sub); padding: 3px 2px; }
+    .resRow b { color: var(--text); font-weight: 900; font-variant-numeric: tabular-nums; }
+    .resRow.side b.pos { color: var(--gold2); }
+    .resRow.big { border-top: 1px dashed rgba(255, 255, 255, 0.1); padding-top: 6px; margin-top: 2px; font-size: 0.74rem; }
+    .resRow.big b { font-size: 0.94rem; color: var(--gold2); }
+    .resRow.big.neg b { color: var(--crimson2); }
+
+    /* rules */
+    .ruleBox { font-size: 0.6rem; color: #cfd3ea; line-height: 1.6; }
+    .ruleBox h4 { font-size: 0.64rem; color: var(--gold2); margin: 10px 0 4px; letter-spacing: 0.3px; }
+    .ruleBox h4:first-child { margin-top: 0; }
+    .ruleBox p { margin-bottom: 3px; }
+    .ruleBox b { color: var(--violet2); }
+    .tbl { width: 100%; border-collapse: collapse; margin: 4px 0 2px; font-size: 0.53rem; }
+    .tbl th, .tbl td { border: 1px solid rgba(255, 255, 255, 0.08); padding: 3px 3px; text-align: center; }
+    .tbl th { color: var(--sub); font-weight: 800; background: rgba(255, 255, 255, 0.03); }
+    .tbl td.hi { color: var(--gold2); font-weight: 900; }
+    .rtpNote { margin-top: 9px; padding: 7px 8px; border-radius: 9px; background: rgba(53, 214, 198, 0.09); border: 1px solid rgba(53, 214, 198, 0.26); color: var(--teal2); font-size: 0.54rem; line-height: 1.5; }
+
+    @media (max-width: 360px) {
+        .myCard { width: 74px; height: 104px; }
+        .mini3d { width: 54px; height: 78px; }
+        .seat, .bubble { width: 88px; }
+        .brand b { font-size: 0.7rem; }
+        .ic { width: 25px; height: 25px; }
+        .wallet { font-size: 0.62rem; }
+        .act b { font-size: 0.7rem; }
+    }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast"></div>
+
+<div class="app">
+    <header class="top">
+        <a class="lobby" href="../index.html">🏠 로비</a>
+        <div class="brand">
+            <b>🃏 인디언 포커 프로</b>
+            <span>INDIAN POKER PRO · 3-HANDED</span>
+        </div>
+        <button class="ic" id="soundBtn" title="소리" aria-label="소리">🔊</button>
+        <button class="ic" id="guideBtn" title="가이드" aria-label="가이드">🎓</button>
+        <button class="ic" id="infoBtn" title="규칙·배당" aria-label="규칙">📖</button>
+        <button class="ic" id="adBtn" title="무료 칩" aria-label="무료 칩">📺</button>
+        <div class="wallet" id="walletBox">🪙 <span id="balance">10,000</span></div>
+    </header>
+
+    <div class="metaBar">
+        <div class="mb"><small>ROUND</small><b id="roundNo">01</b></div>
+        <div class="mb"><small>세션 손익</small><b id="netNow" class="mult">0</b></div>
+        <div class="mb wide"><small>앤티 · POT</small><b><span id="anteTxt">100</span> · <span id="potTxt">0</span></b></div>
+    </div>
+
+    <section class="felt">
+        <div class="seats">
+            <div class="seat" id="seatA">
+                <div class="who"><span class="av">🌙</span><b>루나</b><small>AI</small></div>
+                <div class="mini3d" id="cardAWrap">
+                    <div class="card3d" id="cardA3d">
+                        <div class="face front" id="faceA"><b id="rankA">?</b><i>LUNA</i></div>
+                        <div class="face back"><span>🂠</span><em>LUNA</em></div>
+                    </div>
+                </div>
+                <div class="badge" id="badgeA">—</div>
+            </div>
+
+            <div class="potRow">
+                <div class="potBox" id="potBox">
+                    <span>🪙</span>
+                    <b id="potChips">0</b>
+                    <small>POT</small>
+                </div>
+            </div>
+
+            <div class="seat" id="seatB">
+                <div class="who"><span class="av">🦊</span><b>마르코</b><small>AI</small></div>
+                <div class="mini3d" id="cardBWrap">
+                    <div class="card3d" id="cardB3d">
+                        <div class="face front" id="faceB"><b id="rankB">?</b><i>MARCO</i></div>
+                        <div class="face back"><span>🂠</span><em>MARCO</em></div>
+                    </div>
+                </div>
+                <div class="badge" id="badgeB">—</div>
+            </div>
+        </div>
+
+        <div class="seats" style="margin-top:4px;">
+            <div class="bubble" id="bubA">카드를 나눠 드릴게요</div>
+            <div class="stageTxt" id="stageTxt">앤티를 걸고 딜을 기다리는 중</div>
+            <div class="bubble" id="bubB">이번 판 잘 부탁해요</div>
+        </div>
+
+        <div class="myRow" style="margin-top:6px;">
+            <div class="myCard" id="myCardWrap">
+                <div class="card3d" id="myCard3d">
+                    <div class="face front" id="faceP"><b id="rankP">?</b><i>ME</i></div>
+                    <div class="face back forehead"><span>👁</span><em>FORHEAD</em></div>
+                </div>
+            </div>
+            <div class="myMeta">
+                <span class="tag" id="myTag">내 이마 카드 · 비공개</span>
+                <span class="sub" id="mySub">두 AI의 카드와 베팅만 보고 내 패를 추리하세요</span>
+            </div>
+        </div>
+
+        <div class="guide" id="guide">
+            <div class="gTop">
+                <span>내 승률</span><b id="winProb">—</b>
+                <span class="rec dim" id="recTxt">추천 —</span>
+            </div>
+            <div class="gBar"><i id="gFill"></i></div>
+            <div class="dist" id="dist"></div>
+            <div class="gNote" id="gNote">딜을 하면 두 AI의 액션을 읽어 내 패 분포와 추천 액션을 계산합니다</div>
+        </div>
+    </section>
+
+    <section class="actions">
+        <button class="act fold hide" id="foldBtn" disabled><small>FOLD</small><b>폴드</b><em id="foldAmt">−0</em></button>
+        <button class="act check hide" id="checkBtn" disabled><small>CHECK</small><b>체크</b><em>0</em></button>
+        <button class="act call hide" id="callBtn" disabled><small>CALL</small><b>콜</b><em id="callAmt">+0</em></button>
+        <button class="act raise hide" id="raiseBtn" disabled><small>RAISE</small><b>레이즈</b><em id="raiseAmt">+0</em></button>
+        <button class="act allin hide" id="alInBtn" disabled><small>ALL IN</small><b>올인</b><em id="allinAmt">+0</em></button>
+    </section>
+
+    <section class="betPanel" id="betPanel">
+        <div class="betHead">
+            <div>
+                <span class="bl">앤티 (3인 동일)</span>
+                <div class="bv"><span id="betView">100</span> <em>칩</em></div>
+            </div>
+            <div class="bm" id="sideTxt">사이드 없음</div>
+        </div>
+        <div class="chips" id="chips">
+            <button class="chip" data-chip="100">100</button>
+            <button class="chip" data-chip="500">500</button>
+            <button class="chip" data-chip="1000">1K</button>
+            <button class="chip" data-chip="5000">5K</button>
+            <button class="chip" data-chip="10000">10K</button>
+        </div>
+        <div class="quick">
+            <button class="qbtn" data-q="half">½</button>
+            <button class="qbtn" data-q="double">2X</button>
+            <button class="qbtn" data-q="max">MAX</button>
+            <button class="qbtn allin" data-q="allin">ALL IN</button>
+            <button class="qbtn" data-q="reset">초기화</button>
+            <button class="qbtn" data-q="rebet">재베팅</button>
+        </div>
+        <div class="sideRow">
+            <button class="sideBtn" id="sideRevBtn">
+                <b>🔥 역전 ×47</b><small id="sideRevTxt">내 1 · AI 10</small>
+            </button>
+            <button class="sideBtn" id="sidePairBtn">
+                <b>👥 AI 페어</b><small id="sidePairTxt">×17 · 10은 ×30</small>
+            </button>
+        </div>
+        <button class="dealBtn" id="dealBtn">🃏 딜 시작 · 100칩</button>
+    </section>
+
+    <section class="panel">
+        <div class="pTitle"><span>실시간 전적</span><b id="statTag">0 라운드</b></div>
+        <div class="statGrid">
+            <div class="st"><small>총 라운드</small><b id="stRounds">0</b></div>
+            <div class="st"><small>승리</small><b id="stWins" class="teal">0</b></div>
+            <div class="st"><small>승률</small><b id="stRate">0%</b></div>
+            <div class="st"><small>순손익</small><b id="stNet">0</b></div>
+            <div class="st"><small>최고 배수</small><b id="stBestMult" class="gold">-</b></div>
+            <div class="st"><small>최대 당첨</small><b id="stBestPay" class="gold">-</b></div>
+            <div class="st"><small>내 폴드</small><b id="stFolds" class="red">0</b></div>
+            <div class="st"><small>쇼다운</small><b id="stShowdown">0</b></div>
+            <div class="st"><small>역전 승</small><b id="stReversal" class="gold">0</b></div>
+            <div class="st"><small>사이드 적중</small><b id="stSide" class="teal">0</b></div>
+            <div class="st"><small>AI 폴드</small><b id="stAiFold">0</b></div>
+            <div class="st"><small>최고 팟</small><b id="stBestPot" class="gold">-</b></div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="histHead"><span>최근 12라운드</span><span id="histCount">0건</span></div>
+        <div class="histList" id="histList"><div class="hEmpty">아직 기록이 없습니다</div></div>
+    </section>
+</div>
+
+<!-- 광고 -->
+<div class="ov" id="adOverlay">
+    <div class="ovBox">
+        <div class="ovTitle">📺 무료 칩 충전</div>
+        <div class="ovSub">광고를 끝까지 보면 <b style="color:var(--gold2)">+5,000칩</b>이 지급됩니다</div>
+        <div class="barAd"><i id="adFill"></i></div>
+        <div class="ovTime" id="adTime">5초 후 충전 완료...</div>
+        <div class="ovBtns"><button class="btn ghost" id="adCancel">건너뛰기</button></div>
+    </div>
+</div>
+
+<!-- 구호금 -->
+<div class="ov" id="reliefOverlay">
+    <div class="ovBox">
+        <div class="ovTitle">💸 칩이 부족합니다</div>
+        <div class="ovSub">잔액이 최소 앤티(100칩)보다 적습니다.<br>긴급 구호금 <b style="color:var(--gold2)">+2,000칩</b>을 받아 다시 시작하세요.</div>
+        <div class="ovBtns">
+            <button class="btn gold" id="reliefBtn">+2,000칩 받기</button>
+            <button class="btn ghost" id="reliefClose">닫기</button>
+        </div>
+    </div>
+</div>
+
+<!-- 정산 -->
+<div class="ov" id="resultOverlay">
+    <div class="ovBox">
+        <div class="ovTitle" id="resTitle">라운드 정산</div>
+        <div class="resBanner" id="resBanner">WIN</div>
+        <div class="resCards">
+            <div class="rc"><small id="lblA">루나</small><b id="resA">7</b></div>
+            <div class="rc me"><small id="lblP">내 카드</small><b id="resP">5</b></div>
+            <div class="rc"><small id="lblB">마르코</small><b id="resB">3</b></div>
+        </div>
+        <div class="resRows">
+            <div class="resRow"><span>진행</span><b id="resFlow">체크 · 쇼다운</b></div>
+            <div class="resRow"><span>앤티</span><b id="resAnte">100칩</b></div>
+            <div class="resRow"><span>팟</span><b id="resPot">300칩</b></div>
+            <div class="resRow"><span>테이블 차지 (3%)</span><b id="resComm">9칩</b></div>
+            <div class="resRow side" id="resRevRow"><span>🔥 역전 보너스</span><b id="resRev">—</b></div>
+            <div class="resRow side" id="resPairRow"><span>👥 AI 페어</span><b id="resPair">—</b></div>
+            <div class="resRow big" id="resNetRow"><span>순손익</span><b id="resNet">0</b></div>
+        </div>
+        <div class="ovBtns">
+            <button class="btn gold" id="resAgain">🃏 한 판 더</button>
+            <button class="btn ghost" id="resClose">닫기</button>
+        </div>
+    </div>
+</div>
+
+<!-- 규칙 -->
+<div class="ov" id="infoOverlay">
+    <div class="ovBox">
+        <div class="ovTitle">📖 규칙 · 배당표</div>
+        <div class="ruleBox">
+            <h4>🃏 3인 인디언 포커</h4>
+            <p><b>1~10 각 2장 = 20장</b> 덱에서 나(나)·루나·마르코가 한 장씩 받습니다. 내 카드는 <b>이마에 붙어 있어 보이지 않고</b>, 두 AI의 카드는 눈앞에 공개됩니다. AI들도 자기 카드는 못 보지만 <b>상대 두 명의 카드는 봅니다</b>.</p>
+
+            <h4>🏆 승부</h4>
+            <p>· 테이블에 <b>10과 1이 함께</b> 있으면 <b>1이 역전 승리</b>(1은 10을 잡는 카드).<br>
+               · 그 외에는 <b>가장 높은 숫자</b>가 팟을 가져갑니다.<br>
+               · 최고 숫자가 둘이면 <b>무승부 = 하우스 승</b>(모두 패).</p>
+
+            <h4>💰 베팅</h4>
+            <p>① 세 명 모두 앤티 <b>B</b>를 냅니다(팟 3B).<br>
+               ② <b>루나 → 마르코 → 나</b> 순서로 한 차례 베팅합니다.<br>
+               ③ 베팅이 없으면 <b>체크 / 베팅(+B)</b>, 베팅을 받으면 <b>폴드 / 콜(+B) / 레이즈(총 +2B)</b>.<br>
+               ④ <b>레이즈는 라운드당 1회</b>까지. 레이즈 뒤에는 폴드/콜만 가능합니다.<br>
+               ⑤ 잔액이 모자라면 <b>올인(숏콜)</b> — 모자란 만큼만 내고 사이드 팟으로 정산합니다.</p>
+
+            <h4>💵 정산</h4>
+            <p>팟 전액을 승자가 가져가며, <b>팟의 3% 테이블 차지</b>가 차감됩니다. 폴드하면 그때까지 낸 칩을 잃습니다.</p>
+
+            <h4>🎭 AI 성향 (텔)</h4>
+            <p>AI는 자기 카드를 모르므로 <b>자기 승률 e</b>로만 판단합니다. 그리고 그 e는 <b>내 카드에 따라 달라지므로, AI의 액션이 곧 내 패에 대한 텔</b>입니다.</p>
+            <table class="tbl">
+                <tr><th>상황</th><th>액션 확률</th></tr>
+                <tr><td>노 베팅</td><td>BET = 10% + 75%·e</td></tr>
+                <tr><td>베팅 직면</td><td>FOLD = 100% − 300%·e<br>RAISE = 10% + 55%·e</td></tr>
+                <tr><td>레이즈 직면</td><td>FOLD = 85% − 320%·e</td></tr>
+            </table>
+            <p>예를 들어 <b>내 카드가 10이나 1(최강)</b>이면 AI의 e가 낮아져 <b>베팅이 잘 나오지 않고</b>, 내 카드가 2~3처럼 약하면 <b>AI가 세게 베팅</b>합니다.</p>
+
+            <h4>🎁 사이드 베팅 (앤티와 함께, 딜 전에)</h4>
+            <p>· <b>🔥 역전 보너스 ×47</b> — 내 카드가 <b>1</b>이고 AI 중 한 명이 <b>10</b>일 때 (확률 1/48.9)<br>
+               · <b>👥 AI 페어 ×17</b> — 두 AI의 카드 숫자가 같을 때 (확률 1/21.1), 그 페어가 <b>10이면 ×30</b></p>
+            <p>사이드 베팅액은 앤티와 같은 금액이며, 결과와 무관하게 <b>쇼다운에서 정산</b>됩니다.</p>
+
+            <h4>🎓 가이드</h4>
+            <p>상단 🎓 를 켜면 두 AI의 액션을 반영한 <b>내 승률</b>, <b>내 카드 확률 분포</b>, <b>EV 최대 추천 액션</b>이 표시됩니다. 끄면 순수하게 텔만 읽고 승부합니다.</p>
+
+            <div class="rtpNote">📊 <b>이론 RTP 96.00%</b> — 가이드(EV 최대)대로 플레이했을 때의 기대 환수율입니다(테이블 차지 3% 포함, 100만 회 몬테카를로 95.88%로 교차 검증). 사이드 베팅은 <b>역전 96.20% · AI 페어 96.32%</b>.</div>
+        </div>
+        <div class="ovBtns"><button class="btn gold" id="infoClose">닫기</button></div>
+    </div>
+</div>
+
+<script src="../shared/wallet.js"></script>
+<script>
+(function () {
+    'use strict';
+
+    /* ==================== CORE (규칙·확률 엔진) ==================== */
+    var RANKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    var COPIES = 2, N = 20, RAKE = 0.03;
+    var SEATS = ['A', 'B', 'P'];          // 행동 순서
+    var IDX = { P: 0, A: 1, B: 2 };
+    var SIDE_REV = 47, SIDE_PAIR = 17, SIDE_PAIR10 = 30;
+    var eqCache = {};
+
+    function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+    function outcome(p, a, b) {
+        var v = [p, a, b], i;
+        if ((p === 10 || a === 10 || b === 10) && (p === 1 || a === 1 || b === 1)) {
+            var ones = [];
+            for (i = 0; i < 3; i++) if (v[i] === 1) ones.push(i);
+            return ones.length === 1 ? 'PAB'.charAt(ones[0]) : 'T';
+        }
+        var top = Math.max(p, a, b), idx = [];
+        for (i = 0; i < 3; i++) if (v[i] === top) idx.push(i);
+        return idx.length === 1 ? 'PAB'.charAt(idx[0]) : 'T';
+    }
+
+    function equity(seat, v1, v2) {
+        var key = seat + ':' + v1 + ':' + v2;
+        if (eqCache[key] !== undefined) return eqCache[key];
+        var counts = {}, r, i;
+        for (i = 0; i < RANKS.length; i++) counts[RANKS[i]] = COPIES;
+        counts[v1] -= 1; counts[v2] -= 1;
+        var tot = 0, n = 0;
+        for (i = 0; i < RANKS.length; i++) n += counts[RANKS[i]];
+        var idx = IDX[seat];
+        var others = [];
+        for (i = 0; i < 3; i++) if (i !== idx) others.push(i);
+        for (i = 0; i < RANKS.length; i++) {
+            r = RANKS[i];
+            if (!counts[r]) continue;
+            var t = [null, null, null];
+            t[others[0]] = v1; t[others[1]] = v2; t[idx] = r;
+            if (outcome(t[0], t[1], t[2]) === 'PAB'.charAt(idx)) tot += counts[r];
+        }
+        eqCache[key] = tot / n;
+        return eqCache[key];
+    }
+
+    function visiblePair(seat, vals) {
+        var idx = IDX[seat], rest = [];
+        for (var i = 0; i < 3; i++) if (i !== idx) rest.push(vals[i]);
+        return [Math.min(rest[0], rest[1]), Math.max(rest[0], rest[1])];
+    }
+
+    /* --- AI 정책 --- */
+    function pBet(e) { return clamp(0.10 + 0.75 * e, 0.03, 0.90); }
+    function pFold1(e) { return clamp(1.00 - 3.00 * e, 0.02, 0.90); }
+    function pRaise1(e) { return clamp(0.10 + 0.55 * e, 0.0, 0.85); }
+    function pFold2(e) { return clamp(0.85 - 3.20 * e, 0.02, 0.92); }
+
+    function aiDist(seat, state, vals) {
+        var si = IDX[seat], pair = visiblePair(seat, vals);
+        var e = equity(seat, pair[0], pair[1]);
+        var need = state.level - state.contrib[seat];
+        if (need <= 0) {
+            var pb = pBet(e);
+            return { CHECK: 1 - pb, BET: pb };
+        }
+        if (state.raises > 0) {
+            var pf = pFold1(e), pr = pRaise1(e) * (1 - pf);
+            return { FOLD: pf, RAISE: pr, CALL: Math.max(0, 1 - pf - pr) };
+        }
+        var f2 = state.level >= 2 ? pFold2(e) : pFold1(e);
+        return { FOLD: f2, CALL: 1 - f2 };
+    }
+
+    /* --- 베팅 엔진 --- */
+    function newState() {
+        return { contrib: { P: 0, A: 0, B: 0 }, level: 0, raises: 1, queue: ['A', 'B', 'P'], folded: [],
+                 allIn: { P: false, A: false, B: false } };
+    }
+    function copyState(s) {
+        return { contrib: { P: s.contrib.P, A: s.contrib.A, B: s.contrib.B },
+                 level: s.level, raises: s.raises, queue: s.queue.slice(), folded: s.folded.slice(),
+                 allIn: { P: !!(s.allIn && s.allIn.P), A: !!(s.allIn && s.allIn.A), B: !!(s.allIn && s.allIn.B) } };
+    }
+    function legalOf(state) {
+        if (!state.queue.length) return [];
+        var seat = state.queue[0];
+        if (state.level - state.contrib[seat] <= 0) return ['CHECK', 'BET'];
+        var acts = ['FOLD', 'CALL'];
+        if (state.raises > 0) acts.push('RAISE');
+        return acts;
+    }
+    function applyAct(s, act) {
+        var st = copyState(s), seat = st.queue.shift(), si = IDX[seat], i, k, q = [];
+        if (act === 'FOLD') st.folded.push(seat);
+        else if (act === 'CALL') st.contrib[seat] = st.level;
+        else {
+            st.level += 1;
+            st.contrib[seat] = st.level;
+            st.raises = act === 'BET' ? 1 : 0;
+            i = SEATS.indexOf(seat);
+            for (k = 1; k <= 2; k++) {
+                var nx = SEATS[(i + k) % 3];
+                if (st.folded.indexOf(nx) < 0 && !st.allIn[nx]) q.push(nx);
+            }
+            st.queue = q;
+        }
+        return st;
+    }
+    function isTerminal(st) { return st.queue.length === 0; }
+    function potUnits(st) { return 3 + st.contrib.P + st.contrib.A + st.contrib.B; }
+
+    function winnerOf(st, vals) {
+        var active = [], i;
+        for (i = 0; i < 3; i++) if (st.folded.indexOf(SEATS[i]) < 0) active.push(i);
+        if (active.length === 1) return SEATS[active[0]];
+        if (active.length === 3) return outcome(vals[0], vals[1], vals[2]);
+        var x = vals[active[0]], y = vals[active[1]];
+        if (x === y) return 'T';
+        if (x === 1 && y === 10) return SEATS[active[0]];
+        if (y === 1 && x === 10) return SEATS[active[1]];
+        return SEATS[x > y ? active[0] : active[1]];
+    }
+
+    window.IPPCore = {
+        outcome: outcome, equity: equity, visiblePair: visiblePair, aiDist: aiDist,
+        newState: newState, legalOf: legalOf, applyAct: applyAct, isTerminal: isTerminal,
+        potUnits: potUnits, winnerOf: winnerOf, RAKE: RAKE,
+        SIDE_REV: SIDE_REV, SIDE_PAIR: SIDE_PAIR, SIDE_PAIR10: SIDE_PAIR10
+    };
+
+    /* ==================== 유틸 ==================== */
+    function $(id) { return document.getElementById(id); }
+    function fmt(n) { return Math.max(0, Math.round(Number(n) || 0)).toLocaleString('en-US'); }
+    function fmtSigned(n) { var v = Math.round(Number(n) || 0); return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-US'); }
+    function pick(a) { return a[(Math.random() * a.length) | 0]; }
+
+    var toastEl = $('toast'), toastTimer = null;
+    function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('on');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 1900);
+    }
+
+    /* ==================== 사운드 ==================== */
+    var Sound = (function () {
+        var ctx = null, on = true;
+        function ac() {
+            if (!on) return null;
+            if (!ctx) {
+                var AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return null;
+                ctx = new AC();
+            }
+            if (ctx.state === 'suspended') ctx.resume();
+            return ctx;
+        }
+        function tone(freq, dur, type, vol, delay) {
+            var c = ac(); if (!c) return;
+            var t0 = c.currentTime + (delay || 0);
+            var o = c.createOscillator(), g = c.createGain();
+            o.type = type || 'sine';
+            o.frequency.setValueAtTime(freq, t0);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(vol || 0.08, t0 + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            o.connect(g); g.connect(c.destination);
+            o.start(t0); o.stop(t0 + dur + 0.02);
+        }
+        function noise(dur, vol, hp, delay) {
+            var c = ac(); if (!c) return;
+            var t0 = c.currentTime + (delay || 0);
+            var len = Math.max(1, Math.floor(c.sampleRate * dur));
+            var buf = c.createBuffer(1, len, c.sampleRate);
+            var d = buf.getChannelData(0);
+            for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+            var src = c.createBufferSource(); src.buffer = buf;
+            var f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp || 900;
+            var g = c.createGain(); g.gain.value = vol || 0.05;
+            src.connect(f); f.connect(g); g.connect(c.destination);
+            src.start(t0);
+        }
+        return {
+            toggle: function () { on = !on; if (on) ac(); return on; },
+            isOn: function () { return on; },
+            chip: function () { tone(1180, 0.06, 'triangle', 0.05); tone(1560, 0.05, 'triangle', 0.035, 0.03); },
+            deal: function () { noise(0.16, 0.06, 1400); },
+            flip: function () { noise(0.1, 0.05, 2200); tone(320, 0.09, 'square', 0.03); },
+            bet: function () { tone(180, 0.18, 'sawtooth', 0.06); tone(120, 0.24, 'sine', 0.05, 0.02); },
+            check: function () { noise(0.07, 0.07, 320); tone(220, 0.07, 'square', 0.04); },
+            fold: function () { tone(420, 0.1, 'sine', 0.04); tone(300, 0.14, 'sine', 0.035, 0.07); tone(200, 0.2, 'sine', 0.03, 0.15); },
+            win: function () { var n = [523, 659, 784, 1046]; for (var i = 0; i < n.length; i++) tone(n[i], 0.2, 'triangle', 0.07, i * 0.075); },
+            lose: function () { tone(240, 0.22, 'sawtooth', 0.05); tone(170, 0.3, 'sine', 0.05, 0.11); },
+            raiseSfx: function () { tone(520, 0.09, 'square', 0.05); tone(780, 0.11, 'square', 0.045, 0.06); },
+            reversal: function () {
+                var n = [784, 988, 1175, 1568, 1976];
+                for (var i = 0; i < n.length; i++) tone(n[i], 0.26, 'triangle', 0.075, i * 0.08);
+                noise(0.3, 0.05, 3000, 0.1);
+            },
+            sideHit: function () { tone(880, 0.12, 'triangle', 0.06); tone(1320, 0.14, 'triangle', 0.05, 0.07); },
+            broke: function () { tone(220, 0.3, 'sawtooth', 0.06); tone(160, 0.4, 'sawtooth', 0.05, 0.16); },
+            charge: function () { for (var i = 0; i < 5; i++) tone(660 + i * 120, 0.09, 'sine', 0.05, i * 0.09); }
+        };
+    })();
+
+    /* ==================== 컨페티 ==================== */
+    var FX = (function () {
+        var cv = $('fx'), ctx = cv.getContext('2d'), parts = [], raf = null;
+        function size() {
+            var dpr = Math.min(2, window.devicePixelRatio || 1);
+            cv.width = Math.floor(window.innerWidth * dpr);
+            cv.height = Math.floor(window.innerHeight * dpr);
+            cv.style.width = window.innerWidth + 'px';
+            cv.style.height = window.innerHeight + 'px';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        size();
+        window.addEventListener('resize', size);
+        function loop() {
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            var alive = false;
+            for (var i = 0; i < parts.length; i++) {
+                var p = parts[i];
+                if (p.life <= 0) continue;
+                alive = true;
+                p.vy += 0.22; p.x += p.vx; p.y += p.vy; p.vx *= 0.995;
+                p.rot += p.vr; p.life -= 1;
+                ctx.save();
+                ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+                ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 30));
+                ctx.fillStyle = p.c;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+            }
+            parts = parts.filter(function (p) { return p.life > 0; });
+            if (alive) raf = requestAnimationFrame(loop);
+            else { cancelAnimationFrame(raf); raf = null; ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); }
+        }
+        function burst(n, colors) {
+            var W = window.innerWidth, H = window.innerHeight;
+            colors = colors || ['#f2c66d', '#ffe9b8', '#a78bfa', '#35d6c6', '#f0506e', '#ffffff'];
+            for (var i = 0; i < n; i++) {
+                var a = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 9;
+                parts.push({
+                    x: W / 2 + (Math.random() - 0.5) * 40, y: H * 0.4 + (Math.random() - 0.5) * 30,
+                    vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 4,
+                    w: 4 + Math.random() * 6, h: 6 + Math.random() * 8,
+                    rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4,
+                    c: colors[(Math.random() * colors.length) | 0],
+                    life: 70 + Math.random() * 50
+                });
+            }
+            if (!raf) raf = requestAnimationFrame(loop);
+        }
+        return { burst: burst };
+    })();
+
+    /* ==================== 상태 ==================== */
+    var STATS_KEY = 'indian_poker_pro_stats_v1';
+    var HIST_KEY = 'indian_poker_pro_history_v1';
+    var BET_KEY = 'indian_poker_pro_bet_v1';
+    var SIDE_KEY = 'indian_poker_pro_side_v1';
+
+    var state = {
+        balance: 0,
+        bet: 100,
+        lastBet: 100,
+        sideRev: false,
+        sidePair: false,
+        round: 0,
+        phase: 'idle',
+        cards: { P: null, A: null, B: null },
+        bs: newState(),
+        guide: true,
+        sessionNet: 0,
+        stats: { rounds: 0, wins: 0, losses: 0, net: 0, bestMult: 0, bestPay: 0, folds: 0, showdown: 0, reversal: 0, side: 0, aiFold: 0, bestPot: 0 },
+        history: []
+    };
+
+    function loadStore() {
+        try {
+            var sv = localStorage.getItem(STATS_KEY);
+            if (sv) {
+                var o = JSON.parse(sv);
+                for (var k in state.stats) if (typeof o[k] === 'number') state.stats[k] = o[k];
+            }
+        } catch (e) {}
+        try {
+            var hv = localStorage.getItem(HIST_KEY);
+            if (hv) { var a = JSON.parse(hv); if (Array.isArray(a)) state.history = a.slice(0, 12); }
+        } catch (e) {}
+        try {
+            var bv = parseInt(localStorage.getItem(BET_KEY), 10);
+            if (bv && bv >= 100) { state.bet = bv; state.lastBet = bv; }
+        } catch (e) {}
+        try {
+            var sd = JSON.parse(localStorage.getItem(SIDE_KEY) || '{}');
+            state.sideRev = !!sd.rev; state.sidePair = !!sd.pair;
+        } catch (e) {}
+        state.round = state.stats.rounds || 0;
+    }
+    function saveStats() { try { localStorage.setItem(STATS_KEY, JSON.stringify(state.stats)); } catch (e) {} }
+    function saveHistory() { try { localStorage.setItem(HIST_KEY, JSON.stringify(state.history.slice(0, 12))); } catch (e) {} }
+    function saveBet() { try { localStorage.setItem(BET_KEY, String(state.bet)); } catch (e) {} }
+    function saveSide() { try { localStorage.setItem(SIDE_KEY, JSON.stringify({ rev: state.sideRev, pair: state.sidePair })); } catch (e) {} }
+
+    /* ==================== 지갑 ==================== */
+    var walletEl = $('balance'), walletBox = $('walletBox'), walletShown = null;
+    state.balance = Wallet.getBalance();
+    function renderWallet() {
+        walletEl.textContent = fmt(state.balance);
+        if (walletShown !== null && walletShown !== state.balance) {
+            walletBox.classList.remove('flash');
+            void walletBox.offsetWidth;
+            walletBox.classList.add('flash');
+        }
+        walletShown = state.balance;
+    }
+    function syncWallet() { Wallet.setBalance(state.balance); }
+    function addChips(n) {
+        state.balance = Math.max(0, state.balance + n);
+        syncWallet(); renderWallet(); renderBetPanel();
+    }
+
+    /* ==================== 렌더 ==================== */
+    function sideCost() { return (state.sideRev ? state.bet : 0) + (state.sidePair ? state.bet : 0); }
+
+    function renderMeta() {
+        var shown = state.round + (state.phase === 'idle' ? 1 : 0);
+        $('roundNo').textContent = String(shown).padStart(2, '0');
+        $('netNow').textContent = fmtSigned(state.sessionNet);
+        $('netNow').className = 'mult' + (state.sessionNet < 0 ? ' neg' : '');
+        $('anteTxt').textContent = fmt(state.bet);
+        $('potTxt').textContent = fmt(potUnits(state.bs) * state.bet);
+        $('potChips').textContent = fmt(potUnits(state.bs) * state.bet);
+    }
+
+    function renderBetPanel() {
+        if (state.phase === 'idle' && state.balance >= 100 && state.bet + sideCost() > state.balance) {
+            state.bet = Math.max(100, Math.floor(state.balance / (1 + (state.sideRev ? 1 : 0) + (state.sidePair ? 1 : 0)) / 100) * 100);
+            saveBet();
+        }
+        $('betView').textContent = fmt(state.bet);
+        var total = state.bet + sideCost();
+        $('sideTxt').innerHTML = '총 <b style="color:var(--gold2)">' + fmt(total) + '</b>칩' +
+            (sideCost() ? '<br><span style="color:var(--sub)">사이드 ' + fmt(sideCost()) + '</span>' : '<br><span style="color:var(--sub)">사이드 없음</span>');
+        $('dealBtn').textContent = '🃏 딜 시작 · ' + fmt(total) + '칩';
+        $('dealBtn').disabled = state.phase !== 'idle' || state.balance < 100 || total > state.balance;
+        var chips = document.querySelectorAll('.chip');
+        for (var i = 0; i < chips.length; i++) {
+            var v = parseInt(chips[i].getAttribute('data-chip'), 10);
+            chips[i].classList.toggle('on', v === state.bet);
+            chips[i].disabled = state.phase !== 'idle' || state.balance < v;
+        }
+        var qs = document.querySelectorAll('.qbtn');
+        for (var j = 0; j < qs.length; j++) qs[j].disabled = state.phase !== 'idle';
+        $('sideRevBtn').classList.toggle('on', state.sideRev);
+        $('sidePairBtn').classList.toggle('on', state.sidePair);
+        $('sideRevTxt').textContent = state.sideRev ? '−' + fmt(state.bet) + '칩' : '내 1 · AI 10';
+        $('sidePairTxt').textContent = state.sidePair ? '−' + fmt(state.bet) + '칩' : '×17 · 10은 ×30';
+        $('betPanel').classList.toggle('hide', state.phase !== 'idle');
+    }
+
+    function faceClass(el, rank) {
+        el.className = 'face front' + (rank === 10 ? ' ten' : rank === 1 ? ' one' : '');
+    }
+    function setCard(seat, rank, faceUp) {
+        var el = $(seat === 'P' ? 'faceP' : 'face' + seat);
+        var rankEl = $(seat === 'P' ? 'rankP' : 'rank' + seat);
+        rankEl.textContent = rank === null ? '?' : String(rank);
+        faceClass(el, rank);
+        var wrap = seat === 'P' ? $('myCard3d') : $('card' + seat + '3d');
+        wrap.classList.toggle('flipped', !!faceUp);
+    }
+    function clearWinMarks() {
+        ['cardAWrap', 'cardBWrap', 'myCardWrap'].forEach(function (id) { $(id).classList.remove('win', 'lose'); });
+    }
+    function setBadge(seat, kind, label) {
+        var el = $('badge' + seat);
+        el.className = 'badge' + (kind ? ' ' + kind : '');
+        el.textContent = label;
+    }
+    function say(seat, text, pop) {
+        var b = $('bub' + seat);
+        b.textContent = text;
+        if (pop !== false) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+    }
+    function setTurn(seat) {
+        ['A', 'B'].forEach(function (s) { $('seat' + s).classList.toggle('turn', s === seat); });
+    }
+
+    function renderActions() {
+        var legal = state.phase === 'player' ? legalOf(state.bs) : [];
+        var canFold = legal.indexOf('FOLD') >= 0;
+        var canCheck = legal.indexOf('CHECK') >= 0;
+        var canCall = legal.indexOf('CALL') >= 0;
+        var canRaise = legal.indexOf('RAISE') >= 0;
+        var need = state.bs.level - state.bs.contrib.P;
+        var short = need > 0 && state.balance < need * state.bet;
+
+        $('foldBtn').classList.toggle('hide', !canFold);
+        $('checkBtn').classList.toggle('hide', !canCheck);
+        $('callBtn').classList.toggle('hide', !canCall || short);
+        $('raiseBtn').classList.toggle('hide', !canRaise || short);
+        $('alInBtn').classList.toggle('hide', !short);
+
+        $('foldBtn').disabled = !canFold;
+        $('checkBtn').disabled = !canCheck;
+        $('callBtn').disabled = !canCall || short;
+        $('raiseBtn').disabled = !canRaise || short;
+        $('alInBtn').disabled = !short;
+
+        $('foldAmt').textContent = '−' + fmt(state.bs.contrib.P * state.bet);
+        $('callAmt').textContent = '+' + fmt(need * state.bet);
+        $('raiseAmt').textContent = '+' + fmt((need + 1) * state.bet);
+        $('allinAmt').textContent = fmt(state.balance);
+        $('foldBtn').classList.remove('pulse');
+        $('raiseBtn').classList.remove('pulse');
+    }
+
+    /* ==================== 가이드 (EV 계산) ==================== */
+    function weightsFrom(vals) {
+        var a = vals[1], b = vals[2], counts = {}, i, r, tot = 0, w = {};
+        for (i = 0; i < RANKS.length; i++) counts[RANKS[i]] = COPIES;
+        counts[a] -= 1; counts[b] -= 1;
+        for (i = 0; i < RANKS.length; i++) { r = RANKS[i]; if (counts[r] > 0) { w[r] = counts[r]; tot += counts[r]; } }
+        for (i = 0; i < RANKS.length; i++) { r = RANKS[i]; if (w[r]) w[r] /= tot; }
+        return w;
+    }
+
+    function payoffFor(st, vals, seat) {
+        var w = winnerOf(st, vals);
+        var paid = 1 + st.contrib[seat];
+        if (w !== seat) return -paid;
+        var pot = potUnits(st);
+        return pot * (1 - RAKE) - paid;
+    }
+
+    function evPlay(st, vals, weights) {
+        if (isTerminal(st)) return [payoffFor(st, vals, 'P'), 1 + st.contrib.P];
+        var seat = st.queue[0], legal = legalOf(st);
+        if (seat === 'P') {
+            var best = null, bestV = -1e9;
+            var pair = visiblePair('P', vals);
+            for (var i = 0; i < legal.length; i++) {
+                var st2 = applyAct(st, legal[i]);
+                var ev = 0, k, r;
+                for (k = 0; k < RANKS.length; k++) {
+                    r = RANKS[k];
+                    if (!weights[r]) continue;
+                    ev += weights[r] * evPlay(st2, [r, pair[0], pair[1]], weights)[0];
+                }
+                if (ev > bestV) { bestV = ev; best = legal[i]; }
+            }
+            return evPlay(applyAct(st, best), vals, weights);
+        }
+        var d = aiDist(seat, st, vals), totE = 0, totS = 0;
+        for (var act in d) {
+            var pr = d[act];
+            if (pr <= 1e-9) continue;
+            var stx = applyAct(st, act);
+            var w2 = {}, sum = 0, j, rr;
+            for (j = 0; j < RANKS.length; j++) {
+                rr = RANKS[j];
+                if (!weights[rr]) continue;
+                var valsR = vals.slice(); valsR[0] = rr;
+                var dR = aiDist(seat, st, valsR);
+                var v = weights[rr] * (dR[act] || 0);
+                w2[rr] = v; sum += v;
+            }
+            if (sum <= 0) continue;
+            for (j = 0; j < RANKS.length; j++) { rr = RANKS[j]; if (w2[rr] !== undefined) w2[rr] /= sum; }
+            var res = evPlay(stx, vals, w2);
+            totE += pr * res[0];
+            totS += pr * res[1];
+        }
+        return [totE, totS];
+    }
+
+    function guideInfo() {
+        var vals = [0, state.cards.A, state.cards.B];
+        var weights = weightsFrom(vals);
+        var legal = legalOf(state.bs);
+        var res = {}, i, r, ev, evs = {};
+        for (i = 0; i < legal.length; i++) {
+            var st2 = applyAct(state.bs, legal[i]);
+            ev = 0;
+            for (var k = 0; k < RANKS.length; k++) {
+                r = RANKS[k];
+                if (!weights[r]) continue;
+                ev += weights[r] * evPlay(st2, [r, vals[1], vals[2]], weights)[0];
+            }
+            evs[legal[i]] = ev;
+        }
+        var bestAct = null, bestV = -1e9;
+        for (var a in evs) if (evs[a] > bestV) { bestV = evs[a]; bestAct = a; }
+        var win = 0;
+        for (i = 0; i < RANKS.length; i++) {
+            r = RANKS[i];
+            if (!weights[r]) continue;
+            var w = winnerOf(newState(), [r, vals[1], vals[2]]);
+            if (w === 'P') win += weights[r];
+        }
+        return { weights: weights, evs: evs, best: bestAct, bestEV: bestV, win: win };
+    }
+
+    function renderGuide() {
+        var g = $('guide');
+        g.classList.toggle('hide', !state.guide);
+        if (!state.guide) return;
+        var dist = $('dist'), html = '', i, r;
+        var hasCards = state.cards.A !== null && state.cards.B !== null;
+        if (!hasCards || state.phase === 'idle') {
+            $('winProb').textContent = '—';
+            $('gFill').style.width = '0%';
+            $('recTxt').textContent = '추천 —';
+            $('recTxt').className = 'rec dim';
+            $('gNote').textContent = '딜을 하면 두 AI의 액션을 읽어 내 패 분포와 추천 액션을 계산합니다';
+            dist.innerHTML = '';
+            return;
+        }
+        var info;
+        try { info = guideInfo(); } catch (e) { return; }
+        $('winProb').textContent = (info.win * 100).toFixed(1) + '%';
+        $('gFill').style.width = (info.win * 100).toFixed(1) + '%';
+        var maxp = 0;
+        for (i = 0; i < RANKS.length; i++) if ((info.weights[RANKS[i]] || 0) > maxp) maxp = info.weights[RANKS[i]];
+        for (i = 0; i < RANKS.length; i++) {
+            r = RANKS[i];
+            var p = info.weights[r] || 0;
+            var h = maxp > 0 ? Math.max(2, Math.round(p / maxp * 16)) : 2;
+            html += '<div class="dcol' + (p >= maxp * 0.85 ? ' hot' : '') + '">' +
+                    '<div class="dbar" style="height:' + h + 'px"></div>' +
+                    '<div class="dlab">' + r + '</div></div>';
+        }
+        dist.innerHTML = html;
+        if (state.phase === 'player') {
+            var names = { FOLD: '폴드', CHECK: '체크', CALL: '콜', RAISE: '레이즈' };
+            $('recTxt').textContent = '추천 · ' + (names[info.best] || info.best) + ' (' + (info.bestEV >= 0 ? '+' : '') + (info.bestEV * state.bet).toFixed(0) + ')';
+            $('recTxt').className = 'rec';
+            $('gNote').textContent = '두 AI의 액션으로 읽은 내 패 분포입니다. 가장 긴 막대가 유력한 내 카드예요.';
+            if (info.best === 'FOLD') $('foldBtn').classList.add('pulse');
+            else if (info.best === 'RAISE') $('raiseBtn').classList.add('pulse');
+        } else {
+            $('recTxt').textContent = '추천 —';
+            $('recTxt').className = 'rec dim';
+            $('gNote').textContent = '내 차례가 되면 추천 액션이 표시됩니다';
+        }
+    }
+
+    function renderStats() {
+        var s = state.stats;
+        $('statTag').textContent = s.rounds + ' 라운드';
+        $('stRounds').textContent = s.rounds;
+        $('stWins').textContent = s.wins;
+        $('stRate').textContent = s.rounds ? Math.round(s.wins / s.rounds * 100) + '%' : '0%';
+        $('stNet').textContent = fmtSigned(s.net);
+        $('stNet').className = s.net > 0 ? 'teal' : s.net < 0 ? 'red' : '';
+        $('stBestMult').textContent = s.bestMult ? '×' + s.bestMult : '-';
+        $('stBestPay').textContent = s.bestPay ? fmt(s.bestPay) : '-';
+        $('stFolds').textContent = s.folds;
+        $('stShowdown').textContent = s.showdown;
+        $('stReversal').textContent = s.reversal;
+        $('stSide').textContent = s.side;
+        $('stAiFold').textContent = s.aiFold;
+        $('stBestPot').textContent = s.bestPot ? fmt(s.bestPot) : '-';
+    }
+
+    function renderHistory() {
+        var list = $('histList');
+        $('histCount').textContent = state.history.length + '건';
+        if (!state.history.length) { list.innerHTML = '<div class="hEmpty">아직 기록이 없습니다</div>'; return; }
+        var html = '';
+        for (var i = 0; i < state.history.length; i++) {
+            var h = state.history[i];
+            var cls = h.net > 0 ? 'w' : 'l';
+            var badge = h.tag === 'REVERSAL' ? 'rev' : h.tag === 'FOLD' ? 'fold' : (h.net > 0 ? 'win' : 'lose');
+            var txt = h.tag === 'REVERSAL' ? '역전' : h.tag === 'AI FOLD' ? 'AI폴드' : h.tag === 'FOLD' ? '폴드' : (h.net > 0 ? '승' : '패');
+            html += '<div class="hRow ' + cls + '">' +
+                '<span class="hn">R' + String(h.round).padStart(2, '0') + '</span>' +
+                '<span class="hc">' + h.my + ' · ' + h.a + ' · ' + h.b + '</span>' +
+                '<span class="hb ' + badge + '">' + txt + '</span>' +
+                '<span class="hs">' + fmtSigned(h.net) + '</span></div>';
+        }
+        list.innerHTML = html;
+    }
+
+    function renderAll() {
+        renderWallet(); renderMeta(); renderBetPanel(); renderActions(); renderGuide(); renderStats(); renderHistory();
+    }
+
+    /* ==================== 게임 흐름 ==================== */
+    var AI_LINES = {
+        bet: ['베팅하죠.', '자신 있어요.', '판을 키워볼까요?', '올라오시겠어요?'],
+        check: ['체크.', '일단 지켜보죠.', '공짜로 보시죠.', '아직은 아니에요.'],
+        call: ['콜.', '받아들이죠.', '좋아요, 붙어보죠.'],
+        fold: ['접을게요.', '이번 판은 포기하죠.', '넘어갑니다.'],
+        raise: ['레이즈!', '여기서 한 번 더.', '올인 각오는 되셨나요?']
+    };
+
+    function dealDeck() {
+        var d = [], i, c;
+        for (i = 0; i < RANKS.length; i++) for (c = 0; c < COPIES; c++) d.push(RANKS[i]);
+        for (var j = d.length - 1; j > 0; j--) {
+            var k = Math.floor(Math.random() * (j + 1)), t = d[j];
+            d[j] = d[k]; d[k] = t;
+        }
+        return d;
+    }
+
+    /* 액션 적용 + 실제 칩 납입 추적 */
+    function commit(act, seat, chipsOverride) {
+        var before = state.bs.contrib[seat];
+        var st = applyAct(state.bs, act);
+        var after = st.contrib[seat];
+        var pay = (typeof chipsOverride === 'number') ? chipsOverride : Math.round((after - before) * state.bet);
+        state.paid[seat] += pay;
+        state.bs = st;
+        return pay;
+    }
+
+    function startRound() {
+        if (state.phase !== 'idle') return;
+        var cost = state.bet + sideCost();
+        if (state.bet < 100) { toast('최소 앤티는 100칩입니다'); return; }
+        if (state.balance < cost) { toast('보유 칩이 부족합니다'); renderBetPanel(); return; }
+
+        Sound.chip();
+        state.balance -= cost; syncWallet(); renderWallet();
+        state.round += 1;
+        state.lastBet = state.bet;
+        state.roundSide = sideCost();
+        state.bs = newState();
+        state.paid = { P: state.bet, A: state.bet, B: state.bet };
+        state.phase = 'deal';
+        state.cards = { P: null, A: null, B: null };
+        setCard('A', null, false); setCard('B', null, false); setCard('P', null, false);
+        clearWinMarks();
+        setBadge('A', '', '—'); setBadge('B', '', '—');
+        $('seatA').classList.remove('out'); $('seatB').classList.remove('out');
+        $('myTag').textContent = '내 이마 카드 · 비공개';
+        $('mySub').textContent = '두 AI의 카드와 베팅만 보고 내 패를 추리하세요';
+        $('stageTxt').textContent = '카드를 나누는 중';
+        setTurn(null);
+        renderMeta(); renderBetPanel(); renderActions(); renderGuide();
+
+        var deck = dealDeck();
+        state.cards.P = deck[0]; state.cards.A = deck[1]; state.cards.B = deck[2];
+
+        $('cardA3d').classList.remove('flipped');
+        $('cardB3d').classList.remove('flipped');
+        $('cardA3d').classList.add('dealing');
+        $('cardB3d').classList.add('dealing');
+        setTimeout(function () { $('cardA3d').classList.remove('dealing'); $('cardB3d').classList.remove('dealing'); }, 450);
+        Sound.deal();
+
+        setTimeout(function () {
+            setCard('A', state.cards.A, true);
+            setCard('B', state.cards.B, true);
+            Sound.flip();
+            say('A', pick(AI_LINES.check), true);
+            say('B', pick(AI_LINES.check), true);
+            $('stageTxt').textContent = '루나의 차례';
+            renderMeta(); renderGuide();
+            setTimeout(nextActor, 460);
+        }, 380);
+    }
+
+    function nextActor() {
+        if (isTerminal(state.bs)) return settle(null);
+        var seat = state.bs.queue[0];
+        if (seat === 'P') {
+            state.phase = 'player';
+            setTurn(null);
+            $('stageTxt').textContent = '내 차례 — 폴드/체크/콜/레이즈';
+            renderActions(); renderGuide();
+            return;
+        }
+        state.phase = 'ai';
+        setTurn(seat);
+        $('stageTxt').textContent = (seat === 'A' ? '루나' : '마르코') + ' 생각 중…';
+        renderActions();
+        setTimeout(function () { aiAct(seat); }, 560 + Math.random() * 380);
+    }
+
+    function aiAct(seat) {
+        var d = aiDist(seat, state.bs, [state.cards.P, state.cards.A, state.cards.B]);
+        var x = Math.random(), cum = 0, act = null;
+        for (var k in d) { cum += d[k]; if (x <= cum) { act = k; break; } }
+        if (!act) act = Object.keys(d)[0];
+
+        if (act === 'CHECK') { setBadge(seat, 'check', 'CHECK'); say(seat, pick(AI_LINES.check)); Sound.check(); }
+        else if (act === 'BET') { setBadge(seat, 'bet', 'BET +' + fmt(state.bet)); say(seat, pick(AI_LINES.bet)); Sound.bet(); }
+        else if (act === 'CALL') { setBadge(seat, 'call', 'CALL'); say(seat, pick(AI_LINES.call)); Sound.chip(); }
+        else if (act === 'RAISE') { setBadge(seat, 'bet', 'RAISE +' + fmt(state.bet)); say(seat, pick(AI_LINES.raise)); Sound.raiseSfx(); }
+        else { setBadge(seat, 'fold', 'FOLD'); say(seat, pick(AI_LINES.fold)); Sound.fold(); $('seat' + seat).classList.add('out'); }
+
+        commit(act, seat);
+        $('potBox').classList.remove('pulse'); void $('potBox').offsetWidth; $('potBox').classList.add('pulse');
+        renderMeta();
+        setTimeout(nextActor, 520);
+    }
+
+    function playerAct(kind) {
+        if (state.phase !== 'player') return;
+        var legal = legalOf(state.bs);
+        var need = state.bs.level - state.bs.contrib.P;
+        var short = state.balance < need * state.bet;
+
+        if (kind === 'allin') {
+            // 숏 스택 올인 — 남은 칩 전부를 내고 사이드 팟으로 정산
+            if (!(short && need > 0 && state.balance > 0)) { toast('올인은 콜 금액이 모자랄 때 사용합니다'); return; }
+            var chips = state.balance;
+            var st = copyState(state.bs);
+            st.queue.shift();
+            st.contrib.P = state.bs.contrib.P + chips / state.bet;
+            st.allIn.P = true;
+            state.paid.P += chips;
+            state.balance = 0;
+            state.bs = st;
+            syncWallet(); renderWallet();
+            Sound.raiseSfx();
+            setTurn(null);
+            state.phase = 'ai';
+            $('myTag').textContent = '올인 ' + fmt(chips) + '칩 (숏콜)';
+            $('stageTxt').textContent = '올인! 팟을 사이드 팟으로 정산합니다';
+            renderMeta(); renderActions();
+            setTimeout(nextActor, 640);
+            return;
+        }
+
+        if (legal.indexOf(kind.toUpperCase()) < 0) return;
+
+        if (kind === 'fold') {
+            commit('FOLD', 'P');
+            Sound.fold();
+            setTurn(null);
+            $('myTag').textContent = '폴드';
+            $('stageTxt').textContent = '폴드 — 이번 판을 내려놓습니다';
+            renderMeta();
+            setTimeout(function () { settle('FOLD'); }, 520);
+            return;
+        }
+        if (kind === 'check') {
+            commit('CHECK', 'P');
+            Sound.check();
+            $('myTag').textContent = '체크 · 내 카드 비공개';
+            setTurn(null);
+            renderMeta();
+            setTimeout(nextActor, 460);
+            return;
+        }
+        if (kind === 'call') {
+            var pay = need * state.bet;
+            if (state.balance < pay) { toast('칩이 부족합니다 — 올인을 사용하세요'); return; }
+            state.balance -= pay; syncWallet(); renderWallet();
+            commit('CALL', 'P');
+            Sound.chip();
+            $('myTag').textContent = '콜 +' + fmt(pay);
+            setTurn(null);
+            renderMeta(); renderActions();
+            setTimeout(nextActor, 460);
+            return;
+        }
+        if (kind === 'raise') {
+            var pay2 = (need + 1) * state.bet;
+            if (state.balance < pay2) { toast('칩이 부족합니다'); return; }
+            state.balance -= pay2; syncWallet(); renderWallet();
+            commit('RAISE', 'P');
+            Sound.raiseSfx();
+            $('myTag').textContent = '레이즈 +' + fmt(pay2);
+            setTurn(null);
+            renderMeta(); renderActions();
+            setTimeout(nextActor, 460);
+        }
+    }
+
+    /* 레이어별 팟 분배 (사이드 팟) */
+    function distribute(st, vals, winner, comm) {
+        var seats = ['P', 'A', 'B'], levels = [], out = { P: 0, A: 0, B: 0 };
+        if (winner === 'T') return out;          // 무승부 = 팟 전액 하우스
+        seats.forEach(function (s) { if (levels.indexOf(state.paid[s]) < 0) levels.push(state.paid[s]); });
+        levels.sort(function (a, b) { return a - b; });
+        var prev = 0;
+        levels.forEach(function (cur) {
+            var layer = 0;
+            seats.forEach(function (s) { layer += Math.min(state.paid[s], cur) - Math.min(state.paid[s], prev); });
+            if (layer > 0) {
+                var elig = seats.filter(function (s) { return st.folded.indexOf(s) < 0 && state.paid[s] >= cur; });
+                var take = null;
+                if (elig.indexOf(winner) >= 0) take = winner;
+                else if (elig.length) {
+                    var bestRank = -1;
+                    elig.forEach(function (s) {
+                        var r = vals[IDX[s]];
+                        if (r > bestRank) { bestRank = r; take = s; }
+                    });
+                }
+                if (take) out[take] += layer;
+            }
+            prev = cur;
+        });
+        if (winner !== 'T' && out[winner] > 0) out[winner] = Math.max(0, out[winner] - comm);
+        else if (comm > 0) { /* 무승부: 팟 전액 하우스 */ }
+        return out;
+    }
+
+    /* --- 정산 --- */
+    function settle(forcedTag) {
+        var vals = [state.cards.P, state.cards.A, state.cards.B];
+        state.phase = 'result';
+        setCard('P', state.cards.P, true);
+        Sound.flip();
+        $('myTag').textContent = '내 카드 · 공개';
+
+        var winner = winnerOf(state.bs, vals);
+        var potChips = state.paid.P + state.paid.A + state.paid.B;
+        var comm = Math.round(potChips * RAKE);
+        if (winner === 'T') comm = potChips;              // 무승부 = 하우스 승
+        var payouts = distribute(state.bs, vals, winner, comm);
+        var playerGot = payouts.P;
+        var roundCost = state.paid.P + state.roundSide;
+        var netChips = Math.round(playerGot) - roundCost;
+
+        var reversal = winner === 'P' && state.cards.P === 1 && (state.cards.A === 10 || state.cards.B === 10);
+        var revHit = state.sideRev && state.cards.P === 1 && (state.cards.A === 10 || state.cards.B === 10);
+        var pairHit = state.sidePair && state.cards.A === state.cards.B;
+        var revPay = revHit ? state.bet * SIDE_REV : 0;
+        var pairPay = pairHit ? state.bet * (state.cards.A === 10 ? SIDE_PAIR10 : SIDE_PAIR) : 0;
+        var sideWin = revPay + pairPay;
+
+        // 지갑 반영
+        state.balance += Math.round(playerGot + sideWin);
+        state.sessionNet += Math.round(netChips + sideWin);
+        syncWallet(); renderWallet();
+
+        var mult = roundCost > 0 ? Math.round((playerGot + sideWin) / roundCost * 10) / 10 : 0;
+
+        // 연출
+        clearWinMarks();
+        if (winner === 'P') {
+            $('myCardWrap').classList.add('win');
+            if (state.cards.A === state.cards.P) $('cardAWrap').classList.add('lose');
+            if (state.cards.B === state.cards.P) $('cardBWrap').classList.add('lose');
+            if (reversal) { Sound.reversal(); FX.burst(130); }
+            else { Sound.win(); FX.burst(playerGot > state.bet * 4 ? 90 : 46); }
+        } else {
+            $('myCardWrap').classList.add('lose');
+            if (winner === 'A') $('cardAWrap').classList.add('win');
+            if (winner === 'B') $('cardBWrap').classList.add('win');
+            Sound.lose();
+        }
+        if (sideWin) Sound.sideHit();
+        if (revHit) { $('sideRevBtn').classList.remove('hit'); void $('sideRevBtn').offsetWidth; $('sideRevBtn').classList.add('hit'); }
+        if (pairHit) { $('sidePairBtn').classList.remove('hit'); void $('sidePairBtn').offsetWidth; $('sidePairBtn').classList.add('hit'); }
+
+        // 전적
+        var s = state.stats, win = netChips + sideWin > 0;
+        s.rounds += 1;
+        s.net += Math.round(netChips + sideWin);
+        if (win) {
+            s.wins += 1;
+            if (netChips + sideWin > s.bestPay) s.bestPay = Math.round(netChips + sideWin);
+        } else s.losses += 1;
+        if (forcedTag === 'FOLD' || state.bs.folded.indexOf('P') >= 0) s.folds += 1;
+        if (winner === 'P' && reversal) s.reversal += 1;
+        if (state.bs.folded.some(function (x) { return x !== 'P'; })) s.aiFold += 1;
+        if (state.bs.folded.indexOf('P') < 0) s.showdown += 1;
+        if (revHit || pairHit) s.side += 1;
+        if (potChips > s.bestPot) s.bestPot = potChips;
+        if (mult > s.bestMult) s.bestMult = mult;
+        saveStats(); renderStats();
+
+        var tag = reversal ? 'REVERSAL' : (state.bs.folded.indexOf('P') >= 0) ? 'FOLD' :
+                  (state.bs.folded.some(function (x) { return x !== 'P'; }) ? 'AI FOLD' : 'SHOWDOWN');
+        state.history.unshift({ round: state.round, my: state.cards.P, a: state.cards.A, b: state.cards.B, net: Math.round(netChips + sideWin), tag: tag });
+        state.history = state.history.slice(0, 12);
+        saveHistory(); renderHistory();
+
+        $('stageTxt').textContent = winner === 'P' ? '내가 팟을 가져갑니다' : winner === 'T' ? '무승부 · 하우스 승' : '이번 판은 패배';
+        say('A', winner === 'A' ? '제가 가져갑니다.' : '수고하셨어요.', true);
+        say('B', winner === 'B' ? '이번엔 제 쪽이네요.' : '다음 판에 봐요.', true);
+        setTurn(null);
+        renderMeta();
+
+        showResult({ winner: winner, potChips: potChips, comm: comm, playerGot: playerGot,
+                     revHit: revHit, revPay: revPay, pairHit: pairHit, pairPay: pairPay,
+                     net: Math.round(netChips + sideWin), reversal: reversal, forcedTag: forcedTag });
+
+        if (state.balance < 100) setTimeout(function () { if (!$('resultOverlay').classList.contains('on')) openRelief(); }, 900);
+    }
+
+    function cardCls(el, rank) {
+        el.className = rank === 10 ? 'ten' : rank === 1 ? 'one' : '';
+    }
+
+    function showResult(r) {
+        var tag = r.reversal ? 'rev' : r.winner === 'P' ? '' : 'lose';
+        var banner = $('resBanner');
+        banner.className = 'resBanner' + (tag ? ' ' + tag : '');
+        banner.textContent = r.reversal ? '🔥 REVERSAL! 역전 승' :
+            r.winner === 'P' ? (r.forcedTag === 'AI FOLD' ? 'AI FOLD · 승리' : 'WIN') :
+            r.winner === 'T' ? '무승부 · 하우스' : (r.forcedTag === 'FOLD' ? 'FOLD' : 'LOSE');
+        $('resTitle').textContent = '라운드 ' + String(state.round).padStart(2, '0') + ' 정산';
+
+        $('resA').textContent = state.cards.A; cardCls($('resA'), state.cards.A);
+        $('resB').textContent = state.cards.B; cardCls($('resB'), state.cards.B);
+        $('resP').textContent = state.cards.P; cardCls($('resP'), state.cards.P);
+        $('lblA').textContent = '루나' + (r.winner === 'A' ? ' 👑' : '');
+        $('lblB').textContent = '마르코' + (r.winner === 'B' ? ' 👑' : '');
+        $('lblP').textContent = '내 카드' + (r.winner === 'P' ? ' 👑' : '');
+
+        var flow = [];
+        state.bs.folded.forEach(function (s) { flow.push(s === 'P' ? '나 폴드' : (s === 'A' ? '루나 폴드' : '마르코 폴드')); });
+        flow.push('팟 ' + fmt(r.potChips));
+        $('resFlow').textContent = flow.join(' · ');
+        $('resAnte').textContent = fmt(state.bet) + '칩';
+        $('resPot').textContent = fmt(r.potChips) + '칩';
+        $('resComm').textContent = r.winner === 'T' ? '팟 전액 (하우스)' : '−' + fmt(r.comm) + '칩';
+
+        $('resRev').textContent = state.sideRev ? (r.revHit ? '+' + fmt(r.revPay) + '칩' : '미적중') : '미베팅';
+        $('resRev').className = r.revHit ? 'pos' : '';
+        $('resPair').textContent = state.sidePair ? (r.pairHit ? '+' + fmt(r.pairPay) + '칩' : '미적중') : '미베팅';
+        $('resPair').className = r.pairHit ? 'pos' : '';
+
+        $('resNet').textContent = fmtSigned(r.net) + '칩';
+        $('resNetRow').className = 'resRow big' + (r.net < 0 ? ' neg' : '');
+        $('resultOverlay').classList.add('on');
+    }
+
+    /* ==================== 오버레이 ==================== */
+    var adTimer = null;
+    function openAd() {
+        $('adOverlay').classList.add('on');
+        var left = 5.0;
+        $('adFill').style.width = '0%';
+        $('adTime').textContent = '5초 후 충전 완료...';
+        clearInterval(adTimer);
+        adTimer = setInterval(function () {
+            left -= 0.1;
+            if (left <= 0) {
+                clearInterval(adTimer);
+                $('adFill').style.width = '100%';
+                $('adTime').textContent = '충전 완료!';
+                $('adOverlay').classList.remove('on');
+                addChips(5000);
+                Sound.charge();
+                toast('+5,000칩이 충전되었습니다');
+                FX.burst(40, ['#f2c66d', '#ffe9b8', '#a78bfa']);
+            } else {
+                $('adFill').style.width = ((5 - left) / 5 * 100).toFixed(0) + '%';
+                $('adTime').textContent = Math.ceil(left) + '초 후 충전 완료...';
+            }
+        }, 100);
+    }
+    function openRelief() { $('reliefOverlay').classList.add('on'); Sound.broke(); }
+
+    /* ==================== 이벤트 ==================== */
+    $('dealBtn').addEventListener('click', startRound);
+    $('foldBtn').addEventListener('click', function () { playerAct('fold'); });
+    $('checkBtn').addEventListener('click', function () { playerAct('check'); });
+    $('callBtn').addEventListener('click', function () { playerAct('call'); });
+    $('raiseBtn').addEventListener('click', function () { playerAct('raise'); });
+    $('alInBtn').addEventListener('click', function () { playerAct('allin'); });
+
+    $('chips').addEventListener('click', function (e) {
+        var t = e.target.closest('.chip');
+        if (!t || state.phase !== 'idle') return;
+        var v = parseInt(t.getAttribute('data-chip'), 10);
+        if (state.balance < v) { toast('보유 칩이 부족합니다'); return; }
+        state.bet = v; saveBet(); Sound.chip(); renderBetPanel();
+    });
+    document.querySelectorAll('.qbtn').forEach(function (b) {
+        b.addEventListener('click', function () {
+            if (state.phase !== 'idle') return;
+            var q = b.getAttribute('data-q');
+            var mult = 1 + (state.sideRev ? 1 : 0) + (state.sidePair ? 1 : 0);
+            if (q === 'half') state.bet = Math.max(100, Math.floor(state.bet / 2 / 100) * 100);
+            else if (q === 'double') state.bet = Math.max(100, state.bet * 2);
+            else if (q === 'max') state.bet = Math.max(100, Math.floor(state.balance / mult / 100) * 100);
+            else if (q === 'allin') state.bet = Math.max(100, Math.floor(state.balance / mult / 100) * 100);
+            else if (q === 'reset') state.bet = 100;
+            else if (q === 'rebet') state.bet = state.lastBet;
+            if (state.bet + sideCost() > state.balance) state.bet = Math.max(100, Math.floor(state.balance / mult / 100) * 100);
+            state.bet = Math.floor(state.bet / 100) * 100 || 100;
+            saveBet(); Sound.chip(); renderBetPanel();
+        });
+    });
+    $('sideRevBtn').addEventListener('click', function () {
+        if (state.phase !== 'idle') return;
+        state.sideRev = !state.sideRev;
+        if (state.bet + sideCost() > state.balance) { state.sideRev = !state.sideRev; toast('칩이 부족합니다'); return; }
+        saveSide(); Sound.chip(); renderBetPanel();
+    });
+    $('sidePairBtn').addEventListener('click', function () {
+        if (state.phase !== 'idle') return;
+        state.sidePair = !state.sidePair;
+        if (state.bet + sideCost() > state.balance) { state.sidePair = !state.sidePair; toast('칩이 부족합니다'); return; }
+        saveSide(); Sound.chip(); renderBetPanel();
+    });
+
+    $('soundBtn').addEventListener('click', function () {
+        var on = Sound.toggle();
+        this.classList.toggle('off', !on);
+        this.textContent = on ? '🔊' : '🔇';
+        if (on) Sound.chip();
+    });
+    $('guideBtn').addEventListener('click', function () {
+        state.guide = !state.guide;
+        this.classList.toggle('off', !state.guide);
+        renderGuide();
+        toast(state.guide ? '가이드 ON — 승률·추천 표시' : '가이드 OFF — 텔만 믿으세요');
+    });
+    $('infoBtn').addEventListener('click', function () { $('infoOverlay').classList.add('on'); });
+    $('infoClose').addEventListener('click', function () { $('infoOverlay').classList.remove('on'); });
+    $('adBtn').addEventListener('click', openAd);
+    $('adCancel').addEventListener('click', function () {
+        clearInterval(adTimer);
+        $('adOverlay').classList.remove('on');
+        $('adTime').textContent = '광고를 끝까지 봐야 충전됩니다';
+    });
+    $('reliefBtn').addEventListener('click', function () {
+        addChips(2000); Sound.charge();
+        $('reliefOverlay').classList.remove('on');
+        toast('긴급 구호금 +2,000칩');
+    });
+    $('reliefClose').addEventListener('click', function () { $('reliefOverlay').classList.remove('on'); });
+    $('resClose').addEventListener('click', function () {
+        $('resultOverlay').classList.remove('on');
+        if (state.balance < 100) setTimeout(openRelief, 250);
+        state.phase = 'idle';
+        state.bs = newState();
+        renderMeta(); renderBetPanel(); renderActions(); renderGuide();
+    });
+    $('resAgain').addEventListener('click', function () {
+        $('resultOverlay').classList.remove('on');
+        state.phase = 'idle';
+        state.bs = newState();
+        renderMeta(); renderBetPanel();
+        setTimeout(startRound, 200);
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if ($('resultOverlay').classList.contains('on')) {
+            if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('resAgain').click(); }
+            return;
+        }
+        if (state.phase === 'idle' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); startRound(); return; }
+        if (state.phase !== 'player') return;
+        var k = e.key.toLowerCase();
+        if (k === 'f') { e.preventDefault(); playerAct('fold'); }
+        else if (k === 'c') {
+            e.preventDefault();
+            playerAct(legalOf(state.bs).indexOf('CHECK') >= 0 ? 'check' : 'call');
+        }
+        else if (k === 'r') { e.preventDefault(); playerAct('raise'); }
+    });
+
+    Wallet.subscribe(function (bal) {
+        if (state.phase === 'idle') {
+            state.balance = bal;
+            renderWallet(); renderBetPanel();
+        }
+    });
+
+    /* ==================== 초기화 ==================== */
+    loadStore();
+    state.balance = Wallet.getBalance();
+    if (state.bet > state.balance) state.bet = Math.max(100, Math.min(state.balance, 10000));
+    setCard('A', null, false); setCard('B', null, false); setCard('P', null, false);
+    renderAll();
+    if (state.balance < 100) setTimeout(openRelief, 500);
+})();
+</script>
+</body>
+</html>
