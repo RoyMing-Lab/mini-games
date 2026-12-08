@@ -652,7 +652,7 @@
             <div class="resRow"><span>진행</span><b id="resFlow">체크 · 쇼다운</b></div>
             <div class="resRow"><span>앤티</span><b id="resAnte">100칩</b></div>
             <div class="resRow"><span>팟</span><b id="resPot">300칩</b></div>
-            <div class="resRow"><span>테이블 차지 (3%)</span><b id="resComm">9칩</b></div>
+            <div class="resRow"><span>테이블 차지 (4%)</span><b id="resComm">9칩</b></div>
             <div class="resRow side" id="resRevRow"><span>🔥 역전 보너스</span><b id="resRev">—</b></div>
             <div class="resRow side" id="resPairRow"><span>👥 AI 페어</span><b id="resPair">—</b></div>
             <div class="resRow big" id="resNetRow"><span>순손익</span><b id="resNet">0</b></div>
@@ -685,15 +685,15 @@
                ⑤ 잔액이 모자라면 <b>올인(숏콜)</b> — 모자란 만큼만 내고 사이드 팟으로 정산합니다.</p>
 
             <h4>💵 정산</h4>
-            <p>팟 전액을 승자가 가져가며, <b>팟의 3% 테이블 차지</b>가 차감됩니다. 폴드하면 그때까지 낸 칩을 잃습니다.</p>
+            <p>팟 전액을 승자가 가져가며, <b>팟의 4% 테이블 차지</b>가 차감됩니다. 폴드하면 그때까지 낸 칩을 잃습니다.</p>
 
             <h4>🎭 AI 성향 (텔)</h4>
             <p>AI는 자기 카드를 모르므로 <b>자기 승률 e</b>로만 판단합니다. 그리고 그 e는 <b>내 카드에 따라 달라지므로, AI의 액션이 곧 내 패에 대한 텔</b>입니다.</p>
             <table class="tbl">
                 <tr><th>상황</th><th>액션 확률</th></tr>
-                <tr><td>노 베팅</td><td>BET = 5% + 58%·e</td></tr>
-                <tr><td>베팅 직면</td><td>FOLD = 72% − 370%·e<br>RAISE = 18% + 90%·e</td></tr>
-                <tr><td>레이즈 직면</td><td>FOLD = 69% − 355%·e</td></tr>
+                <tr><td>노 베팅</td><td>BET = 8% + 66%·e</td></tr>
+                <tr><td>베팅 직면</td><td>FOLD = 87% − 331%·e<br>RAISE = 14% + 70%·e</td></tr>
+                <tr><td>레이즈 직면</td><td>FOLD = 78% − 337%·e</td></tr>
             </table>
             <p>예를 들어 <b>내 카드가 10이나 1(최강)</b>이면 AI의 e가 낮아져 <b>베팅이 잘 나오지 않고</b>, 내 카드가 2~3처럼 약하면 <b>AI가 세게 베팅</b>합니다.</p>
 
@@ -705,7 +705,7 @@
             <h4>🎓 가이드</h4>
             <p>상단 🎓 를 켜면 두 AI의 액션을 반영한 <b>내 승률</b>, <b>내 카드 확률 분포</b>, <b>EV 최대 추천 액션</b>이 표시됩니다. 끄면 순수하게 텔만 읽고 승부합니다.</p>
 
-            <div class="rtpNote">📊 <b>이론 RTP 96.28%</b> — 가이드(EV 최대)대로 플레이했을 때의 기대 환수율입니다(테이블 차지 3% 포함, 6,840개 딜 전수 계산 + 100만 회 몬테카를로 96.29%). 사이드 베팅은 <b>역전 96.20% · AI 페어 96.32%</b>.</div>
+            <div class="rtpNote">📊 <b>이론 RTP 96.34%</b> — 가이드(EV 최대)대로 플레이했을 때의 기대 환수율입니다(테이블 차지 4% 포함, 6,840개 딜 전수 계산 + 100만 회 몬테카를로 96.08%). 사이드 베팅은 <b>역전 96.20% · AI 페어 96.32%</b>.</div>
         </div>
         <div class="ovBtns"><button class="btn gold" id="infoClose">닫기</button></div>
     </div>
@@ -718,7 +718,7 @@
 
     /* ==================== CORE (규칙·확률 엔진) ==================== */
     var RANKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-    var COPIES = 2, N = 20, RAKE = 0.03;
+    var COPIES = 2, N = 20, RAKE = 0.04;
     var SEATS = ['A', 'B', 'P'];          // 행동 순서
     var IDX = { P: 0, A: 1, B: 2 };
     var SIDE_REV = 47, SIDE_PAIR = 17, SIDE_PAIR10 = 30;
@@ -767,10 +767,10 @@
     }
 
     /* --- AI 정책 --- */
-    function pBet(e) { return clamp(0.05 + 0.58 * e, 0.03, 0.90); }
-    function pFold1(e) { return clamp(0.72 - 3.70 * e, 0.02, 0.90); }
-    function pRaise1(e) { return clamp(0.18 + 0.90 * e, 0.0, 0.85); }
-    function pFold2(e) { return clamp(0.69 - 3.55 * e, 0.02, 0.92); }
+    function pBet(e) { return clamp(0.08 + 0.66 * e, 0.03, 0.90); }
+    function pFold1(e) { return clamp(0.87 - 3.31 * e, 0.02, 0.90); }
+    function pRaise1(e) { return clamp(0.14 + 0.70 * e, 0.0, 0.85); }
+    function pFold2(e) { return clamp(0.78 - 3.37 * e, 0.02, 0.92); }
 
     function aiDist(seat, state, vals) {
         var si = IDX[seat], pair = visiblePair(seat, vals);
@@ -828,15 +828,19 @@
     function potUnits(st) { return 3 + st.contrib.P + st.contrib.A + st.contrib.B; }
 
     function winnerOf(st, vals) {
-        var active = [], i;
-        for (i = 0; i < 3; i++) if (st.folded.indexOf(SEATS[i]) < 0) active.push(i);
-        if (active.length === 1) return SEATS[active[0]];
+        // vals = [P, A, B] 순서 (IDX). active 에는 vals 인덱스를 담는다.
+        var active = [], i, s;
+        for (i = 0; i < SEATS.length; i++) {
+            s = SEATS[i];
+            if (st.folded.indexOf(s) < 0) active.push(IDX[s]);
+        }
+        if (active.length === 1) return 'PAB'.charAt(active[0]);
         if (active.length === 3) return outcome(vals[0], vals[1], vals[2]);
         var x = vals[active[0]], y = vals[active[1]];
         if (x === y) return 'T';
-        if (x === 1 && y === 10) return SEATS[active[0]];
-        if (y === 1 && x === 10) return SEATS[active[1]];
-        return SEATS[x > y ? active[0] : active[1]];
+        if (x === 1 && y === 10) return 'PAB'.charAt(active[0]);
+        if (y === 1 && x === 10) return 'PAB'.charAt(active[1]);
+        return 'PAB'.charAt(x > y ? active[0] : active[1]);
     }
 
     window.IPPCore = {
