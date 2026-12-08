@@ -209,6 +209,7 @@
 
     .myRow { display: flex; align-items: center; justify-content: center; gap: 10px; position: relative; z-index: 2; }
     .myCard { width: 84px; height: 118px; }
+    .myCard .card3d { width: 100%; height: 100%; }
     .myCard .face.front b { font-size: 2.5rem; }
     .myCard .face.back.forehead { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), inset 0 0 22px rgba(167, 139, 250, 0.24); }
     .myCard .face.back.forehead span { font-size: 1.5rem; opacity: 0.9; }
@@ -1047,8 +1048,9 @@
         $('netNow').textContent = fmtSigned(state.sessionNet);
         $('netNow').className = 'mult' + (state.sessionNet < 0 ? ' neg' : '');
         $('anteTxt').textContent = fmt(state.bet);
-        $('potTxt').textContent = fmt(potUnits(state.bs) * state.bet);
-        $('potChips').textContent = fmt(potUnits(state.bs) * state.bet);
+        var potNow = state.phase === 'idle' ? 0 : potUnits(state.bs) * state.bet;
+        $('potTxt').textContent = fmt(potNow);
+        $('potChips').textContent = fmt(potNow);
     }
 
     function renderBetPanel() {
