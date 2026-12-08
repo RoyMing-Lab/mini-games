@@ -691,9 +691,9 @@
             <p>AI는 자기 카드를 모르므로 <b>자기 승률 e</b>로만 판단합니다. 그리고 그 e는 <b>내 카드에 따라 달라지므로, AI의 액션이 곧 내 패에 대한 텔</b>입니다.</p>
             <table class="tbl">
                 <tr><th>상황</th><th>액션 확률</th></tr>
-                <tr><td>노 베팅</td><td>BET = 10% + 75%·e</td></tr>
-                <tr><td>베팅 직면</td><td>FOLD = 100% − 300%·e<br>RAISE = 10% + 55%·e</td></tr>
-                <tr><td>레이즈 직면</td><td>FOLD = 85% − 320%·e</td></tr>
+                <tr><td>노 베팅</td><td>BET = 5% + 58%·e</td></tr>
+                <tr><td>베팅 직면</td><td>FOLD = 72% − 370%·e<br>RAISE = 18% + 90%·e</td></tr>
+                <tr><td>레이즈 직면</td><td>FOLD = 69% − 355%·e</td></tr>
             </table>
             <p>예를 들어 <b>내 카드가 10이나 1(최강)</b>이면 AI의 e가 낮아져 <b>베팅이 잘 나오지 않고</b>, 내 카드가 2~3처럼 약하면 <b>AI가 세게 베팅</b>합니다.</p>
 
@@ -705,7 +705,7 @@
             <h4>🎓 가이드</h4>
             <p>상단 🎓 를 켜면 두 AI의 액션을 반영한 <b>내 승률</b>, <b>내 카드 확률 분포</b>, <b>EV 최대 추천 액션</b>이 표시됩니다. 끄면 순수하게 텔만 읽고 승부합니다.</p>
 
-            <div class="rtpNote">📊 <b>이론 RTP 96.00%</b> — 가이드(EV 최대)대로 플레이했을 때의 기대 환수율입니다(테이블 차지 3% 포함, 100만 회 몬테카를로 95.88%로 교차 검증). 사이드 베팅은 <b>역전 96.20% · AI 페어 96.32%</b>.</div>
+            <div class="rtpNote">📊 <b>이론 RTP 96.28%</b> — 가이드(EV 최대)대로 플레이했을 때의 기대 환수율입니다(테이블 차지 3% 포함, 6,840개 딜 전수 계산 + 100만 회 몬테카를로 96.29%). 사이드 베팅은 <b>역전 96.20% · AI 페어 96.32%</b>.</div>
         </div>
         <div class="ovBtns"><button class="btn gold" id="infoClose">닫기</button></div>
     </div>
@@ -767,10 +767,10 @@
     }
 
     /* --- AI 정책 --- */
-    function pBet(e) { return clamp(0.10 + 0.75 * e, 0.03, 0.90); }
-    function pFold1(e) { return clamp(1.00 - 3.00 * e, 0.02, 0.90); }
-    function pRaise1(e) { return clamp(0.10 + 0.55 * e, 0.0, 0.85); }
-    function pFold2(e) { return clamp(0.85 - 3.20 * e, 0.02, 0.92); }
+    function pBet(e) { return clamp(0.05 + 0.58 * e, 0.03, 0.90); }
+    function pFold1(e) { return clamp(0.72 - 3.70 * e, 0.02, 0.90); }
+    function pRaise1(e) { return clamp(0.18 + 0.90 * e, 0.0, 0.85); }
+    function pFold2(e) { return clamp(0.69 - 3.55 * e, 0.02, 0.92); }
 
     function aiDist(seat, state, vals) {
         var si = IDX[seat], pair = visiblePair(seat, vals);
@@ -810,6 +810,7 @@
         var st = copyState(s), seat = st.queue.shift(), si = IDX[seat], i, k, q = [];
         if (act === 'FOLD') st.folded.push(seat);
         else if (act === 'CALL') st.contrib[seat] = st.level;
+        else if (act === 'CHECK') { /* 아무 변화 없음 */ }
         else {
             st.level += 1;
             st.contrib[seat] = st.level;
