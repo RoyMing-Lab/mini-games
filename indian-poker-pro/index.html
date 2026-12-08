@@ -553,7 +553,7 @@
         <button class="act fold hide" id="foldBtn" disabled><small>FOLD</small><b>폴드</b><em id="foldAmt">−0</em></button>
         <button class="act check hide" id="checkBtn" disabled><small>CHECK</small><b>체크</b><em>0</em></button>
         <button class="act call hide" id="callBtn" disabled><small>CALL</small><b>콜</b><em id="callAmt">+0</em></button>
-        <button class="act raise hide" id="raiseBtn" disabled><small>RAISE</small><b>레이즈</b><em id="raiseAmt">+0</em></button>
+        <button class="act raise hide" id="raiseBtn" disabled><small id="raiseSmall">RAISE</small><b id="raiseLabel">레이즈</b><em id="raiseAmt">+0</em></button>
         <button class="act allin hide" id="alInBtn" disabled><small>ALL IN</small><b>올인</b><em id="allinAmt">+0</em></button>
     </section>
 
@@ -1117,6 +1117,7 @@
         var canFold = legal.indexOf('FOLD') >= 0;
         var canCheck = legal.indexOf('CHECK') >= 0;
         var canCall = legal.indexOf('CALL') >= 0;
+        var canBet = legal.indexOf('BET') >= 0;
         var canRaise = legal.indexOf('RAISE') >= 0;
         var need = state.bs.level - state.bs.contrib.P;
         var short = need > 0 && state.balance < need * state.bet;
@@ -1124,18 +1125,20 @@
         $('foldBtn').classList.toggle('hide', !canFold);
         $('checkBtn').classList.toggle('hide', !canCheck);
         $('callBtn').classList.toggle('hide', !canCall || short);
-        $('raiseBtn').classList.toggle('hide', !canRaise || short);
+        $('raiseBtn').classList.toggle('hide', !(canBet || canRaise) || short);
         $('alInBtn').classList.toggle('hide', !short);
 
         $('foldBtn').disabled = !canFold;
         $('checkBtn').disabled = !canCheck;
         $('callBtn').disabled = !canCall || short;
-        $('raiseBtn').disabled = !canRaise || short;
+        $('raiseBtn').disabled = !(canBet || canRaise) || short;
         $('alInBtn').disabled = !short;
 
+        $('raiseSmall').textContent = canBet ? 'BET' : 'RAISE';
+        $('raiseLabel').textContent = canBet ? '베팅' : '레이즈';
         $('foldAmt').textContent = '−' + fmt(state.bs.contrib.P * state.bet);
         $('callAmt').textContent = '+' + fmt(need * state.bet);
-        $('raiseAmt').textContent = '+' + fmt((need + 1) * state.bet);
+        $('raiseAmt').textContent = '+' + fmt(canBet ? state.bet : (need + 1) * state.bet);
         $('allinAmt').textContent = fmt(state.balance);
         $('foldBtn').classList.remove('pulse');
         $('raiseBtn').classList.remove('pulse');
@@ -1258,12 +1261,12 @@
         }
         dist.innerHTML = html;
         if (state.phase === 'player') {
-            var names = { FOLD: '폴드', CHECK: '체크', CALL: '콜', RAISE: '레이즈' };
+            var names = { FOLD: '폴드', CHECK: '체크', CALL: '콜', RAISE: '레이즈', BET: '베팅' };
             $('recTxt').textContent = '추천 · ' + (names[info.best] || info.best) + ' (' + (info.bestEV >= 0 ? '+' : '') + (info.bestEV * state.bet).toFixed(0) + ')';
             $('recTxt').className = 'rec';
             $('gNote').textContent = '두 AI의 액션으로 읽은 내 패 분포입니다. 가장 긴 막대가 유력한 내 카드예요.';
             if (info.best === 'FOLD') $('foldBtn').classList.add('pulse');
-            else if (info.best === 'RAISE') $('raiseBtn').classList.add('pulse');
+            else if (info.best === 'RAISE' || info.best === 'BET') $('raiseBtn').classList.add('pulse');
         } else {
             $('recTxt').textContent = '추천 —';
             $('recTxt').className = 'rec dim';
@@ -1485,6 +1488,18 @@
             setTimeout(nextActor, 460);
             return;
         }
+        if (kind === 'bet') {
+            var payB = state.bet;
+            if (state.balance < payB) { toast('칩이 부족합니다'); return; }
+            state.balance -= payB; syncWallet(); renderWallet();
+            commit('BET', 'P');
+            Sound.bet();
+            $('myTag').textContent = '베팅 +' + fmt(payB);
+            setTurn(null);
+            renderMeta(); renderActions();
+            setTimeout(nextActor, 460);
+            return;
+        }
         if (kind === 'raise') {
             var pay2 = (need + 1) * state.bet;
             if (state.balance < pay2) { toast('칩이 부족합니다'); return; }
@@ -1683,7 +1698,10 @@
     $('foldBtn').addEventListener('click', function () { playerAct('fold'); });
     $('checkBtn').addEventListener('click', function () { playerAct('check'); });
     $('callBtn').addEventListener('click', function () { playerAct('call'); });
-    $('raiseBtn').addEventListener('click', function () { playerAct('raise'); });
+    $('raiseBtn').addEventListener('click', function () {
+        var legal = state.phase === 'player' ? legalOf(state.bs) : [];
+        playerAct(legal.indexOf('BET') >= 0 ? 'bet' : 'raise');
+    });
     $('alInBtn').addEventListener('click', function () { playerAct('allin'); });
 
     $('chips').addEventListener('click', function (e) {
@@ -1776,7 +1794,10 @@
             e.preventDefault();
             playerAct(legalOf(state.bs).indexOf('CHECK') >= 0 ? 'check' : 'call');
         }
-        else if (k === 'r') { e.preventDefault(); playerAct('raise'); }
+        else if (k === 'r') {
+            e.preventDefault();
+            playerAct(legalOf(state.bs).indexOf('BET') >= 0 ? 'bet' : 'raise');
+        }
     });
 
     Wallet.subscribe(function (bal) {
