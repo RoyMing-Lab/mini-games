@@ -1569,7 +1569,7 @@ const MCM = (function () {
 
         const sessionTotal = Math.round(fsState.total);
         const summary = { spins: fsState.played, global: fsState.maxGlobal, total: sessionTotal, retriggers: fsState.retriggers };
-        if (sessionTotal > 0) addChips(sessionTotal);
+        /* 지급은 라운드 정산(finishRound)에서 한 번만 — 여기서 addChips 하면 두 번 지급된다 */
         fsRunning = false;
         fsState = null;
         renderFsHud();
