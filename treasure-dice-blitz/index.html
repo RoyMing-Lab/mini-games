@@ -381,7 +381,7 @@
         position: absolute;
         top: 42%; left: 50%;
         transform: translate(-50%, -50%) scale(0.6);
-        z-index: 7;
+        z-index: 70;
         font-size: 1rem;
         font-weight: 900;
         letter-spacing: 1px;
@@ -1186,7 +1186,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = TDB; }
                 el.appendChild(p);
             }
         });
-        setDie(0, 1); setDie(1, 1);
+        setDie(0, 5); setDie(1, 2);
     }
     function setDie(idx, n) {
         var el = diceEls[idx];
@@ -1387,7 +1387,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = TDB; }
         if (res.crown) {
             Sound.crown();
             flash('💎 크라운 잭팟! +' + TDB.toMult(res.gainUnits).toFixed(2) + 'x');
-            burst(90, 0.38);
+            burst(60, 0.34);
             setStatus('💎 6-6 크라운! ' + st.name + ' 보물 ×' + TDB.CROWN_X + ' — 누적 ×' + TDB.toMult(accUnits).toFixed(2));
         } else if (res.double) {
             Sound.blitz();
