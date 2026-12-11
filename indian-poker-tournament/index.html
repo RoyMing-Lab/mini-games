@@ -1033,50 +1033,6 @@
         return 0;
     }
 
-    /* 실제 엔진과 동일한 규칙·AI로 토너먼트 1회 시뮬레이션 */
-    function simulateTournament(rng, styles) {
-        var stacks = [START_STACK, START_STACK, START_STACK, START_STACK];
-        var out = [false, false, false, false];
-        var place = [0, 0, 0, 0];
-        var button = Math.floor(rng() * NSEATS);
-        var hands = 0, guard = 0, s;
-        while (guard++ < 4000) {
-            var live = 0;
-            for (s = 0; s < NSEATS; s++) if (stacks[s] > 0) live++;
-            if (live <= 1) {
-                for (s = 0; s < NSEATS; s++) if (stacks[s] > 0 && !place[s]) place[s] = 1;
-                break;
-            }
-            var blinds = BLIND_LEVELS[Math.min(Math.floor(hands / HANDS_PER_LEVEL), BLIND_LEVELS.length - 1)];
-            var h = createHand(stacks, out, button, blinds, rng);
-            var steps = 0;
-            while (h.actor != null && contendersOf(h).length > 1 && steps++ < 500) {
-                var a = h.actor;
-                var d = aiDecide(h, a, rng, styles ? styles[a] : null);
-                applyAction(h, a, d.action, d.amount);
-                h.actor = nextSeatNeedingAction(h, a);
-            }
-            finishHand(h);
-            for (s = 0; s < NSEATS; s++) stacks[s] = h.stacks[s];
-            var busted = [];
-            for (s = 0; s < NSEATS; s++) if (stacks[s] === 0 && !place[s]) busted.push(s);
-            if (busted.length) {
-                busted.sort(function (x, y) {
-                    var d = h.preStacks[x] - h.preStacks[y];
-                    if (d) return d;
-                    return rng() - 0.5;
-                });
-                var remain = 0;
-                for (s = 0; s < NSEATS; s++) if (!place[s]) remain++;
-                for (var bi = 0; bi < busted.length; bi++) { place[busted[bi]] = remain; remain--; }
-            }
-            var nb = button, g2 = 0;
-            do { nb = (nb + 1) % NSEATS; g2++; } while (stacks[nb] <= 0 && g2 < NSEATS * 2);
-            button = nb;
-            hands++;
-        }
-        return { place: place, hands: hands };
-    }
     /* ================= CORE-END ================= */
 
     /* ==================== UI ==================== */
