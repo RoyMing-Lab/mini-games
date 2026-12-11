@@ -1519,10 +1519,11 @@
         var level = G ? G.level : 0;
         var blinds = BLIND_LEVELS[level] || BLIND_LEVELS[0];
         $('mLevel').textContent = 'Lv ' + (level + 1) + ' · ' + blinds[0] + '/' + blinds[1];
-        if (G && G.phase !== 'over') {
+        if (G) {
             var done = G.hands % HANDS_PER_LEVEL;
-            $('mNext').textContent = (HANDS_PER_LEVEL - done) + '핸드';
-            $('mHand').textContent = '#' + (G.hands + 1);
+            var over = G.phase === 'over';
+            $('mNext').textContent = over ? '종료' : (HANDS_PER_LEVEL - done) + '핸드';
+            $('mHand').textContent = '#' + (over ? G.hands : G.hands + 1);
             $('mPrize').innerHTML = fmt(prizePool(G.buyin)) + ' <span class="mini">· 🏆 ' + fmt(prizeFor(G.buyin, 1)) + '</span>';
         } else {
             $('mNext').textContent = '—';
