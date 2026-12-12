@@ -582,45 +582,11 @@ var GW = (function () {
         return { index: JACKPOT.length - 1, value: JACKPOT[JACKPOT.length - 1][0] };
     }
 
-    function jackpotEv() {
-        var total = 0, ev = 0, k;
-        for (k = 0; k < JACKPOT.length; k++) total += JACKPOT[k][1];
-        for (k = 0; k < JACKPOT.length; k++) ev += JACKPOT[k][0] * JACKPOT[k][1];
-        return ev / total;
-    }
-
-    /* 한 라운드 전체(무료 리스핀 포함) 시뮬레이션 — RTP 교차검증용 */
-    function simulateRound(rand, bet) {
-        var r = typeof rand === 'function' ? rand : Math.random;
-        var betAmt = bet || 100;
-        var chain = 1, keys = 0, spins = 0;
-        for (;;) {
-            var seg = WHEEL[pickIndex(r)];
-            spins++;
-            if (seg.t === 'chain') {
-                chain = Math.min(chain * seg.v, CHAIN_CAP);
-                continue;
-            }
-            if (seg.t === 'key') {
-                keys++;
-                if (keys >= 3) {
-                    var jp = jackpotPick(r);
-                    return { payout: jp.value * betAmt, chain: chain, keys: keys, spins: spins, jackpot: true, jpIndex: jp.index };
-                }
-                continue;
-            }
-            var pay = Math.round(betAmt * seg.v * chain);
-            return { payout: pay, chain: chain, keys: keys, spins: spins, jackpot: false, cash: seg.v };
-        }
-    }
-
     return {
         CHAIN_CAP: CHAIN_CAP, CASH: CASH, CHAIN: CHAIN, KEY_COUNT: KEY_COUNT, JACKPOT: JACKPOT,
-        WHEEL: WHEEL, N: N, pickIndex: pickIndex, jackpotPick: jackpotPick, jackpotEv: jackpotEv,
-        simulateRound: simulateRound
+        WHEEL: WHEEL, N: N, pickIndex: pickIndex, jackpotPick: jackpotPick
     };
 })();
-if (typeof module !== 'undefined' && module.exports) { module.exports = GW; }
 /* ================= ENGINE-END ================= */
 </script>
 
