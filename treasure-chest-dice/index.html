@@ -1136,19 +1136,22 @@ var TCD = (function () {
             wCtx.moveTo(0, 0);
             wCtx.arc(0, 0, R * 0.99, a0, a1);
             wCtx.closePath();
-            wCtx.fillStyle = 'rgba(255, 243, 207, 0.18)';
+            wCtx.fillStyle = 'rgba(255, 243, 207, 0.26)';
             wCtx.fill();
             wCtx.shadowColor = 'rgba(255, 212, 121, 0.9)';
             wCtx.shadowBlur = 12;
-            wCtx.strokeStyle = 'rgba(255, 243, 207, 0.85)';
-            wCtx.lineWidth = Math.max(1.5, W_SIZE * 0.006);
+            wCtx.strokeStyle = 'rgba(255, 250, 226, 0.95)';
+            wCtx.lineWidth = Math.max(2, W_SIZE * 0.008);
             wCtx.stroke();
             wCtx.shadowBlur = 0;
             wCtx.beginPath();
-            wCtx.arc(0, 0, R * 0.975, a0 + 0.01, a1 - 0.01);
-            wCtx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
-            wCtx.lineWidth = Math.max(2, W_SIZE * 0.009);
+            wCtx.arc(0, 0, R * 0.975, a0 + 0.008, a1 - 0.008);
+            wCtx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+            wCtx.lineWidth = Math.max(2.5, W_SIZE * 0.011);
+            wCtx.shadowColor = 'rgba(255, 240, 200, 0.9)';
+            wCtx.shadowBlur = 10;
             wCtx.stroke();
+            wCtx.shadowBlur = 0;
             wCtx.restore();
         }
 
