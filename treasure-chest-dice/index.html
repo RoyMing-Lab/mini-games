@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#03101b">
+<title>💎 트레저 체스트 다이스 - Treasure Chest Dice</title>
+<style>
+    :root {
+        --bg: #03101b;
+        --panel: #07192a;
+        --panel2: #0a2436;
+        --panel3: #0e2e44;
+        --line: #14374d;
+        --gold: #ffd479;
+        --gold2: #fff3cf;
+        --gold3: #c9973a;
+        --cyan: #38e0ff;
+        --cyan2: #b6f6ff;
+        --cyan3: #0a5f7d;
+        --emerald: #35e0b0;
+        --emerald2: #0c7f63;
+        --coral: #ff6379;
+        --coral2: #ffb3bf;
+        --text: #e8f6ff;
+        --sub: #7fa3ba;
+    }
+
+    * {
+        box-sizing: border-box; margin: 0; padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+        -webkit-tap-highlight-color: transparent;
+    }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body {
+        background: var(--bg);
+        background-image:
+            radial-gradient(ellipse at 50% -14%, #0b5468 0%, #062b3d 42%, #03101b 80%),
+            radial-gradient(ellipse at 96% 8%, rgba(255, 212, 121, 0.10) 0%, transparent 44%),
+            radial-gradient(ellipse at 0% 66%, rgba(56, 224, 255, 0.09) 0%, transparent 48%),
+            repeating-linear-gradient(118deg, rgba(182, 246, 255, 0.022) 0 2px, transparent 2px 30px);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex; flex-direction: column; align-items: center;
+        padding: 7px 7px 26px;
+    }
+    #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 88; }
+
+    .toast {
+        position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%) translateY(14px);
+        background: rgba(4, 22, 32, 0.97); border: 1px solid rgba(56, 224, 255, 0.5);
+        color: var(--cyan2); font-size: 0.72rem; font-weight: 700; padding: 9px 14px; border-radius: 11px;
+        opacity: 0; pointer-events: none; transition: all 0.24s ease; z-index: 96; max-width: 88vw;
+        text-align: center; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+    }
+    .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .app { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 7px; }
+
+    /* ---------- header ---------- */
+    .top {
+        display: flex; align-items: center; gap: 4px; padding: 7px 8px;
+        background: linear-gradient(180deg, rgba(56, 224, 255, 0.14), rgba(7, 25, 42, 0.96));
+        border: 1px solid rgba(56, 224, 255, 0.32); border-radius: 13px;
+        box-shadow: inset 0 1px 0 rgba(182, 246, 255, 0.16), 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    .lobby {
+        font-size: 0.6rem; font-weight: 800; color: var(--cyan2); text-decoration: none;
+        background: rgba(56, 224, 255, 0.13); border: 1px solid rgba(56, 224, 255, 0.34);
+        padding: 6px 7px; border-radius: 9px; white-space: nowrap;
+    }
+    .brand { flex: 1; display: flex; flex-direction: column; line-height: 1.15; min-width: 0; padding-left: 2px; }
+    .brand b {
+        font-size: 0.73rem; letter-spacing: 0.4px;
+        background: linear-gradient(92deg, var(--cyan2), var(--cyan) 46%, var(--gold));
+        -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .brand span { font-size: 0.4rem; color: var(--sub); letter-spacing: 0.9px; white-space: nowrap; overflow: hidden; }
+    .ic {
+        background: rgba(56, 224, 255, 0.1); border: 1px solid rgba(56, 224, 255, 0.28);
+        color: var(--cyan2); border-radius: 9px; width: 27px; height: 27px; font-size: 0.72rem; cursor: pointer;
+        flex-shrink: 0;
+    }
+    .ic:active { transform: translateY(1px); }
+    .ic.off { opacity: 0.45; }
+    .wallet {
+        display: flex; align-items: center; gap: 2px; font-size: 0.64rem; font-weight: 900;
+        color: var(--gold2); background: rgba(255, 212, 121, 0.12);
+        border: 1px solid rgba(255, 212, 121, 0.38); padding: 6px 5px; border-radius: 9px; white-space: nowrap;
+    }
+    .wallet.flash { animation: wflash 0.7s ease-out; }
+    @keyframes wflash {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.09); box-shadow: 0 0 18px 4px rgba(255, 212, 121, 0.44); }
+        100% { transform: scale(1); box-shadow: none; }
+    }
+
+    /* ---------- toolbar ---------- */
+    .toolbar { display: flex; gap: 5px; }
+    .free-btn, .tool-btn {
+        flex: 1; border-radius: 10px; padding: 7px 6px; font-size: 0.63rem; font-weight: 900; cursor: pointer;
+        border: 1px solid rgba(53, 224, 176, 0.42); color: #c9fff0;
+        background: linear-gradient(180deg, rgba(53, 224, 176, 0.20), rgba(12, 127, 99, 0.14));
+        white-space: nowrap;
+    }
+    .tool-btn {
+        border-color: rgba(255, 212, 121, 0.34); color: var(--gold2);
+        background: linear-gradient(180deg, rgba(255, 212, 121, 0.16), rgba(201, 151, 58, 0.12));
+    }
+    .free-btn:active, .tool-btn:active { transform: translateY(1px); }
+
+    /* ---------- hud ---------- */
+    .hud { display: flex; gap: 5px; }
+    .hud-box {
+        flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px;
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        border: 1px solid var(--line); border-radius: 10px; padding: 5px 4px; min-width: 0;
+    }
+    .hud-label { font-size: 0.46rem; font-weight: 800; color: var(--sub); letter-spacing: 0.3px; white-space: nowrap; }
+    .hud-val { font-size: 0.76rem; font-weight: 900; color: var(--gold2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .hud-val small { font-size: 0.5rem; color: var(--sub); font-weight: 800; }
+    #hudBonus.hot { border-color: rgba(53, 224, 176, 0.6); background: linear-gradient(180deg, rgba(53, 224, 176, 0.18), rgba(6, 40, 34, 0.7)); }
+    #hudBonus.hot .hud-val { color: #c9fff0; }
+
+    /* ---------- stage ---------- */
+    .stage {
+        position: relative; border-radius: 17px; padding: 8px 8px 7px; overflow: hidden;
+        background:
+            radial-gradient(ellipse at 50% -6%, rgba(56, 224, 255, 0.20) 0%, rgba(6, 40, 56, 0.4) 46%, rgba(3, 16, 27, 0.95) 84%),
+            radial-gradient(ellipse at 50% 116%, rgba(255, 212, 121, 0.14) 0%, transparent 58%),
+            linear-gradient(180deg, #0a2b40 0%, #051a29 62%, #03101b 100%);
+        border: 1px solid rgba(56, 224, 255, 0.26);
+        box-shadow: inset 0 2px 0 rgba(182, 246, 255, 0.07), inset 0 0 46px rgba(6, 62, 82, 0.5), 0 10px 26px rgba(0, 0, 0, 0.55);
+        display: flex; flex-direction: column; gap: 6px;
+    }
+    .stage::before {
+        content: ''; position: absolute; inset: -30% -10%;
+        background: repeating-linear-gradient(102deg, rgba(182, 246, 255, 0.06) 0 3px, transparent 3px 46px);
+        animation: rays 9s linear infinite; pointer-events: none; opacity: 0.7;
+    }
+    @keyframes rays { 0% { transform: translateX(0); } 100% { transform: translateX(52px); } }
+    .stage.win { border-color: rgba(255, 212, 121, 0.75); box-shadow: inset 0 0 46px rgba(120, 88, 16, 0.42), 0 0 26px rgba(255, 212, 121, 0.28); }
+    .stage.fail { border-color: rgba(255, 99, 121, 0.72); animation: stageShake 0.4s ease-in-out 2; }
+    @keyframes stageShake {
+        0%, 100% { transform: translate(0, 0); }
+        25% { transform: translate(-3px, 2px); }
+        75% { transform: translate(3px, -2px); }
+    }
+
+    /* chests */
+    .chests { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; position: relative; z-index: 3; }
+    .chest {
+        position: relative; border-radius: 12px; padding: 6px 3px 5px; cursor: pointer;
+        background: linear-gradient(180deg, rgba(9, 40, 58, 0.96), rgba(4, 17, 27, 0.96));
+        border: 1px solid rgba(56, 224, 255, 0.22);
+        display: flex; flex-direction: column; align-items: center; gap: 1px;
+        transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+        color: inherit; text-align: center; overflow: hidden;
+    }
+    .chest .cicon { font-size: 1.42rem; line-height: 1.16; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55)); }
+    .chest .cname { font-size: 0.5rem; font-weight: 900; color: var(--cyan2); white-space: nowrap; }
+    .chest .ctarget { font-size: 0.62rem; font-weight: 900; color: var(--gold2); font-variant-numeric: tabular-nums; }
+    .chest .cbase { font-size: 0.5rem; font-weight: 900; color: var(--emerald); font-variant-numeric: tabular-nums; }
+    .chest .cprob { font-size: 0.42rem; font-weight: 800; color: var(--sub); white-space: nowrap; }
+    .chest::after {
+        content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+        box-shadow: inset 0 0 22px rgba(255, 212, 121, 0.4); transition: opacity 0.16s ease;
+    }
+    .chest.sel {
+        border-color: rgba(255, 212, 121, 0.85); transform: translateY(-2px);
+        box-shadow: 0 0 18px rgba(255, 212, 121, 0.34), inset 0 0 18px rgba(255, 212, 121, 0.12);
+        background: linear-gradient(180deg, rgba(48, 38, 12, 0.96), rgba(10, 26, 34, 0.96));
+    }
+    .chest.sel::after { opacity: 1; }
+    .chest.sel .cname { color: var(--gold2); }
+    .chest.locked { opacity: 0.45; }
+    .chest.opened { animation: chestOpen 0.44s cubic-bezier(.2, 1.5, .4, 1); }
+    @keyframes chestOpen {
+        0% { transform: scale(1) translateY(-2px); }
+        45% { transform: scale(1.08) translateY(-7px); }
+        100% { transform: scale(1) translateY(-2px); }
+    }
+
+    /* dice */
+    .dicetable {
+        position: relative; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 9px;
+        padding: 3px 0 2px; min-height: 92px;
+    }
+    .die {
+        width: 74px; height: 74px; border-radius: 12px;
+        background: linear-gradient(160deg, #f4feff 0%, #d3f4ff 44%, #8ed3e8 100%);
+        border: 1px solid #eafdff;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), inset 0 -4px 10px rgba(30, 100, 125, 0.32), inset 0 3px 6px rgba(255, 255, 255, 0.9);
+        display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+        padding: 8px; gap: 3px; transition: transform 0.2s ease;
+    }
+    .die .pip { width: 86%; height: 86%; align-self: center; justify-self: center; border-radius: 50%; background: transparent; }
+    .die .pip.on {
+        background: radial-gradient(circle at 34% 30%, #0d4a5e 0%, #062a38 62%, #031923 100%);
+        box-shadow: inset 0 -1px 2px rgba(255, 255, 255, 0.24);
+    }
+    .die.rolling { animation: dieShake 0.16s linear infinite; }
+    @keyframes dieShake {
+        0%, 100% { transform: rotate(-3deg) translateY(0); }
+        50% { transform: rotate(3deg) translateY(-3px); }
+    }
+    .die.settled { animation: dieSettle 0.3s cubic-bezier(.2, 1.5, .4, 1); }
+    @keyframes dieSettle {
+        0% { transform: scale(1.15); }
+        60% { transform: scale(0.95); }
+        100% { transform: scale(1); }
+    }
+    .die.gold { box-shadow: 0 0 24px rgba(255, 212, 121, 0.85), inset 0 -4px 10px rgba(150, 100, 10, 0.3); }
+    .die.bad { background: linear-gradient(160deg, #ffe4e8 0%, #ffa9b6 46%, #c73a50 100%); border-color: #ffc9d2; }
+    .die.bad .pip.on { background: radial-gradient(circle at 34% 30%, #6d1220 0%, #3b0910 62%, #230509 100%); }
+    .die.dbl { box-shadow: 0 0 26px rgba(53, 224, 176, 0.9), 0 0 46px rgba(56, 224, 255, 0.5), inset 0 -4px 10px rgba(10, 80, 66, 0.3); border-color: #c9fff0; }
+    .vs {
+        display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 44px;
+    }
+    .vs-sum { font-size: 1.28rem; font-weight: 900; color: var(--gold2); font-variant-numeric: tabular-nums; line-height: 1; }
+    .vs-sum small { font-size: 0.5rem; color: var(--sub); font-weight: 800; margin-left: 1px; }
+    .vs-badge {
+        font-size: 0.46rem; font-weight: 900; padding: 2px 5px; border-radius: 5px; white-space: nowrap;
+        color: var(--sub); background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .vs-badge.ok { color: #06251c; background: linear-gradient(180deg, #7ef7d4, #35e0b0); border-color: #c9fff0; }
+    .vs-badge.no { color: #2a0810; background: linear-gradient(180deg, #ffb3bf, #ff6379); border-color: #ffd0d8; }
+
+    .bubble {
+        position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%) scale(0.7);
+        padding: 7px 14px; border-radius: 11px; font-size: 0.94rem; font-weight: 900; white-space: nowrap;
+        background: rgba(3, 18, 27, 0.93); border: 1px solid rgba(56, 224, 255, 0.55); color: var(--cyan2);
+        opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 6;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+    }
+    .bubble.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .bubble.big { color: #fff8e2; border-color: rgba(255, 236, 194, 0.9); box-shadow: 0 0 28px rgba(255, 212, 121, 0.6); }
+    .bubble.bad { color: var(--coral2); border-color: rgba(255, 99, 121, 0.6); }
+    .stage-tag {
+        text-align: center; font-size: 0.44rem; letter-spacing: 2px; color: var(--sub); font-weight: 800;
+        position: relative; z-index: 3;
+    }
+
+    /* ---------- status ---------- */
+    .statusbar {
+        display: flex; align-items: center; gap: 5px; padding: 5px 9px; min-height: 26px;
+        background: rgba(7, 25, 42, 0.9); border: 1px solid var(--line); border-radius: 9px;
+        font-size: 0.56rem; color: var(--sub); font-weight: 700;
+    }
+    .statusbar span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .statusbar b { color: var(--gold2); }
+
+    /* ---------- bet ---------- */
+    .betpanel {
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        border: 1px solid var(--line); border-radius: 12px; padding: 7px 8px 8px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .bet-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.56rem; color: var(--sub); font-weight: 800; }
+    .bet-amount { font-size: 0.92rem; font-weight: 900; color: var(--gold2); font-variant-numeric: tabular-nums; }
+    .bet-amount small { font-size: 0.52rem; color: var(--sub); margin-left: 2px; }
+    .presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .preset {
+        padding: 7px 1px; border-radius: 8px; font-size: 0.66rem; font-weight: 900; cursor: pointer;
+        background: rgba(56, 224, 255, 0.07); border: 1px solid rgba(56, 224, 255, 0.22); color: var(--cyan2);
+        font-variant-numeric: tabular-nums;
+    }
+    .preset.active {
+        background: linear-gradient(180deg, rgba(255, 212, 121, 0.42), rgba(201, 151, 58, 0.24));
+        border-color: rgba(255, 243, 207, 0.8); color: #201705; box-shadow: 0 0 12px rgba(255, 212, 121, 0.34);
+    }
+    .quicks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+    .quick {
+        padding: 6px 1px; border-radius: 7px; font-size: 0.54rem; font-weight: 800; cursor: pointer;
+        background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--sub);
+    }
+    .quick:active { transform: translateY(1px); }
+
+    /* ---------- actions ---------- */
+    .actions { display: flex; flex-direction: column; gap: 5px; }
+    .roll-btn {
+        width: 100%; padding: 10px 10px 9px; border-radius: 13px; cursor: pointer; border: 1px solid rgba(255, 243, 207, 0.75);
+        background: linear-gradient(180deg, #ffeeb8 0%, #f4c96b 42%, #c1912f 78%, #8f6a20 100%);
+        color: #1c1404; display: flex; flex-direction: column; align-items: center; gap: 1px;
+        box-shadow: 0 6px 20px rgba(244, 201, 107, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        transition: transform 0.1s ease, filter 0.2s ease;
+    }
+    .roll-btn:active { transform: translateY(2px); filter: brightness(0.96); }
+    .roll-btn b { font-size: 0.92rem; font-weight: 900; letter-spacing: 0.4px; }
+    .roll-btn small { font-size: 0.5rem; font-weight: 800; opacity: 0.72; }
+    .roll-btn[disabled] { filter: grayscale(0.5) brightness(0.75); cursor: default; }
+    .auto-row { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .mini-btn {
+        padding: 7px 4px; border-radius: 9px; font-size: 0.58rem; font-weight: 900; cursor: pointer;
+        background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); color: var(--sub);
+    }
+    .mini-btn.on {
+        color: #06251c; background: linear-gradient(180deg, rgba(126, 247, 212, 0.85), rgba(53, 224, 176, 0.55));
+        border-color: rgba(201, 255, 240, 0.6);
+    }
+    .mini-btn:active { transform: translateY(1px); }
+
+    /* ---------- stats ---------- */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .stat {
+        background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line);
+        border-radius: 8px; padding: 5px 3px; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0;
+    }
+    .stat-label { font-size: 0.44rem; color: var(--sub); font-weight: 800; letter-spacing: 0.4px; white-space: nowrap; }
+    .stat-val { font-size: 0.62rem; font-weight: 900; color: var(--gold2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .stat-val.plus { color: #9dfde2; }
+    .stat-val.minus { color: var(--coral2); }
+    .stat-val.gold { color: var(--gold2); }
+
+    .tape { display: flex; gap: 3px; overflow-x: auto; padding-bottom: 2px; min-height: 22px; scrollbar-width: none; }
+    .tape::-webkit-scrollbar { display: none; }
+    .h-chip {
+        flex-shrink: 0; font-size: 0.5rem; font-weight: 900; padding: 4px 6px; border-radius: 6px;
+        background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--sub);
+        font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .h-chip.win { color: var(--cyan2); border-color: rgba(56, 224, 255, 0.4); background: rgba(56, 224, 255, 0.1); }
+    .h-chip.big { color: #fff8e2; border-color: rgba(255, 236, 194, 0.85); background: linear-gradient(180deg, rgba(255, 212, 121, 0.42), rgba(201, 151, 58, 0.24)); }
+    .h-chip.crown { color: #25060f; border-color: #fff3cf; background: linear-gradient(180deg, #fff3cf, #ffd479 55%, #ff6379); }
+    .h-chip.loss { color: var(--coral2); border-color: rgba(255, 99, 121, 0.28); background: rgba(255, 99, 121, 0.08); }
+
+    /* ---------- overlays ---------- */
+    .overlay {
+        position: fixed; inset: 0; background: rgba(2, 10, 16, 0.84); backdrop-filter: blur(3px);
+        display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 90;
+        opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .overlay.on { opacity: 1; pointer-events: auto; }
+    .modal {
+        width: 100%; max-width: 380px; max-height: 90vh; overflow-y: auto;
+        background: linear-gradient(180deg, #0b2b3f 0%, #061a28 68%, #04121c 100%);
+        border: 1px solid rgba(56, 224, 255, 0.44); border-radius: 17px; padding: 15px 13px 13px;
+        box-shadow: 0 22px 54px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(182, 246, 255, 0.16);
+        display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+        transform: translateY(10px) scale(0.97); transition: transform 0.22s ease;
+    }
+    .overlay.on .modal { transform: translateY(0) scale(1); }
+    .modal h2 { font-size: 0.96rem; font-weight: 900; color: var(--gold2); letter-spacing: 0.3px; }
+    .modal p { font-size: 0.66rem; color: var(--sub); line-height: 1.6; }
+    .btn-main {
+        width: 100%; padding: 11px; border-radius: 11px; font-size: 0.74rem; font-weight: 900; cursor: pointer;
+        border: 1px solid rgba(255, 243, 207, 0.7); color: #1c1404;
+        background: linear-gradient(180deg, #ffeeb8, #f4c96b 44%, #b9872a 100%);
+        box-shadow: 0 5px 16px rgba(244, 201, 107, 0.24);
+    }
+    .btn-ghost {
+        width: 100%; padding: 9px; border-radius: 10px; font-size: 0.64rem; font-weight: 800; cursor: pointer;
+        background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); color: var(--sub);
+    }
+
+    /* roulette overlay */
+    .wheel-modal { gap: 6px; }
+    .wheel-sub { font-size: 0.62rem; color: #9dfde2; font-weight: 800; letter-spacing: 0.2px; }
+    .wheel-wrap { position: relative; display: flex; justify-content: center; padding: 2px 0; }
+    #roulette { display: block; touch-action: manipulation; }
+    .wheel-mult {
+        font-size: 1.5rem; font-weight: 900; line-height: 1.1; min-height: 30px; font-variant-numeric: tabular-nums;
+        background: linear-gradient(180deg, #fff8e2, #ffd479 48%, #c9973a);
+        -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .wheel-mult.crown {
+        background: linear-gradient(180deg, #ffffff, #ffd479 40%, #ff6379);
+        -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .wheel-win { font-size: 1.02rem; font-weight: 900; color: #9dfde2; min-height: 22px; font-variant-numeric: tabular-nums; }
+    .wheel-small { font-size: 0.56rem; color: var(--sub); font-weight: 800; }
+
+    /* ad / relief */
+    .ad-box {
+        width: 100%; border-radius: 12px; border: 1px solid rgba(56, 224, 255, 0.24);
+        background: rgba(0, 0, 0, 0.36); padding: 12px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .ad-screen {
+        display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 6px;
+        border-radius: 9px; background: linear-gradient(160deg, #10323f, #071b26); font-size: 0.6rem;
+        font-weight: 800; color: #cfeeea;
+    }
+    .ad-screen .gift { font-size: 1.9rem; }
+    .bar { width: 100%; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+    .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, #35e0b0, #ffeeb8); transition: width 0.9s linear; }
+    #adTime { font-size: 0.62rem; color: var(--sub); font-weight: 700; }
+
+    /* paytable */
+    .pay-modal { text-align: left; align-items: stretch; }
+    .pay-modal h2 { text-align: center; }
+    .pay-sec { font-size: 0.56rem; font-weight: 900; letter-spacing: 0.8px; color: var(--cyan); margin-top: 6px; }
+    .pay-table { display: flex; flex-direction: column; gap: 3px; margin-top: 3px; }
+    .pay-row {
+        display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 6px;
+        background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(56, 224, 255, 0.14);
+        border-radius: 7px; padding: 5px 7px; font-size: 0.61rem; color: #dfeff8;
+    }
+    .pay-row .ps { font-weight: 900; color: var(--gold2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pay-row .pv { color: var(--sub); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .pay-row .pr { color: #9dfde2; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pay-row.crown { border-color: rgba(255, 99, 121, 0.4); }
+    .pay-row.crown .ps, .pay-row.crown .pr { color: #ffd0d8; }
+    .pay-row.gold { border-color: rgba(255, 212, 121, 0.32); }
+    .pay-note {
+        margin-top: 8px; font-size: 0.61rem; line-height: 1.72; color: var(--sub);
+        background: rgba(0, 0, 0, 0.3); border-radius: 9px; padding: 8px 9px;
+    }
+    .pay-note b { color: var(--gold2); }
+    .pay-note .g { color: #9dfde2; }
+
+    @media (max-width: 390px) {
+        body { padding: 6px 5px 20px; }
+        .brand b { font-size: 0.67rem; }
+        .brand span { font-size: 0.37rem; letter-spacing: 0.5px; }
+        .wallet { font-size: 0.59rem; padding: 5px 4px; }
+        .lobby { font-size: 0.55rem; padding: 5px 6px; }
+        .ic { width: 25px; height: 25px; }
+        .hud-label { font-size: 0.42rem; }
+        .hud-val { font-size: 0.68rem; }
+        .free-btn, .tool-btn { font-size: 0.57rem; padding: 6px 4px; }
+        .chest .cicon { font-size: 1.24rem; }
+        .chest .cname { font-size: 0.46rem; }
+        .chest .ctarget { font-size: 0.56rem; }
+        .chest .cbase { font-size: 0.46rem; }
+        .chest .cprob { font-size: 0.38rem; }
+        .die { width: 64px; height: 64px; padding: 7px; }
+        .dicetable { min-height: 82px; gap: 6px; }
+        .vs-sum { font-size: 1.13rem; }
+        .preset { font-size: 0.6rem; padding: 6px 1px; }
+        .quick { font-size: 0.5rem; }
+        .roll-btn b { font-size: 0.84rem; }
+        .stat-label { font-size: 0.39rem; }
+        .stat-val { font-size: 0.54rem; }
+        .modal h2 { font-size: 0.86rem; }
+        .wheel-mult { font-size: 1.25rem; }
+    }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast"></div>
+
+<div class="app">
+    <!-- header -->
+    <div class="top">
+        <a class="lobby" href="../index.html">🏠 로비</a>
+        <div class="brand">
+            <b>TREASURE CHEST DICE</b>
+            <span>DEEP SEA VAULT · 2D6 &amp; BONUS WHEEL</span>
+        </div>
+        <button class="ic" id="muteBtn" title="사운드">🔊</button>
+        <div class="wallet" id="walletBox">🪙 <span id="balance">10,000</span></div>
+    </div>
+
+    <!-- toolbar -->
+    <div class="toolbar">
+        <button class="free-btn" id="adBtn">📺 무료 칩 +5,000</button>
+        <button class="tool-btn" id="payBtn">📖 배당 / 규칙</button>
+    </div>
+
+    <!-- hud -->
+    <div class="hud">
+        <div class="hud-box">
+            <span class="hud-label">🎯 목표 합계</span>
+            <span class="hud-val" id="hudTarget">6+</span>
+        </div>
+        <div class="hud-box">
+            <span class="hud-label">💰 기본 배당</span>
+            <span class="hud-val" id="hudBase">×1.03</span>
+        </div>
+        <div class="hud-box" id="hudBonus">
+            <span class="hud-label">⚡ 더블 → 룰렛</span>
+            <span class="hud-val" id="hudDbl">15.4%</span>
+        </div>
+    </div>
+
+    <!-- stage -->
+    <div class="stage" id="stage">
+        <div class="chests" id="chestRow"></div>
+        <div class="dicetable">
+            <div class="die" id="die1"></div>
+            <div class="vs">
+                <span class="vs-sum" id="sumVal">—<small>합계</small></span>
+                <span class="vs-badge" id="sumBadge">대기</span>
+            </div>
+            <div class="die" id="die2"></div>
+        </div>
+        <div class="bubble" id="bubble"></div>
+        <div class="stage-tag" id="stageTag">DEEP SEA VAULT · TREASURE CHEST DICE</div>
+    </div>
+
+    <!-- status -->
+    <div class="statusbar">
+        <span id="status">상자를 고르고 2d6 를 굴려 목표 합계를 넘기세요.</span>
+    </div>
+
+    <!-- bet -->
+    <div class="betpanel">
+        <div class="bet-head">
+            <span>베팅 금액</span>
+            <span class="bet-amount"><span id="betText">100</span><small>칩</small></span>
+        </div>
+        <div class="presets">
+            <button class="preset" data-bet="100">100</button>
+            <button class="preset" data-bet="500">500</button>
+            <button class="preset" data-bet="1000">1K</button>
+            <button class="preset" data-bet="5000">5K</button>
+            <button class="preset" data-bet="10000">10K</button>
+        </div>
+        <div class="quicks">
+            <button class="quick" data-act="half">½</button>
+            <button class="quick" data-act="double">2X</button>
+            <button class="quick" data-act="allin">ALL IN</button>
+            <button class="quick" data-act="reset">초기화</button>
+            <button class="quick" data-act="rebet">재베팅</button>
+            <button class="quick" data-act="max">MAX</button>
+        </div>
+    </div>
+
+    <!-- actions -->
+    <div class="actions">
+        <button class="roll-btn" id="rollBtn">
+            <b id="rollTitle">🎲 상자 열기</b>
+            <small id="rollSub">나무 상자 · 목표 6+ · 베팅 100칩</small>
+        </button>
+        <div class="auto-row">
+            <button class="mini-btn" id="turboBtn">⏩ 터보 OFF</button>
+            <button class="mini-btn" id="autoBtn">🔁 AUTO 10</button>
+        </div>
+    </div>
+
+    <!-- stats -->
+    <div class="stats">
+        <div class="stat"><span class="stat-label">라운드</span><span class="stat-val" id="statRounds">0</span></div>
+        <div class="stat"><span class="stat-label">승리</span><span class="stat-val" id="statWins">0</span></div>
+        <div class="stat"><span class="stat-label">승률</span><span class="stat-val" id="statRate">0.0%</span></div>
+        <div class="stat"><span class="stat-label">순손익</span><span class="stat-val" id="statNet">0</span></div>
+        <div class="stat"><span class="stat-label">최고 배수</span><span class="stat-val gold" id="statMaxMult">0.00x</span></div>
+        <div class="stat"><span class="stat-label">최대 당첨</span><span class="stat-val" id="statMaxWin">0</span></div>
+        <div class="stat"><span class="stat-label">룰렛</span><span class="stat-val" id="statBonus">0</span></div>
+        <div class="stat"><span class="stat-label">크라운</span><span class="stat-val gold" id="statCrown">0</span></div>
+    </div>
+    <div class="tape" id="historyTape"></div>
+</div>
+
+<!-- roulette overlay -->
+<div class="overlay" id="wheelOverlay">
+    <div class="modal wheel-modal">
+        <h2>🎡 보물 보너스 룰렛</h2>
+        <p class="wheel-sub" id="wheelSub">⚡ 더블 — 룰렛 배수가 당첨금에 곱해집니다</p>
+        <div class="wheel-wrap">
+            <canvas id="roulette"></canvas>
+        </div>
+        <div class="wheel-mult" id="wheelMult">—</div>
+        <div class="wheel-win" id="wheelWin"></div>
+        <div class="wheel-small" id="wheelSmall"></div>
+        <button class="btn-main" id="wheelClose" style="visibility:hidden">받기</button>
+    </div>
+</div>
+
+<!-- ad overlay -->
+<div class="overlay" id="adOverlay">
+    <div class="modal">
+        <h2>📺 보상형 광고</h2>
+        <div class="ad-box">
+            <div class="ad-screen"><div class="gift">🎁</div>딥 씨 볼트 스폰서 광고</div>
+            <div class="bar"><div id="adFill"></div></div>
+            <div id="adTime">5초 후 충전 완료...</div>
+        </div>
+        <button class="btn-ghost" id="adCancel">건너뛰기 (충전 없음)</button>
+    </div>
+</div>
+
+<!-- relief overlay -->
+<div class="overlay" id="reliefOverlay">
+    <div class="modal">
+        <h2>🆘 잔고가 부족합니다</h2>
+        <p>금고의 칩이 바닥났어요.<br>긴급 구호금을 받아 다시 도전하세요.</p>
+        <button class="btn-main" id="reliefBtn">긴급 구호금 +2,000 받기</button>
+        <button class="btn-ghost" id="reliefClose">닫기</button>
+    </div>
+</div>
+
+<!-- paytable overlay -->
+<div class="overlay" id="payOverlay">
+    <div class="modal pay-modal">
+        <h2>📖 배당표 / 규칙</h2>
+        <div class="pay-sec">🧰 보물 상자 3종 (2d6 36가지 전수 계산)</div>
+        <div class="pay-table" id="payChests"></div>
+        <div class="pay-sec">🎡 보물 보너스 룰렛 (30칸 · 베팅 100칩 예시)</div>
+        <div class="pay-table" id="payWheel"></div>
+        <div class="pay-note" id="payNote"></div>
+        <button class="btn-main" id="payClose">닫기</button>
+    </div>
+</div>
+
+<script src="../shared/wallet.js"></script>
+<script>
+/* ================= ENGINE-START ================= */
+var TCD = (function () {
+    'use strict';
+
+    /* 보물 상자 3종 — 목표 합계는 2d6 합계, 기본 배당은 1/100 단위 정수 */
+    var CHESTS = [
+        { key: 'wood',     name: '나무 상자',     icon: '🪵', target: 6, baseH: 103, tier: 'LOW' },
+        { key: 'sapphire', name: '사파이어 상자', icon: '💎', target: 7, baseH: 129, tier: 'MID' },
+        { key: 'gold',     name: '골드 상자',     icon: '👑', target: 9, baseH: 250, tier: 'HIGH' }
+    ];
+
+    /* 보너스 룰렛 30칸 — 배수는 1/10 단위 정수.
+       ×1.5 12칸 · ×2 11칸 · ×3 4칸 · ×5 2칸 · 💎 크라운 ×25 1칸 (기대 배수 2.90x) */
+    var ORDER = [
+        15, 20, 15, 30, 15, 20, 15, 20, 15, 30,
+        20, 15, 250, 20, 15, 20, 15, 30, 20, 15,
+        15, 20, 50, 15, 20, 15, 30, 20, 50, 20
+    ];
+    var N = ORDER.length;
+
+    function chestByKey(key) {
+        for (var i = 0; i < CHESTS.length; i++) if (CHESTS[i].key === key) return CHESTS[i];
+        return CHESTS[0];
+    }
+
+    /* 2d6 */
+    function rollDice(rand) {
+        var r = typeof rand === 'function' ? rand : Math.random;
+        var d1 = 1 + Math.floor(r() * 6);
+        var d2 = 1 + Math.floor(r() * 6);
+        return { d1: d1, d2: d2, sum: d1 + d2, dbl: d1 === d2 };
+    }
+
+    /* 판정: 합계가 목표 이상이면 상자 오픈, 더블이면 보너스 룰렛 */
+    function evaluate(chest, roll) {
+        var pass = roll.sum >= chest.target;
+        return { pass: pass, bonus: pass && roll.dbl, baseH: chest.baseH };
+    }
+
+    function wheelIndex(rand) {
+        var r = typeof rand === 'function' ? rand : Math.random;
+        return Math.floor(r() * N);
+    }
+
+    /* 지급액 — 정수 연산 (JS ↔ Python 완전 일치) */
+    function payout(bet, baseH, multT) {
+        return Math.floor(bet * baseH * multT / 1000);
+    }
+
+    return {
+        CHESTS: CHESTS, ORDER: ORDER, N: N,
+        chestByKey: chestByKey, rollDice: rollDice, evaluate: evaluate,
+        wheelIndex: wheelIndex, payout: payout
+    };
+})();
+/* ================= ENGINE-END ================= */
+</script>
+
+<script>
+(function () {
+    'use strict';
+
+    var $ = function (id) { return document.getElementById(id); };
+    var STORE_STATS = 'tcd_stats';
+    var STORE_BET = 'tcd_bet';
+    var STORE_CHEST = 'tcd_chest';
+    var STORE_SOUND = 'tcd_sound';
+    var TAU = Math.PI * 2;
+
+    var balance = Wallet.getBalance();
+    var bet = loadBet();
+    var lastBet = bet;
+    var chestKey = loadChest();
+    var phase = 'idle';          // idle | rolling | bonus
+    var betAmt = 0;
+    var turbo = false;
+    var autoOn = false;
+    var autoLeft = 0;
+    var pendingOverlay = false;
+    var wheelCloseTimer = null;
+    var lastRoll = { d1: 5, d2: 2, sum: 7 };
+
+    var stats = { rounds: 0, wins: 0, net: 0, bestMult: 0, maxWin: 0, bonus: 0, crown: 0 };
+    var history = [];
+
+    /* ---------------- sound ---------------- */
+    var Sound = (function () {
+        var ctx = null;
+        var muted = false;
+        try { muted = localStorage.getItem(STORE_SOUND) === '1'; } catch (e) {}
+
+        function ensure() {
+            if (!ctx) {
+                var AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return null;
+                ctx = new AC();
+            }
+            if (ctx.state === 'suspended') ctx.resume();
+            return ctx;
+        }
+        function tone(freq, dur, type, gain, when, slideTo) {
+            var c = ensure();
+            if (!c || muted) return;
+            var t0 = c.currentTime + (when || 0);
+            var osc = c.createOscillator();
+            var g = c.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, t0);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t0 + dur);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(gain || 0.05, t0 + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(g);
+            g.connect(c.destination);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.05);
+        }
+        function noise(dur, gain, when) {
+            var c = ensure();
+            if (!c || muted) return;
+            var t0 = c.currentTime + (when || 0);
+            var len = Math.max(1, Math.floor(c.sampleRate * dur));
+            var buf = c.createBuffer(1, len, c.sampleRate);
+            var data = buf.getChannelData(0);
+            for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+            var src = c.createBufferSource();
+            src.buffer = buf;
+            var g = c.createGain();
+            g.gain.setValueAtTime(gain || 0.03, t0);
+            var f = c.createBiquadFilter();
+            f.type = 'bandpass';
+            f.frequency.value = 1800;
+            src.connect(f);
+            f.connect(g);
+            g.connect(c.destination);
+            src.start(t0);
+        }
+        return {
+            muted: function () { return muted; },
+            toggle: function () {
+                muted = !muted;
+                try { localStorage.setItem(STORE_SOUND, muted ? '1' : '0'); } catch (e) {}
+                if (!muted) tone(880, 0.08, 'triangle', 0.04);
+                return muted;
+            },
+            chip: function () { tone(640, 0.05, 'square', 0.028); tone(900, 0.06, 'square', 0.022, 0.05); },
+            select: function () { tone(520, 0.06, 'triangle', 0.05); tone(780, 0.07, 'triangle', 0.04, 0.05); },
+            roll: function () { noise(0.1, 0.05); tone(180, 0.1, 'square', 0.02, 0, 140); },
+            tick: function () { tone(240 + Math.random() * 110, 0.022, 'square', 0.014); noise(0.014, 0.012); },
+            settle: function () { tone(150, 0.08, 'triangle', 0.05, 0, 90); noise(0.05, 0.024); },
+            chest: function () {
+                [392, 523, 784].forEach(function (f, i) { tone(f, 0.16, 'triangle', 0.055, i * 0.06); });
+                noise(0.18, 0.028, 0.02);
+            },
+            double: function () {
+                [659, 880, 1175, 1568].forEach(function (f, i) { tone(f, 0.1, 'square', 0.035, i * 0.035); });
+            },
+            wheelTick: function () { tone(1100 + Math.random() * 180, 0.014, 'square', 0.011); },
+            wheelStop: function () { tone(300, 0.14, 'triangle', 0.055, 0, 190); noise(0.08, 0.02); },
+            win: function () {
+                [784, 988, 1175, 1568].forEach(function (f, i) { tone(f, 0.13, 'triangle', 0.05, i * 0.05); });
+            },
+            bigWin: function () {
+                [523, 659, 784, 1046, 1318, 1568].forEach(function (f, i) { tone(f, 0.26, 'sine', 0.065, i * 0.08); });
+            },
+            crown: function () {
+                var seq = [523, 659, 784, 1046, 1318, 1568, 2093, 1568, 2093];
+                seq.forEach(function (f, i) { tone(f, 0.32, 'sine', 0.07, i * 0.1); });
+                noise(0.5, 0.035, 0.7);
+            },
+            lose: function () { tone(200, 0.2, 'triangle', 0.035, 0, 120); },
+            bankrupt: function () { [392, 330, 262, 196].forEach(function (f, i) { tone(f, 0.3, 'triangle', 0.06, i * 0.16); }); }
+        };
+    })();
+
+    /* ---------------- wallet ---------------- */
+    function saveBalance() { Wallet.setBalance(balance); }
+    function addChips(n) {
+        balance = Math.max(0, Math.floor(balance + n));
+        saveBalance();
+        renderBalance();
+    }
+    function renderBalance() {
+        $('balance').textContent = Math.floor(balance).toLocaleString('en-US');
+        var box = $('walletBox');
+        box.classList.remove('flash');
+        void box.offsetWidth;
+        box.classList.add('flash');
+    }
+    function fmt(n) { return Math.floor(n).toLocaleString('en-US'); }
+
+    function loadBet() {
+        var v = parseInt(localStorage.getItem(STORE_BET) || '', 10);
+        return [100, 500, 1000, 5000, 10000].indexOf(v) >= 0 ? v : 100;
+    }
+    function loadChest() {
+        var k = '';
+        try { k = localStorage.getItem(STORE_CHEST) || ''; } catch (e) {}
+        for (var i = 0; i < TCD.CHESTS.length; i++) if (TCD.CHESTS[i].key === k) return k;
+        return 'wood';
+    }
+
+    /* ---------------- stats ---------------- */
+    function loadStats() {
+        try {
+            var s = JSON.parse(localStorage.getItem(STORE_STATS) || 'null');
+            if (s && typeof s === 'object') {
+                stats.rounds = s.rounds || 0;
+                stats.wins = s.wins || 0;
+                stats.net = s.net || 0;
+                stats.bestMult = s.bestMult || 0;
+                stats.maxWin = s.maxWin || 0;
+                stats.bonus = s.bonus || 0;
+                stats.crown = s.crown || 0;
+                if (Array.isArray(s.history)) s.history.slice(-12).forEach(function (h) { history.push(h); });
+            }
+        } catch (e) {}
+    }
+    function saveStats() {
+        try {
+            localStorage.setItem(STORE_STATS, JSON.stringify({
+                rounds: stats.rounds, wins: stats.wins, net: stats.net,
+                bestMult: stats.bestMult, maxWin: stats.maxWin,
+                bonus: stats.bonus, crown: stats.crown,
+                history: history.slice(-12)
+            }));
+        } catch (e) {}
+    }
+    function renderStats() {
+        $('statRounds').textContent = fmt(stats.rounds);
+        $('statWins').textContent = fmt(stats.wins);
+        $('statRate').textContent = (stats.rounds ? stats.wins / stats.rounds * 100 : 0).toFixed(1) + '%';
+        var net = $('statNet');
+        net.textContent = (stats.net >= 0 ? '+' : '-') + fmt(Math.abs(stats.net));
+        net.className = 'stat-val ' + (stats.net > 0 ? 'plus' : stats.net < 0 ? 'minus' : '');
+        $('statMaxMult').textContent = stats.bestMult.toFixed(2) + 'x';
+        $('statMaxWin').textContent = fmt(stats.maxWin);
+        $('statBonus').textContent = fmt(stats.bonus);
+        $('statCrown').textContent = fmt(stats.crown);
+
+        var tape = $('historyTape');
+        tape.innerHTML = '';
+        history.slice(-12).forEach(function (h) {
+            var d = document.createElement('div');
+            var cls = 'h-chip';
+            if (h.crown) cls += ' crown';
+            else if (h.win > 0 && h.mult >= 6) cls += ' big';
+            else if (h.win > 0) cls += ' win';
+            else cls += ' loss';
+            d.className = cls;
+            d.textContent = h.icon + (h.win > 0 ? h.mult.toFixed(2) + 'x' : '✕');
+            d.title = h.name + ' · ' + h.sum + ' · ' + (h.win > 0 ? '+' : '') + fmt(h.net) + '칩';
+            tape.appendChild(d);
+        });
+    }
+
+    /* ---------------- bet ---------------- */
+    function clampBet(v) {
+        v = Math.floor(v);
+        if (!isFinite(v) || v < 100) v = 100;
+        return v;
+    }
+    function setBet(v, silent) {
+        if (phase !== 'idle') return;
+        bet = clampBet(v);
+        try { localStorage.setItem(STORE_BET, String(bet)); } catch (e) {}
+        renderBet();
+        if (!silent) Sound.chip();
+    }
+    function renderBet() {
+        $('betText').textContent = fmt(bet);
+        document.querySelectorAll('.preset').forEach(function (b) {
+            b.classList.toggle('active', parseInt(b.dataset.bet, 10) === bet);
+        });
+        renderRollButton();
+    }
+
+    /* ---------------- chests ---------------- */
+    function buildChests() {
+        var row = $('chestRow');
+        row.innerHTML = '';
+        TCD.CHESTS.forEach(function (c, i) {
+            var b = document.createElement('button');
+            b.className = 'chest';
+            b.type = 'button';
+            b.dataset.key = c.key;
+            var pass = 0;
+            for (var d1 = 1; d1 <= 6; d1++) for (var d2 = 1; d2 <= 6; d2++) if (d1 + d2 >= c.target) pass++;
+            var dbls = 0;
+            for (var d3 = 1; d3 <= 6; d3++) if (d3 * 2 >= c.target) dbls++;
+            b.innerHTML =
+                '<span class="cicon">' + c.icon + '</span>' +
+                '<span class="cname">' + c.name + '</span>' +
+                '<span class="ctarget">' + c.target + '+</span>' +
+                '<span class="cbase">기본 ×' + (c.baseH / 100).toFixed(2) + '</span>' +
+                '<span class="cprob">통과 ' + (pass / 36 * 100).toFixed(1) + '% · 더블 ' + (dbls / pass * 100).toFixed(1) + '%</span>';
+            b.addEventListener('click', function () { pickChest(c.key); });
+            row.appendChild(b);
+        });
+        renderChests();
+    }
+    function pickChest(key) {
+        if (phase !== 'idle') return;
+        if (chestKey === key) return;
+        chestKey = key;
+        try { localStorage.setItem(STORE_CHEST, key); } catch (e) {}
+        Sound.select();
+        renderChests();
+        var c = TCD.chestByKey(key);
+        setStatus(c.icon + ' <b>' + c.name + '</b> 선택 — 목표 합계 <b>' + c.target + '+</b> · 기본 배당 <b>×' + (c.baseH / 100).toFixed(2) + '</b>');
+    }
+    function renderChests() {
+        var c = TCD.chestByKey(chestKey);
+        document.querySelectorAll('.chest').forEach(function (el) {
+            var sel = el.dataset.key === chestKey;
+            el.classList.toggle('sel', sel);
+            el.classList.toggle('locked', phase !== 'idle' && !sel);
+        });
+        $('hudTarget').textContent = c.target + '+';
+        $('hudBase').textContent = '×' + (c.baseH / 100).toFixed(2);
+        var dbls = 0, pass = 0;
+        for (var d = 1; d <= 6; d++) if (d * 2 >= c.target) dbls++;
+        for (var d1 = 1; d1 <= 6; d1++) for (var d2 = 1; d2 <= 6; d2++) if (d1 + d2 >= c.target) pass++;
+        $('hudDbl').textContent = (dbls / pass * 100).toFixed(1) + '%';
+        $('hudBonus').classList.toggle('hot', chestKey !== 'wood');
+        renderRollButton();
+    }
+
+    /* ---------------- dice ---------------- */
+    var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+    var diceEls = [];
+    function buildDice() {
+        diceEls = [$('die1'), $('die2')];
+        diceEls.forEach(function (el) {
+            el.innerHTML = '';
+            for (var i = 0; i < 9; i++) {
+                var p = document.createElement('span');
+                p.className = 'pip';
+                el.appendChild(p);
+            }
+        });
+        setDie(0, lastRoll.d1); setDie(1, lastRoll.d2);
+        renderSum(lastRoll, null);
+    }
+    function setDie(idx, n) {
+        var el = diceEls[idx];
+        var on = PIPS[n] || [];
+        var pips = el.querySelectorAll('.pip');
+        for (var i = 0; i < pips.length; i++) {
+            pips[i].className = 'pip' + (on.indexOf(i) >= 0 ? ' on' : '');
+        }
+        el.dataset.face = n;
+    }
+    function wait(ms) { return new Promise(function (res) { setTimeout(res, Math.max(0, ms)); }); }
+
+    function renderSum(roll, res) {
+        $('sumVal').innerHTML = roll.sum + '<small>합계</small>';
+        var b = $('sumBadge');
+        if (!res) { b.textContent = '대기'; b.className = 'vs-badge'; return; }
+        if (res.pass) { b.textContent = res.bonus ? '⚡ 더블!' : '통과!'; b.className = 'vs-badge ok'; }
+        else { b.textContent = '미달'; b.className = 'vs-badge no'; }
+    }
+
+    async function animateDice(roll) {
+        diceEls.forEach(function (d) { d.classList.remove('settled', 'gold', 'bad', 'dbl'); d.classList.add('rolling'); });
+        $('sumVal').innerHTML = '—<small>합계</small>';
+        $('sumBadge').textContent = '굴리는 중';
+        $('sumBadge').className = 'vs-badge';
+        Sound.roll();
+        var start = performance.now();
+        var lastTick = 0;
+        while (performance.now() - start < (turbo ? 300 : 540)) {
+            setDie(0, 1 + Math.floor(Math.random() * 6));
+            setDie(1, 1 + Math.floor(Math.random() * 6));
+            if (performance.now() - lastTick > 62) { Sound.tick(); lastTick = performance.now(); }
+            await wait(52);
+        }
+        setDie(0, roll.d1);
+        diceEls[0].classList.remove('rolling');
+        diceEls[0].classList.add('settled');
+        Sound.settle();
+        await wait(turbo ? 100 : 170);
+        setDie(1, roll.d2);
+        diceEls[1].classList.remove('rolling');
+        diceEls[1].classList.add('settled');
+        Sound.settle();
+        await wait(turbo ? 80 : 130);
+        $('sumVal').innerHTML = roll.sum + '<small>합계</small>';
+    }
+
+    /* ---------------- bonus roulette canvas ---------------- */
+    var wCvs = $('roulette');
+    var wCtx = wCvs.getContext('2d');
+    var WDPR = Math.min(window.devicePixelRatio || 1, 2);
+    var W_SIZE = 300;
+    var wDisc = null;
+    var wRotation = 0;
+    var wheelSpinning = false;
+    var winIndex = -1;
+
+    function wheelPalette(mt, i) {
+        if (mt === 250) return ['#6d0f28', '#ff3d6e', '#fff3cf'];
+        if (mt === 50) return ['#6b4708', '#d9a531', '#fff6d8'];
+        if (mt === 30) return ['#04513c', '#0e9c76', '#d9fff2'];
+        if (mt === 20) return ['#073e59', '#0f86b6', '#d9f7ff'];
+        return i % 2 ? ['#04283a', '#0a5069', '#a8e8ff'] : ['#032334', '#083f55', '#8fd9f2'];
+    }
+
+    function buildWheelDisc() {
+        var S = 720, c = S / 2, r = S * 0.472;
+        var d = document.createElement('canvas');
+        d.width = S; d.height = S;
+        var g = d.getContext('2d');
+        var seg = TAU / TCD.N;
+
+        for (var i = 0; i < TCD.N; i++) {
+            var mt = TCD.ORDER[i];
+            var a0 = i * seg, a1 = a0 + seg;
+            var pal = wheelPalette(mt, i);
+            g.beginPath();
+            g.moveTo(c, c);
+            g.arc(c, c, r, a0, a1);
+            g.closePath();
+            var grd = g.createRadialGradient(c, c, r * 0.1, c, c, r);
+            grd.addColorStop(0, pal[0]);
+            grd.addColorStop(1, pal[1]);
+            g.fillStyle = grd;
+            g.fill();
+            g.strokeStyle = 'rgba(182, 246, 255, 0.32)';
+            g.lineWidth = 1.4;
+            g.stroke();
+        }
+
+        g.textAlign = 'right';
+        g.textBaseline = 'middle';
+        for (var j = 0; j < TCD.N; j++) {
+            var v = TCD.ORDER[j];
+            var pal2 = wheelPalette(v, j);
+            var mid = (j + 0.5) * seg;
+            g.save();
+            g.translate(c, c);
+            g.rotate(mid);
+            g.textAlign = 'right';
+            if (v === 250) {
+                g.textAlign = 'center';
+                g.font = '27px -apple-system, "Segoe UI", sans-serif';
+                g.fillText('💎', r * 0.66, 0);
+                g.textAlign = 'right';
+                g.font = '900 25px -apple-system, "Segoe UI", sans-serif';
+                g.fillStyle = '#fff6d8';
+                g.fillText('×25', r * 0.94, 0);
+            } else {
+                g.font = '900 27px -apple-system, "Segoe UI", sans-serif';
+                g.fillStyle = pal2[2];
+                g.fillText('×' + (v / 10).toFixed(1).replace('.0', ''), r * 0.94, 0);
+            }
+            g.restore();
+        }
+
+        var gl = g.createRadialGradient(c, c - r * 0.34, r * 0.04, c, c, r);
+        gl.addColorStop(0, 'rgba(255, 255, 255, 0.15)');
+        gl.addColorStop(0.5, 'rgba(255, 255, 255, 0.03)');
+        gl.addColorStop(1, 'rgba(0, 0, 0, 0.3)');
+        g.beginPath();
+        g.arc(c, c, r, 0, TAU);
+        g.fillStyle = gl;
+        g.fill();
+
+        g.beginPath();
+        g.arc(c, c, r - 2, 0, TAU);
+        g.strokeStyle = 'rgba(255, 243, 207, 0.7)';
+        g.lineWidth = 5;
+        g.stroke();
+        wDisc = d;
+    }
+
+    function sizeWheelCanvas() {
+        var w = Math.min(window.innerWidth - 66, 320);
+        W_SIZE = Math.max(218, Math.min(w, 320));
+        wCvs.style.width = W_SIZE + 'px';
+        wCvs.style.height = W_SIZE + 'px';
+        wCvs.width = Math.round(W_SIZE * WDPR);
+        wCvs.height = Math.round(W_SIZE * WDPR);
+        wCtx.setTransform(WDPR, 0, 0, WDPR, 0, 0);
+        drawWheel();
+    }
+
+    function drawWheel() {
+        var cx = W_SIZE / 2, cy = W_SIZE / 2, R = W_SIZE * 0.46;
+        wCtx.clearRect(0, 0, W_SIZE, W_SIZE);
+
+        /* 외곽 링 */
+        wCtx.beginPath();
+        wCtx.arc(cx, cy, R * 1.075, 0, TAU);
+        var rim = wCtx.createLinearGradient(0, cy - R * 1.1, 0, cy + R * 1.1);
+        rim.addColorStop(0, '#fff6d8');
+        rim.addColorStop(0.34, '#c9973a');
+        rim.addColorStop(0.66, '#6d4d12');
+        rim.addColorStop(1, '#f0c973');
+        wCtx.fillStyle = rim;
+        wCtx.fill();
+
+        wCtx.beginPath();
+        wCtx.arc(cx, cy, R * 1.02, 0, TAU);
+        wCtx.fillStyle = '#04141f';
+        wCtx.fill();
+
+        /* 벌브 */
+        for (var b = 0; b < 20; b++) {
+            var ang = (b / 20) * TAU - Math.PI / 2;
+            var bx = cx + Math.cos(ang) * R * 1.048;
+            var by = cy + Math.sin(ang) * R * 1.048;
+            var lit = 0.5 + 0.5 * Math.sin((wheelSpinning ? performance.now() / 120 : 0) + b * 0.7);
+            wCtx.beginPath();
+            wCtx.arc(bx, by, W_SIZE * 0.011, 0, TAU);
+            wCtx.fillStyle = 'rgba(255, 236, 178, ' + (0.4 + 0.6 * lit) + ')';
+            wCtx.shadowColor = 'rgba(255, 212, 121, 0.9)';
+            wCtx.shadowBlur = 8 * lit;
+            wCtx.fill();
+            wCtx.shadowBlur = 0;
+        }
+
+        /* 회전 원판 */
+        wCtx.save();
+        wCtx.translate(cx, cy);
+        wCtx.rotate(wRotation);
+        wCtx.drawImage(wDisc, -R, -R, R * 2, R * 2);
+        wCtx.restore();
+
+        /* 당첨 칸 하이라이트 */
+        if (winIndex >= 0 && !wheelSpinning) {
+            var segA = TAU / TCD.N;
+            var a0 = winIndex * segA, a1 = (winIndex + 1) * segA;
+            wCtx.save();
+            wCtx.translate(cx, cy);
+            wCtx.rotate(wRotation);
+            wCtx.beginPath();
+            wCtx.moveTo(0, 0);
+            wCtx.arc(0, 0, R * 0.99, a0, a1);
+            wCtx.closePath();
+            wCtx.fillStyle = 'rgba(255, 243, 207, 0.18)';
+            wCtx.fill();
+            wCtx.shadowColor = 'rgba(255, 212, 121, 0.9)';
+            wCtx.shadowBlur = 12;
+            wCtx.strokeStyle = 'rgba(255, 243, 207, 0.85)';
+            wCtx.lineWidth = Math.max(1.5, W_SIZE * 0.006);
+            wCtx.stroke();
+            wCtx.shadowBlur = 0;
+            wCtx.beginPath();
+            wCtx.arc(0, 0, R * 0.975, a0 + 0.01, a1 - 0.01);
+            wCtx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+            wCtx.lineWidth = Math.max(2, W_SIZE * 0.009);
+            wCtx.stroke();
+            wCtx.restore();
+        }
+
+        /* 중앙 허브 */
+        var hubR = R * 0.2;
+        wCtx.beginPath();
+        wCtx.arc(cx, cy, hubR, 0, TAU);
+        var hg = wCtx.createRadialGradient(cx - hubR * 0.3, cy - hubR * 0.4, hubR * 0.1, cx, cy, hubR);
+        hg.addColorStop(0, '#fff9e6');
+        hg.addColorStop(0.45, '#e9c377');
+        hg.addColorStop(1, '#8a6420');
+        wCtx.fillStyle = hg;
+        wCtx.fill();
+        wCtx.strokeStyle = 'rgba(255, 249, 230, 0.9)';
+        wCtx.lineWidth = 1.4;
+        wCtx.stroke();
+
+        wCtx.textAlign = 'center';
+        wCtx.textBaseline = 'middle';
+        wCtx.fillStyle = '#231a06';
+        wCtx.font = '900 ' + (W_SIZE * 0.036) + 'px -apple-system, "Segoe UI", sans-serif';
+        wCtx.fillText('BONUS', cx, cy - W_SIZE * 0.016);
+        wCtx.font = '800 ' + (W_SIZE * 0.026) + 'px -apple-system, "Segoe UI", sans-serif';
+        wCtx.fillStyle = 'rgba(15, 80, 70, 0.95)';
+        wCtx.fillText('WHEEL', cx, cy + W_SIZE * 0.018);
+
+        /* 포인터 (상단) */
+        var px = cx, py = cy - R * 1.045;
+        wCtx.beginPath();
+        wCtx.moveTo(px - W_SIZE * 0.028, py - W_SIZE * 0.03);
+        wCtx.lineTo(px + W_SIZE * 0.028, py - W_SIZE * 0.03);
+        wCtx.lineTo(px, py + W_SIZE * 0.042);
+        wCtx.closePath();
+        var pg = wCtx.createLinearGradient(0, py - W_SIZE * 0.03, 0, py + W_SIZE * 0.042);
+        pg.addColorStop(0, '#fffdf3');
+        pg.addColorStop(0.45, '#ffe6a6');
+        pg.addColorStop(1, '#d8a63a');
+        wCtx.fillStyle = pg;
+        wCtx.shadowColor = 'rgba(255, 226, 150, 0.9)';
+        wCtx.shadowBlur = 10;
+        wCtx.fill();
+        wCtx.shadowBlur = 0;
+        wCtx.strokeStyle = 'rgba(74, 52, 16, 0.95)';
+        wCtx.lineWidth = 1.4;
+        wCtx.stroke();
+    }
+
+    function spinWheelTo(index, duration) {
+        return new Promise(function (resolve) {
+            var seg = TAU / TCD.N;
+            var start = wRotation;
+            var base = -Math.PI / 2 - (index + 0.5) * seg;
+            var k = Math.ceil((start + TAU * 4.2 - base) / TAU);
+            var target = base + k * TAU;
+            var t0 = performance.now();
+            var lastBoundary = Math.floor(wRotation / seg);
+            var lastTick = 0;
+            wheelSpinning = true;
+            Sound.roll();
+
+            function step(now) {
+                var p = Math.min(1, (now - t0) / duration);
+                var e = 1 - Math.pow(1 - p, 3.4);
+                wRotation = start + (target - start) * e;
+                var b = Math.floor(wRotation / seg);
+                if (b !== lastBoundary) {
+                    lastBoundary = b;
+                    if (now - lastTick > 22) { lastTick = now; Sound.wheelTick(); }
+                }
+                drawWheel();
+                if (p < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    wRotation = target;
+                    var b0 = performance.now();
+                    var back = seg * 0.22;
+                    (function bounce() {
+                        var q = Math.min(1, (performance.now() - b0) / 260);
+                        wRotation = target - Math.sin(q * Math.PI) * back;
+                        drawWheel();
+                        if (q < 1) requestAnimationFrame(bounce);
+                        else {
+                            wRotation = target;
+                            drawWheel();
+                            wheelSpinning = false;
+                            Sound.wheelStop();
+                            resolve();
+                        }
+                    })();
+                }
+            }
+            requestAnimationFrame(step);
+        });
+    }
+
+    /* ---------------- confetti ---------------- */
+    var fx = $('fx');
+    var fxc = fx.getContext('2d');
+    var confetti = [];
+    var fxRunning = false;
+    function sizeFx() {
+        fx.width = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2);
+        fx.height = window.innerHeight * Math.min(window.devicePixelRatio || 1, 2);
+        fxc.setTransform(Math.min(window.devicePixelRatio || 1, 2), 0, 0, Math.min(window.devicePixelRatio || 1, 2), 0, 0);
+    }
+    function burst(n, originY) {
+        var w = window.innerWidth;
+        var colors = ['#ffd479', '#38e0ff', '#fff3cf', '#35e0b0', '#ff6379', '#b6f6ff'];
+        for (var i = 0; i < n; i++) {
+            confetti.push({
+                x: w / 2 + (Math.random() - 0.5) * w * 0.62,
+                y: (originY || window.innerHeight * 0.4) + (Math.random() - 0.5) * 50,
+                vx: (Math.random() - 0.5) * 7,
+                vy: -Math.random() * 9 - 2,
+                w: 4 + Math.random() * 6,
+                h: 8 + Math.random() * 10,
+                rot: Math.random() * Math.PI,
+                vr: (Math.random() - 0.5) * 0.3,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                life: 90 + Math.random() * 60
+            });
+        }
+        if (!fxRunning) { fxRunning = true; requestAnimationFrame(drawConfetti); }
+    }
+    function drawConfetti() {
+        fxc.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        confetti = confetti.filter(function (p) { return p.life > 0 && p.y < window.innerHeight + 40; });
+        confetti.forEach(function (p) {
+            p.vy += 0.24;
+            p.vx *= 0.995;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vr;
+            p.life -= 1;
+            fxc.save();
+            fxc.translate(p.x, p.y);
+            fxc.rotate(p.rot);
+            fxc.fillStyle = p.color;
+            fxc.globalAlpha = Math.max(0, Math.min(1, p.life / 60));
+            fxc.fillRect(-p.w / 2, -p.h / 4, p.w, p.h / 2);
+            fxc.restore();
+        });
+        if (confetti.length) requestAnimationFrame(drawConfetti);
+        else { fxRunning = false; fxc.clearRect(0, 0, window.innerWidth, window.innerHeight); }
+    }
+
+    /* ---------------- helpers ---------------- */
+    function toast(text) {
+        var t = $('toast');
+        t.textContent = text;
+        t.classList.add('on');
+        clearTimeout(t._tid);
+        t._tid = setTimeout(function () { t.classList.remove('on'); }, 1900);
+    }
+    function setStatus(html) { $('status').innerHTML = html; }
+    function bubble(text, cls) {
+        var b = $('bubble');
+        b.textContent = text;
+        b.className = 'bubble';
+        if (cls) b.classList.add(cls);
+        void b.offsetWidth;
+        b.classList.add('on');
+        clearTimeout(b._tid);
+        b._tid = setTimeout(function () { b.classList.remove('on'); }, 1700);
+    }
+
+    /* ---------------- round flow ---------------- */
+    function recordRound(chest, roll, pay, bonusFlag, crown) {
+        var mult = pay / betAmt;
+        var net = pay - betAmt;
+        stats.rounds++;
+        if (net > 0) stats.wins++;
+        stats.net += net;
+        if (mult > stats.bestMult) stats.bestMult = mult;
+        if (pay > stats.maxWin) stats.maxWin = pay;
+        if (bonusFlag) stats.bonus++;
+        if (crown) stats.crown++;
+        history.push({ icon: chest.icon, name: chest.name, sum: roll.sum, mult: mult, win: pay, net: net, crown: !!crown });
+        if (history.length > 12) history = history.slice(-12);
+        saveStats();
+        renderStats();
+        if (balance < 100) setTimeout(openRelief, 700);
+    }
+
+    function setStage(cls) {
+        var st = $('stage');
+        st.classList.remove('win', 'fail');
+        if (cls) st.classList.add(cls);
+    }
+
+    async function startRound() {
+        if (phase !== 'idle' || pendingOverlay) return;
+        if (balance < bet) { openRelief(); return; }
+
+        var chest = TCD.chestByKey(chestKey);
+        betAmt = bet;
+        lastBet = bet;
+        balance -= bet;
+        saveBalance();
+        renderBalance();
+        Sound.chip();
+        setStage(null);
+        phase = 'rolling';
+        renderChests();
+        renderRollButton();
+        setStatus(chest.icon + ' <b>' + chest.name + '</b> 오픈 시도 — 목표 합계 <b>' + chest.target + '+</b>');
+        $('stageTag').textContent = 'ROLLING THE DEEP DICE...';
+
+        var roll = TCD.rollDice();
+        lastRoll = roll;
+        await animateDice(roll);
+        var res = TCD.evaluate(chest, roll);
+        renderSum(roll, res);
+
+        if (!res.pass) {
+            diceEls.forEach(function (d) {
+                d.classList.remove('settled');
+                d.classList.add('bad');
+            });
+            setStage('fail');
+            Sound.lose();
+            bubble('✕ 함몰', 'bad');
+            var need = chest.target - roll.sum;
+            setStatus(chest.icon + ' <b>' + chest.name + '</b> 실패 — 합계 <b>' + roll.sum + '</b> (목표 ' + chest.target + '+ · ' + need + ' 부족) · 베팅 ' + fmt(betAmt) + '칩 몰수');
+            $('stageTag').textContent = 'CHEST SANK · TRY AGAIN';
+            recordRound(chest, roll, 0, false, false);
+            phase = 'idle';
+            renderChests();
+            renderRollButton();
+            return;
+        }
+
+        /* 상자 오픈 */
+        var chestEl = document.querySelector('.chest.sel');
+        if (chestEl) {
+            chestEl.classList.remove('opened');
+            void chestEl.offsetWidth;
+            chestEl.classList.add('opened');
+        }
+        Sound.chest();
+        diceEls.forEach(function (d) { d.classList.add('gold'); });
+
+        if (!res.bonus) {
+            var pay0 = TCD.payout(betAmt, chest.baseH, 10);
+            settle(chest, roll, pay0, 1, false, false);
+            phase = 'idle';
+            renderChests();
+            renderRollButton();
+            return;
+        }
+
+        /* ⚡ 더블 → 보너스 룰렛 */
+        diceEls.forEach(function (d) { d.classList.add('dbl'); });
+        Sound.double();
+        bubble('⚡ 더블!', 'big');
+        setStatus('⚡ <b>더블</b> — ' + chest.icon + ' ' + chest.name + ' 오픈! 🎡 보물 보너스 룰렛 가동');
+        await wait(turbo ? 220 : 480);
+        phase = 'bonus';
+        renderRollButton();
+        await bonusFlow(chest, roll);
+        phase = 'idle';
+        renderChests();
+        renderRollButton();
+    }
+
+    function settle(chest, roll, pay, multT, crown, bonusFlag) {
+        addChips(pay);
+        var mult = pay / betAmt;
+        if (crown) {
+            Sound.crown();
+            burst(240, window.innerHeight * 0.38);
+        } else if (mult >= 6) {
+            Sound.bigWin();
+            burst(120, window.innerHeight * 0.42);
+        } else {
+            Sound.win();
+            burst(40, window.innerHeight * 0.45);
+        }
+        setStage('win');
+        bubble('×' + mult.toFixed(2) + ' +' + fmt(pay), mult >= 6 ? 'big' : '');
+        setStatus(
+            chest.icon + ' <b>' + chest.name + '</b> 오픈 — 합계 <b>' + roll.sum + '</b> · 기본 ×' +
+            (chest.baseH / 100).toFixed(2) + (multT > 10 ? ' × 룰렛 ×' + (multT / 10).toFixed(1) : '') +
+            ' → <b>+' + fmt(pay) + '칩</b>'
+        );
+        $('stageTag').textContent = crown ? '💎 CROWN JACKPOT' : mult >= 6 ? 'BIG WIN' : 'CHEST OPENED';
+        recordRound(chest, roll, pay, bonusFlag, crown);
+    }
+
+    function bonusFlow(chest, roll) {
+        return new Promise(function (resolve) {
+            var idx = TCD.wheelIndex();
+            var multT = TCD.ORDER[idx];
+            var crown = multT === 250;
+            var ov = $('wheelOverlay');
+            $('wheelMult').textContent = '—';
+            $('wheelMult').className = 'wheel-mult';
+            $('wheelWin').textContent = '';
+            $('wheelSub').textContent = '⚡ ' + chest.icon + ' ' + chest.name + ' 더블 — 룰렛 배수가 당첨금에 곱해집니다';
+            $('wheelSmall').textContent = '기본 ×' + (chest.baseH / 100).toFixed(2) + ' · 베팅 ' + fmt(betAmt) + '칩';
+            $('wheelClose').style.visibility = 'hidden';
+            ov.classList.add('on');
+            pendingOverlay = true;
+            wRotation = 0;
+            winIndex = -1;
+            sizeWheelCanvas();
+
+            spinWheelTo(idx, turbo ? 950 : 2350).then(function () {
+                winIndex = idx;
+                drawWheel();
+                var pay = TCD.payout(betAmt, chest.baseH, multT);
+                $('wheelMult').textContent = '×' + (multT / 10).toFixed(1).replace('.0', '');
+                $('wheelMult').className = 'wheel-mult' + (crown ? ' crown' : '');
+                $('wheelWin').textContent = '+' + fmt(pay) + ' 칩';
+                $('wheelSmall').textContent = (crown ? '💎 CROWN JACKPOT! ' : '') +
+                    '베팅 × ' + (chest.baseH / 100).toFixed(2) + ' × ' + (multT / 10).toFixed(1) + ' = ×' + (pay / betAmt).toFixed(2);
+                settle(chest, roll, pay, multT, crown, true);
+                $('wheelClose').style.visibility = 'visible';
+
+                var close = function () {
+                    if (!pendingOverlay) return;
+                    pendingOverlay = false;
+                    clearTimeout(wheelCloseTimer);
+                    ov.classList.remove('on');
+                    resolve();
+                };
+                $('wheelClose').onclick = close;
+                wheelCloseTimer = setTimeout(close, turbo ? 700 : 1700);
+            });
+        });
+    }
+
+    /* ---------------- overlays ---------------- */
+    var adTimer = null;
+    function openAd() {
+        var ov = $('adOverlay');
+        var fill = $('adFill');
+        var timeEl = $('adTime');
+        ov.classList.add('on');
+        fill.style.width = '0%';
+        var left = 5;
+        timeEl.textContent = left + '초 후 충전 완료...';
+        clearInterval(adTimer);
+        setTimeout(function () { fill.style.width = '20%'; }, 30);
+        adTimer = setInterval(function () {
+            left -= 1;
+            fill.style.width = ((5 - left) / 5 * 100) + '%';
+            if (left <= 0) {
+                clearInterval(adTimer);
+                timeEl.textContent = '충전 완료!';
+                setTimeout(function () {
+                    ov.classList.remove('on');
+                    addChips(5000);
+                    setStatus('📺 광고 시청 완료! 무료 칩 <b>+5,000</b> 충전');
+                    Sound.chip();
+                }, 380);
+            } else {
+                timeEl.textContent = left + '초 후 충전 완료...';
+            }
+        }, 1000);
+    }
+    function openRelief() {
+        if (!$('reliefOverlay').classList.contains('on')) Sound.bankrupt();
+        $('reliefOverlay').classList.add('on');
+    }
+
+    /* ---------------- ui wiring ---------------- */
+    function renderRollButton() {
+        var btn = $('rollBtn');
+        var c = TCD.chestByKey(chestKey);
+        if (phase !== 'idle') {
+            btn.disabled = true;
+            $('rollTitle').textContent = phase === 'bonus' ? '🎡 보너스 룰렛...' : '🎲 주사위 굴리는 중...';
+            $('rollSub').textContent = '잠시만 기다려 주세요';
+        } else {
+            btn.disabled = false;
+            $('rollTitle').textContent = '🎲 상자 열기';
+            $('rollSub').textContent = c.name + ' · 목표 ' + c.target + '+ · 베팅 ' + fmt(bet) + '칩';
+        }
+    }
+    function renderAuto() {
+        var b = $('autoBtn');
+        if (autoOn) {
+            b.classList.add('on');
+            b.textContent = '⏹ AUTO ' + autoLeft + '회 남음';
+        } else {
+            b.classList.remove('on');
+            b.textContent = '🔁 AUTO 10';
+        }
+    }
+
+    $('rollBtn').addEventListener('click', function () {
+        if (pendingOverlay) return;
+        onRoll();
+    });
+    function onRoll() {
+        if (phase !== 'idle') return;
+        startRound().then(function () {
+            if (autoOn) setTimeout(autoTick, turbo ? 240 : 480);
+        });
+    }
+    function autoTick() {
+        if (!autoOn) return;
+        if (pendingOverlay) { setTimeout(autoTick, 300); return; }
+        if (autoLeft <= 0) {
+            autoOn = false;
+            renderAuto();
+            toast('AUTO 종료');
+            return;
+        }
+        if (balance < bet) {
+            autoOn = false;
+            renderAuto();
+            openRelief();
+            return;
+        }
+        autoLeft--;
+        renderAuto();
+        onRoll();
+    }
+    $('autoBtn').addEventListener('click', function () {
+        if (autoOn) {
+            autoOn = false;
+            renderAuto();
+            toast('AUTO 중단');
+            return;
+        }
+        autoOn = true;
+        autoLeft = 10;
+        renderAuto();
+        if (phase === 'idle' && !pendingOverlay) autoTick();
+    });
+    function setTurbo(on) {
+        turbo = on;
+        var b = $('turboBtn');
+        b.classList.toggle('on', turbo);
+        b.textContent = turbo ? '⏩ 터보 ON' : '⏩ 터보 OFF';
+    }
+    $('turboBtn').addEventListener('click', function () { setTurbo(!turbo); });
+    $('muteBtn').addEventListener('click', function () {
+        var m = Sound.toggle();
+        $('muteBtn').textContent = m ? '🔇' : '🔊';
+        $('muteBtn').classList.toggle('off', m);
+    });
+    $('payBtn').addEventListener('click', function () { $('payOverlay').classList.add('on'); });
+    $('payClose').addEventListener('click', function () { $('payOverlay').classList.remove('on'); });
+    $('adBtn').addEventListener('click', openAd);
+    $('adCancel').addEventListener('click', function () { clearInterval(adTimer); $('adOverlay').classList.remove('on'); });
+    $('reliefBtn').addEventListener('click', function () {
+        addChips(2000);
+        $('reliefOverlay').classList.remove('on');
+        setStatus('긴급 구호금 <b>+2,000칩</b> 지급!');
+        Sound.chip();
+    });
+    $('reliefClose').addEventListener('click', function () { $('reliefOverlay').classList.remove('on'); });
+
+    document.querySelectorAll('.preset').forEach(function (b) {
+        b.addEventListener('click', function () {
+            if (phase !== 'idle') return;
+            setBet(parseInt(b.dataset.bet, 10));
+        });
+    });
+    document.querySelectorAll('.quick').forEach(function (b) {
+        b.addEventListener('click', function () {
+            if (phase !== 'idle') return;
+            var act = b.dataset.act;
+            if (act === 'half') setBet(bet / 2);
+            else if (act === 'double') setBet(bet * 2);
+            else if (act === 'max') setBet(10000);
+            else if (act === 'allin') setBet(Math.max(100, Math.floor(balance)));
+            else if (act === 'reset') setBet(100);
+            else if (act === 'rebet') setBet(lastBet);
+        });
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (document.querySelector('.overlay.on')) {
+            if (e.code === 'Escape') {
+                var ov = document.querySelector('.overlay.on');
+                if (ov.id === 'payOverlay' || ov.id === 'reliefOverlay') ov.classList.remove('on');
+                else if (ov.id === 'adOverlay') { clearInterval(adTimer); ov.classList.remove('on'); }
+                else if (ov.id === 'wheelOverlay' && !pendingOverlay) ov.classList.remove('on');
+            }
+            return;
+        }
+        if (e.code === 'Space' || e.code === 'Enter') {
+            e.preventDefault();
+            onRoll();
+        } else if (e.code === 'Digit1' || e.code === 'Numpad1') {
+            pickChest('wood');
+        } else if (e.code === 'Digit2' || e.code === 'Numpad2') {
+            pickChest('sapphire');
+        } else if (e.code === 'Digit3' || e.code === 'Numpad3') {
+            pickChest('gold');
+        } else if (e.code === 'KeyT') {
+            setTurbo(!turbo);
+        }
+    });
+
+    /* ---------------- paytable ---------------- */
+    function buildPaytable() {
+        var chests = $('payChests');
+        chests.innerHTML = '';
+        TCD.CHESTS.forEach(function (c) {
+            var pass = 0, dbls = 0;
+            for (var d1 = 1; d1 <= 6; d1++) for (var d2 = 1; d2 <= 6; d2++) if (d1 + d2 >= c.target) pass++;
+            for (var d = 1; d <= 6; d++) if (d * 2 >= c.target) dbls++;
+            var row = document.createElement('div');
+            row.className = 'pay-row' + (c.key === 'gold' ? ' gold' : '');
+            row.innerHTML = '<span class="ps">' + c.icon + ' ' + c.target + '+</span>' +
+                '<span class="pv">' + c.name + ' · 기본 ×' + (c.baseH / 100).toFixed(2) +
+                ' · 통과 ' + (pass / 36 * 100).toFixed(1) + '% · 더블 ' + (dbls / pass * 100).toFixed(1) + '%</span>' +
+                '<span class="pr">' + fmt(TCD.payout(100, c.baseH, 10)) + '칩</span>';
+            chests.appendChild(row);
+        });
+
+        var wheel = $('payWheel');
+        wheel.innerHTML = '';
+        var groups = {};
+        TCD.ORDER.forEach(function (mt) { groups[mt] = (groups[mt] || 0) + 1; });
+        [15, 20, 30, 50, 250].forEach(function (mt) {
+            var cnt = groups[mt] || 0;
+            if (!cnt) return;
+            var row = document.createElement('div');
+            row.className = 'pay-row' + (mt === 250 ? ' crown' : mt === 50 ? ' gold' : '');
+            var head = mt === 250 ? '💎 크라운' : '×' + (mt / 10).toFixed(1);
+            row.innerHTML = '<span class="ps">' + head + '</span>' +
+                '<span class="pv">' + cnt + '칸 · ' + (cnt / TCD.N * 100).toFixed(1) + '%' +
+                (mt > 10 ? ' · 전 구간 최대 ×' + (2.5 * mt / 10).toFixed(1) : '') + '</span>' +
+                '<span class="pr">×' + (mt / 10).toFixed(1).replace('.0', '') + '</span>';
+            wheel.appendChild(row);
+        });
+
+        $('payNote').innerHTML =
+            '<b>규칙</b> — 베팅하고 <b>보물 상자</b> 하나를 고른 뒤 <b>2d6</b> 를 굴립니다. 합계가 상자 목표 이상이면 상자가 열리며 ' +
+            '<b>기본 배당</b>을 받고, 주사위 눈이 <b>같으면(더블)</b> 🎡 <b>보물 보너스 룰렛</b>이 돌아 룰렛 배수가 당첨금에 곱해집니다. 실패하면 베팅은 몰수됩니다.<br>' +
+            '지급 = <b>베팅 × 기본 배당 × 룰렛 배수</b> (1칩 미만 내림) · 룰렛 기대 배수 <b>2.90x</b> · 최고 <b>×62.5</b>(골드 상자 ×2.50 × 크라운 ×25).<br>' +
+            '<span class="g">이론 RTP 95.66% ~ 96.13%</span> — 2d6 36가지 × 룰렛 30칸을 전수 계산해 세 상자 모두 약 96%가 되도록 배당을 설계했습니다. ' +
+            '크라운 잭팟 확률은 나무 1/270 · 사파이어 1/360 · 골드 1/540 라운드.';
+    }
+
+    /* ---------------- boot ---------------- */
+    buildChests();
+    buildDice();
+    buildWheelDisc();
+    buildPaytable();
+    loadStats();
+    renderStats();
+    renderBalance();
+    renderBet();
+    renderChests();
+    renderRollButton();
+    renderAuto();
+    $('muteBtn').textContent = Sound.muted() ? '🔇' : '🔊';
+    $('muteBtn').classList.toggle('off', Sound.muted());
+    sizeFx();
+    sizeWheelCanvas();
+    window.addEventListener('resize', function () {
+        sizeFx();
+        if (pendingOverlay) sizeWheelCanvas();
+    });
+
+    /* ===== 공용 코인 지갑 동기화 (다른 게임·탭·뒤로가기) ===== */
+    Wallet.subscribe(function (shared) {
+        if (phase !== 'idle' || pendingOverlay) return;
+        if (shared === balance) return;
+        balance = shared;
+        $('balance').textContent = Math.floor(balance).toLocaleString('en-US');
+    });
+})();
+</script>
+</body>
+</html>
