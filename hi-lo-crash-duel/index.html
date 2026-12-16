@@ -174,7 +174,7 @@ body{
 }
 .presets button:active,.quick button:active{transform:scale(.96);}
 .presets button.active{border-color:var(--gold);color:#fff2cf;background:linear-gradient(180deg,rgba(255,209,102,.22),rgba(255,209,102,.06));}
-.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
 .quick button{color:#ffd98f;}
 
 /* 오토 캐시아웃 */
@@ -359,6 +359,8 @@ body{
       <button data-q="double">2X</button>
       <button data-q="max">MAX</button>
       <button data-q="allin">ALL IN</button>
+      <button data-q="rebet">↩ 재베팅</button>
+      <button data-q="reset">↺ 초기화</button>
     </div>
 
     <div class="prow" style="margin-top:2px;">
@@ -429,7 +431,7 @@ body{
 
     <h3>📈 크래시 지점</h3>
     <div class="kv"><span>산식</span><b>crash = max(1.00, ⌊0.96 ÷ (1−U) × 100⌋ ÷ 100)</b></div>
-    <div class="kv"><span>즉시 크래시(1.00x)</span><b>4%</b></div>
+    <div class="kv"><span>즉시 크래시(1.00x)</span><b>4.0% · 0.01 내림 포함 4.95%</b></div>
     <div class="kv"><span>P(crash ≥ m)</span><b>0.96 ÷ m</b></div>
     <div class="kv"><span>2.00x 이상 도달</span><b>48%</b></div>
     <div class="kv"><span>10.00x 이상 도달</span><b>9.6%</b></div>
@@ -614,6 +616,7 @@ var S = {
     rivalKind: null,
     playerMarker: null,
     stake: 0,
+    lastBet: 0,
     result: null,
     countdown: 0,
     timer: 0,
@@ -866,7 +869,7 @@ function draw() {
 
     /* 참가자 마커 */
     if (S.playerMarker != null) {
-        drawMarker(g, X(tAt(S.playerMarker)), Y(Math.min(S.playerMarker, viewM)), S.playerMarker, '나', '#31e59a', -1);
+        drawMarker(g, X(tAt(S.playerMarker)), Y(Math.min(S.playerMarker, viewM)), S.playerMarker, '나', '#31e59a', -1, true);
     }
     if (S.rivalMarker != null) {
         var rc = (S.rivalKind === 'hit') ? '#ffd166' : ((S.rivalKind === 'ahead') ? '#9b7bff' : '#ff3f6c');
@@ -914,9 +917,17 @@ function draw() {
     }
 }
 
-function drawMarker(g, x, y, mult, label, color, dir) {
+function drawMarker(g, x, y, mult, label, color, dir, flag) {
     if (!isFinite(x) || !isFinite(y)) return;
     g.save();
+    if (flag) {
+        g.strokeStyle = color; g.lineWidth = 1.4;
+        g.beginPath(); g.moveTo(x + 0.5, y + 3); g.lineTo(x + 0.5, y + 17); g.stroke();
+        g.beginPath();
+        g.moveTo(x + 0.5, y + 3); g.lineTo(x + 12, y + 7); g.lineTo(x + 0.5, y + 11);
+        g.closePath();
+        g.fillStyle = color; g.globalAlpha = 0.92; g.fill(); g.globalAlpha = 1;
+    }
     g.strokeStyle = color;
     g.globalAlpha = 0.5;
     g.setLineDash([3, 4]);
@@ -1179,6 +1190,7 @@ function startRound() {
         if (S.balance < RESCUE_LINE) openRescue();
         return;
     }
+    S.lastBet = S.bet;
     S.balance -= S.stake;
     Wallet.setBalance(S.balance);
     renderBalance();
@@ -1543,6 +1555,8 @@ function bind() {
         else if (q === 'double') setBet(Math.min(cap, S.bet * 2));
         else if (q === 'max') setBet(Math.max(MIN_BET, Math.floor(cap / 100) * 100));
         else if (q === 'allin') setBet(Math.max(MIN_BET, cap));
+        else if (q === 'rebet') { if (S.lastBet > 0) setBet(S.lastBet); }
+        else if (q === 'reset') { S.bet = clampBet(500); S.side = 'none'; renderBet(); renderSide(); saveState(); }
         Sound.chip();
     });
 
