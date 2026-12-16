@@ -793,6 +793,7 @@ function draw() {
     }
 
     /* 세로 그리드 (시간) */
+    var crashed = (S.phase === 'crashed' || S.phase === 'result');
     var stepT = viewT <= 5 ? 1 : (viewT <= 12 ? 2 : 5);
     g.textAlign = 'center';
     g.textBaseline = 'top';
@@ -802,12 +803,13 @@ function draw() {
         g.strokeStyle = 'rgba(84,140,200,.09)';
         g.moveTo(xx + 0.5, yT); g.lineTo(xx + 0.5, yB);
         g.stroke();
-        g.fillStyle = 'rgba(110,140,175,.55)';
-        g.fillText(tt + 's', xx, yB + 4);
+        if (!crashed) {
+            g.fillStyle = 'rgba(110,140,175,.55)';
+            g.fillText(tt + 's', xx, yB + 4);
+        }
     }
 
     /* 커브 */
-    var crashed = (S.phase === 'crashed' || S.phase === 'result');
     var N = 160;
     var pts = [];
     for (var k = 0; k <= N; k++) {
