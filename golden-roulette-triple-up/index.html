@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#07060a">
+<title>🎡 골든 룰렛 트리플 업 (Golden Roulette Triple Up)</title>
+<style>
+:root{
+  --bg:#07060a; --bg2:#0e0b12; --panel:#15111b; --panel2:#1d1727;
+  --line:rgba(242,193,78,.22); --line2:rgba(242,193,78,.42);
+  --gold:#f2c14e; --gold2:#ffe9a8; --gold3:#a97a1a;
+  --emerald:#20c997; --emerald2:#7dffcf;
+  --crimson:#ff4d6d; --violet:#a78bfa;
+  --red:#c2183c; --black:#1c1622;
+  --text:#f6efdc; --sub:#9c907c;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{max-width:100%;overflow-x:hidden;}
+body{
+  background:
+    radial-gradient(900px 520px at 12% -8%, rgba(242,193,78,.14), transparent 62%),
+    radial-gradient(760px 480px at 92% 4%, rgba(32,201,151,.10), transparent 60%),
+    radial-gradient(780px 620px at 50% 108%, rgba(242,193,78,.08), transparent 66%),
+    linear-gradient(180deg, #07060a 0%, #0b0810 46%, #050408 100%);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+.app{width:100%;max-width:580px;margin:0 auto;padding:10px 11px 30px;display:flex;flex-direction:column;gap:10px;}
+
+/* ── 상단 바 ── */
+.topbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.home-link{
+  text-decoration:none;color:var(--gold2);font-size:.76rem;font-weight:800;
+  border:1px solid var(--line2);background:rgba(242,193,78,.08);border-radius:10px;
+  padding:7px 9px;white-space:nowrap;letter-spacing:-.2px;
+}
+.home-link:active{transform:scale(.96);}
+.brand{
+  flex:1 1 96px;min-width:0;font-size:.86rem;font-weight:900;letter-spacing:-.3px;
+  background:linear-gradient(92deg,#ffffff,#ffe9a8 55%,#20c997);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.icon-btn{
+  width:33px;height:33px;flex:0 0 auto;border-radius:10px;border:1px solid var(--line);
+  background:linear-gradient(180deg,#241c30,#120e1a);color:var(--text);font-size:.92rem;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;
+}
+.icon-btn:active{transform:scale(.94);}
+.wallet{
+  display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:11px;
+  border:1px solid rgba(242,193,78,.44);background:linear-gradient(180deg,rgba(242,193,78,.16),rgba(242,193,78,.05));
+  font-size:.8rem;font-weight:900;color:var(--gold2);white-space:nowrap;
+}
+.wallet.flash{animation:wflash .5s ease;}
+@keyframes wflash{0%{box-shadow:0 0 0 0 rgba(242,193,78,.55);}100%{box-shadow:0 0 0 14px rgba(242,193,78,0);}}
+
+.togrow{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:6px;}
+.tog{
+  border:1px solid var(--line);border-radius:11px;padding:8px 4px;cursor:pointer;
+  background:linear-gradient(180deg,#1d1628,#120d1a);color:#cbbd9c;
+  font-size:.68rem;font-weight:900;letter-spacing:-.2px;white-space:nowrap;
+}
+.tog span{font-size:.58rem;opacity:.75;margin-left:2px;}
+.tog.on{border-color:var(--emerald);color:#c9ffe8;background:linear-gradient(180deg,rgba(32,201,151,.22),rgba(32,201,151,.07));}
+.tog:active{transform:scale(.97);}
+.ad-btn{
+  border:1px solid rgba(32,201,151,.42);border-radius:11px;
+  background:linear-gradient(92deg,rgba(32,201,151,.18),rgba(242,193,78,.10));
+  color:#c9ffe8;font-weight:900;font-size:.68rem;padding:8px 4px;cursor:pointer;letter-spacing:-.3px;white-space:nowrap;
+}
+.ad-btn:active{transform:scale(.99);}
+
+/* ── 아레나 ── */
+.arena{
+  border:1px solid var(--line2);border-radius:18px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(26,21,34,.92),rgba(9,7,13,.96));
+  box-shadow:0 16px 40px -22px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,233,168,.10);
+  position:relative;
+}
+.arena-head{display:flex;align-items:center;gap:6px;padding:8px 10px 6px;flex-wrap:wrap;}
+.tag{
+  font-size:.66rem;font-weight:900;letter-spacing:.1px;padding:4px 8px;border-radius:7px;
+  border:1px solid var(--line2);color:var(--gold2);background:rgba(242,193,78,.10);white-space:nowrap;
+}
+.tag.em{color:#c9ffe8;border-color:rgba(32,201,151,.45);background:rgba(32,201,151,.12);}
+.tag.hot{color:#ffe0c0;border-color:rgba(255,140,60,.5);background:rgba(255,120,40,.16);}
+.rail{margin-left:auto;display:flex;gap:3px;align-items:center;overflow:hidden;}
+.rail .rb{
+  font-size:.62rem;font-weight:900;padding:2px 5px;border-radius:6px;color:#fff;
+  letter-spacing:-.3px;white-space:nowrap;min-width:18px;text-align:center;
+}
+.rail .rb.r{background:linear-gradient(180deg,#d81d46,#8c0f28);}
+.rail .rb.b{background:linear-gradient(180deg,#33283f,#16101d);border:1px solid #443655;}
+.rail .rb.g{background:linear-gradient(180deg,#1bb673,#0a5e3a);}
+.rail .rb.none{background:#2a2333;color:#8d8171;}
+
+.wheel-wrap{
+  position:relative;width:100%;max-width:430px;margin:0 auto;aspect-ratio:1/1;
+  background:radial-gradient(120% 90% at 50% 110%, rgba(242,193,78,.08), transparent 60%);
+}
+#wheel{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.wheel-hud{position:absolute;left:8px;right:8px;top:6px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;}
+.wnum{
+  min-width:46px;height:46px;padding:0 8px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;font-weight:900;letter-spacing:-1px;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,#2b2238,#120e1a);border:1px solid var(--line2);
+  color:#ffe9a8;text-shadow:0 2px 8px rgba(0,0,0,.7);box-shadow:0 6px 16px -8px #000;
+}
+.wnum.r{background:linear-gradient(180deg,#d81d46,#800d24);border-color:rgba(255,160,180,.5);color:#fff;}
+.wnum.b{background:linear-gradient(180deg,#2e2639,#0d0a13);border-color:#4a3c5f;color:#f6efdc;}
+.wnum.g{background:linear-gradient(180deg,#1bb673,#075232);border-color:rgba(160,255,210,.55);color:#fff;}
+.wnum.spin{font-size:1.1rem;color:var(--gold2);}
+.wsub{
+  text-align:right;font-size:.66rem;font-weight:800;color:var(--sub);max-width:56%;
+  line-height:1.35;text-shadow:0 1px 6px #000;
+}
+.wsub b{color:var(--gold2);}
+.banner{
+  position:absolute;left:50%;bottom:6px;transform:translate(-50%,10px);
+  min-width:74%;max-width:96%;padding:6px 10px;border-radius:11px;text-align:center;
+  border:1px solid var(--line2);background:rgba(8,7,12,.94);backdrop-filter:blur(4px);
+  font-size:.72rem;font-weight:800;line-height:1.4;color:var(--text);
+  opacity:0;pointer-events:none;transition:opacity .22s ease, transform .22s ease;
+  box-shadow:0 12px 30px -14px #000;z-index:4;
+}
+.banner.show{opacity:1;transform:translate(-50%,0);}
+.banner.win{border-color:rgba(32,201,151,.62);box-shadow:0 0 26px -6px rgba(32,201,151,.45);}
+.banner.lose{border-color:rgba(255,77,109,.6);box-shadow:0 0 26px -6px rgba(255,77,109,.45);}
+.banner.ko{border-color:rgba(242,193,78,.68);box-shadow:0 0 26px -6px rgba(242,193,78,.55);}
+.banner .big{font-size:.92rem;letter-spacing:-.3px;}
+.banner .amt{color:var(--gold2);font-weight:900;}
+.banner .dn{color:#ff9db2;font-weight:900;}
+.banner .small{font-size:.64rem;opacity:.82;margin-top:1px;}
+
+/* 사다리 */
+.ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:2px 10px 10px;}
+.lad{
+  border:1px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;
+  background:linear-gradient(180deg,#1a1424,#0d0a13);color:#8f8269;
+  font-size:.6rem;font-weight:900;line-height:1.25;transition:all .18s ease;
+}
+.lad i{display:block;font-style:normal;font-size:.78rem;}
+.lad b{display:block;letter-spacing:-.3px;}
+.lad.on{
+  border-color:var(--gold);color:#fff3d0;background:linear-gradient(180deg,rgba(242,193,78,.26),rgba(242,193,78,.06));
+  box-shadow:0 0 18px -6px rgba(242,193,78,.7);
+}
+.lad.next{border-color:rgba(32,201,151,.6);color:#c9ffe8;}
+.lad.done{border-color:rgba(32,201,151,.4);color:#8ee9c6;background:linear-gradient(180deg,rgba(32,201,151,.16),rgba(32,201,151,.04));}
+
+/* ── 패널 공통 ── */
+.panel{
+  border:1px solid var(--line);border-radius:16px;padding:10px;
+  background:linear-gradient(180deg,rgba(23,18,31,.94),rgba(10,8,14,.96));
+  box-shadow:inset 0 1px 0 rgba(255,233,168,.06);
+  display:flex;flex-direction:column;gap:8px;
+}
+.prow{display:flex;align-items:center;gap:7px;}
+.plabel{font-size:.62rem;font-weight:900;letter-spacing:.6px;color:var(--sub);text-transform:uppercase;}
+.hint{margin-left:auto;font-size:.62rem;font-weight:800;color:var(--sub);text-align:right;}
+.hint b{color:var(--gold2);}
+
+/* 칩 */
+.chiprow{display:flex;align-items:center;gap:8px;}
+.betinfo{display:flex;flex-direction:column;line-height:1.1;flex:0 0 auto;}
+.betinfo span{font-size:.5rem;color:var(--sub);font-weight:800;letter-spacing:.6px;}
+.betinfo b{font-size:1rem;color:var(--gold2);font-weight:900;font-variant-numeric:tabular-nums;}
+.chips{display:flex;gap:5px;margin-left:auto;}
+.chipBtn{
+  border-radius:50%;width:36px;height:36px;font-size:.6rem;font-weight:900;cursor:pointer;
+  color:#fff;border:2px dashed rgba(255,255,255,.55);
+  background:radial-gradient(circle at 35% 30%, #8a6a1e, #3a2a06);
+  box-shadow:0 3px 8px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.25);
+  transition:transform .12s ease;font-variant-numeric:tabular-nums;padding:0;
+}
+.chipBtn[data-chip="500"]{background:radial-gradient(circle at 35% 30%,#0e7490,#062633);}
+.chipBtn[data-chip="1000"]{background:radial-gradient(circle at 35% 30%,#b91c1c,#4c0808);}
+.chipBtn[data-chip="5000"]{background:radial-gradient(circle at 35% 30%,#1b8a5a,#073b26);}
+.chipBtn[data-chip="10000"]{background:radial-gradient(circle at 35% 30%,#3b2d6e,#120c26);border-color:var(--gold);color:var(--gold2);}
+.chipBtn.on{transform:translateY(-3px) scale(1.07);box-shadow:0 0 0 2px var(--gold),0 6px 14px rgba(0,0,0,.6);}
+.chipBtn:active{transform:scale(.94);}
+
+.quick{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;}
+.quick button{
+  border:1px solid var(--line);background:linear-gradient(180deg,#1d1628,#120d1a);color:#e3d4ad;
+  border-radius:8px;min-height:30px;font-size:.6rem;font-weight:900;cursor:pointer;letter-spacing:-.2px;padding:0 2px;
+}
+.quick button:active{transform:scale(.95);background:#2b2238;}
+
+/* 보드 */
+.board{
+  display:flex;flex-direction:column;gap:3px;
+  background:linear-gradient(180deg,#100c16,#09070d);
+  border:1px solid rgba(242,193,78,.18);border-radius:12px;padding:5px;
+  box-shadow:inset 0 0 30px rgba(0,0,0,.6);
+  transition:opacity .18s ease;
+}
+.board.locked{opacity:.72;}
+.topline{display:flex;gap:3px;align-items:stretch;}
+.cell{
+  position:relative;border:1px solid rgba(255,255,255,.12);border-radius:5px;
+  background:linear-gradient(180deg,#2a2134,#15101d);color:#f2e8cf;
+  font-weight:900;font-size:clamp(.5rem,2.25vw,.72rem);font-variant-numeric:tabular-nums;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  transition:filter .12s ease,transform .08s ease,box-shadow .15s ease;user-select:none;padding:0;
+}
+.cell:active{transform:scale(.94);}
+.cell.red{background:linear-gradient(180deg,#c2183c,#7a0a24);border-color:rgba(255,150,175,.3);}
+.cell.zero{background:linear-gradient(180deg,#14915a,#064a2c);border-color:rgba(160,255,200,.38);width:24px;flex:0 0 24px;font-size:.6rem;}
+.cell .out{display:flex;align-items:center;justify-content:center;}
+.cell .cb,.wide .cb{
+  position:absolute;right:1px;bottom:1px;font-size:.44rem;font-weight:900;padding:0 2px;border-radius:4px;
+  background:rgba(242,193,78,.95);color:#1a1005;opacity:0;transform:scale(.6);
+  transition:opacity .14s ease,transform .14s ease;line-height:1.3;font-variant-numeric:tabular-nums;
+}
+.cell.betted .cb,.wide.betted .cb{opacity:1;transform:scale(1);}
+.cell.betted,.wide.betted{box-shadow:inset 0 0 0 1px var(--gold),0 0 8px rgba(242,193,78,.35);}
+.cell.golden{
+  box-shadow:inset 0 0 0 2px #ffe36e,0 0 14px rgba(255,214,92,.75);
+  animation:goldpulse .8s ease-in-out infinite alternate;z-index:2;
+}
+@keyframes goldpulse{from{filter:brightness(1);}to{filter:brightness(1.75);}}
+.cell.winner,.wide.winner{
+  box-shadow:0 0 0 2px #fff,0 0 20px rgba(255,255,255,.9);z-index:3;
+  animation:winPulse .5s ease-in-out 3 alternate;
+}
+@keyframes winPulse{from{filter:brightness(1);}to{filter:brightness(1.8);}}
+
+.nums{flex:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:3px;min-height:96px;}
+.colbets{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:3px;flex:0 0 30px;}
+.dozbets{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;}
+.evenbets{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;}
+.wide{
+  position:relative;border:1px solid rgba(255,255,255,.13);border-radius:5px;
+  background:linear-gradient(180deg,#211a2c,#120d1a);color:#efe3c4;font-weight:900;
+  font-size:clamp(.46rem,2vw,.62rem);letter-spacing:.3px;cursor:pointer;min-height:27px;
+  display:flex;align-items:center;justify-content:center;transition:filter .12s ease,transform .08s ease,box-shadow .15s ease;
+  user-select:none;padding:0 2px;text-align:center;line-height:1.1;
+}
+.wide:active{transform:scale(.95);}
+.wide.red{background:linear-gradient(180deg,#b0143a,#6a0820);}
+.wide.black{background:linear-gradient(180deg,#221a2d,#0d0914);}
+.wide.redDot::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;background:#e11d48;box-shadow:0 0 6px rgba(225,29,72,.9);}
+.wide.blackDot::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;background:#0b0616;border:1px solid #6b5a8f;}
+
+/* 액션 */
+.action-wrap{display:flex;flex-direction:column;gap:6px;}
+.spin{
+  width:100%;min-height:54px;border:0;border-radius:15px;padding:12px 10px;cursor:pointer;
+  font-size:1rem;font-weight:900;letter-spacing:-.4px;color:#211603;
+  background:linear-gradient(92deg,#fff0b8,#f2c14e 46%,#e0a02a);
+  box-shadow:0 12px 28px -14px rgba(242,193,78,.9),inset 0 1px 0 rgba(255,255,255,.65);
+  transition:transform .1s ease,filter .15s ease;
+}
+.spin:active{transform:scale(.985);}
+.spin:disabled{filter:grayscale(.6) brightness(.7);cursor:not-allowed;}
+.spin.challenge{background:linear-gradient(92deg,#ffd9a0,#ff8a3d 50%,#ffb347);color:#2a1200;}
+.spin small{display:block;font-size:.63rem;font-weight:800;opacity:.78;margin-top:2px;letter-spacing:0;}
+
+.decision{display:none;flex-direction:column;gap:6px;border:1px solid var(--gold);border-radius:15px;padding:9px;background:linear-gradient(180deg,rgba(242,193,78,.13),rgba(242,193,78,.03));}
+.decision.show{display:flex;}
+.potline{text-align:center;font-size:.72rem;font-weight:900;color:#ffe9a8;}
+.potline b{font-size:1.25rem;letter-spacing:-.6px;font-variant-numeric:tabular-nums;}
+.dbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.dbtns button{
+  border-radius:12px;padding:11px 6px;cursor:pointer;font-size:.86rem;font-weight:900;letter-spacing:-.3px;border:0;
+}
+.dbtns button small{display:block;font-size:.58rem;font-weight:800;opacity:.8;margin-top:2px;}
+.dbtns .cash{background:linear-gradient(92deg,#7dffcf,#20c997);color:#03251a;}
+.dbtns .triple{background:linear-gradient(92deg,#ffd88a,#ff9a3d);color:#2b1500;}
+.dbtns button:active{transform:scale(.98);}
+
+/* 전적 */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.stat{border:1px solid var(--line);border-radius:11px;padding:7px 8px;background:rgba(12,9,17,.85);min-width:0;}
+.stat .k{font-size:.55rem;font-weight:900;color:var(--sub);letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v{font-size:.84rem;font-weight:900;color:#f4ecd6;letter-spacing:-.4px;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.up{color:var(--emerald);} .stat .v.dn{color:var(--crimson);} .stat .v.gd{color:var(--gold2);}
+
+.recent{display:flex;flex-direction:column;gap:4px;}
+.rrow{display:flex;align-items:center;gap:6px;font-size:.68rem;font-weight:800;color:#d6c9aa;border-bottom:1px dashed rgba(242,193,78,.13);padding:3px 0;}
+.rrow:last-child{border-bottom:0;}
+.rn{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:900;color:#fff;flex:0 0 auto;}
+.rn.r{background:linear-gradient(180deg,#d81d46,#8c0f28);}
+.rn.b{background:linear-gradient(180deg,#33283f,#16101d);border:1px solid #443655;}
+.rn.g{background:linear-gradient(180deg,#1bb673,#0a5e3a);}
+.rt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rv{flex:0 0 auto;font-weight:900;font-variant-numeric:tabular-nums;}
+.rv.up{color:var(--emerald);} .rv.dn{color:#ff8fa5;}
+.rempty{font-size:.66rem;color:var(--sub);text-align:center;padding:6px 0;}
+.foot{text-align:center;font-size:.6rem;color:#5a4f40;line-height:1.6;padding-top:2px;}
+
+/* ── 모달 ── */
+.modal{
+  position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+  background:rgba(3,2,6,.8);backdrop-filter:blur(3px);padding:14px;
+}
+.modal.show{display:flex;}
+.sheet{
+  width:100%;max-width:440px;max-height:86vh;overflow-y:auto;border-radius:18px;
+  border:1px solid var(--line2);background:linear-gradient(180deg,#181320,#0a080f);
+  box-shadow:0 30px 70px -30px #000;padding:16px;
+}
+.sheet h2{font-size:1rem;font-weight:900;letter-spacing:-.4px;margin-bottom:4px;color:#fff;}
+.sheet p{font-size:.72rem;color:var(--sub);line-height:1.6;margin-bottom:8px;}
+.sheet h3{font-size:.78rem;font-weight:900;color:var(--gold2);margin:12px 0 5px;letter-spacing:-.2px;}
+.sheet ul{margin:0 0 8px 15px;}
+.sheet li{font-size:.71rem;color:#cfc0a0;line-height:1.62;margin-bottom:3px;}
+.sheet li b{color:#fff;}
+.sheet .kv{display:flex;justify-content:space-between;gap:8px;font-size:.71rem;padding:5px 0;border-bottom:1px dashed rgba(242,193,78,.16);color:#cfc0a0;}
+.sheet .kv b{color:var(--gold2);font-weight:900;text-align:right;}
+.sheet .kv:last-child{border-bottom:0;}
+.sheet .close{
+  width:100%;margin-top:12px;border:1px solid var(--line2);border-radius:12px;padding:11px;cursor:pointer;
+  background:linear-gradient(180deg,#261d33,#120d1a);color:#fff3d2;font-weight:900;font-size:.82rem;
+}
+.sheet .close:disabled{opacity:.45;cursor:not-allowed;}
+.ad-box{text-align:center;}
+.ad-visual{
+  height:104px;border-radius:14px;border:1px solid var(--line2);margin:10px 0 12px;
+  background:radial-gradient(circle at 50% 45%, rgba(242,193,78,.28), rgba(32,201,151,.16) 45%, #0a0810 78%);
+  display:flex;align-items:center;justify-content:center;font-size:2rem;letter-spacing:4px;
+  animation:adpulse 1.4s ease-in-out infinite;
+}
+@keyframes adpulse{0%,100%{opacity:.62;}50%{opacity:1;}}
+.ad-count{font-size:.78rem;font-weight:900;color:var(--gold2);margin-bottom:10px;}
+.rescue-amt{font-size:1.5rem;font-weight:900;color:var(--gold2);text-align:center;margin:6px 0 10px;letter-spacing:-.8px;}
+
+/* 잭팟 휠 모달 */
+.jp-sheet{text-align:center;}
+#jpCanvas{width:100%;max-width:280px;aspect-ratio:1/1;display:block;margin:8px auto 4px;}
+.jp-result{font-size:.9rem;font-weight:900;color:var(--gold2);min-height:24px;margin-bottom:4px;}
+.jp-result b{color:#fff;}
+.jp-potline{font-size:.7rem;color:var(--sub);font-weight:800;}
+.jp-potline b{color:var(--gold2);font-size:.86rem;}
+
+/* 컨페티 */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden;}
+#confetti .cf{position:absolute;top:-24px;animation:cfFall 2.4s ease-in forwards;font-style:normal;}
+@keyframes cfFall{
+  0%{transform:translateY(0) rotate(0deg);opacity:1;}
+  100%{transform:translateY(110vh) rotate(520deg);opacity:.15;}
+}
+
+@media (max-width:400px){
+  .app{padding:9px 9px 26px;gap:9px;}
+  .topbar{gap:5px;}
+  .wallet{padding:5px 8px;font-size:.76rem;}
+  .brand{font-size:.68rem;letter-spacing:-.6px;}
+  .cell{min-height:0;}
+  .nums{min-height:88px;}
+  .spin{font-size:.93rem;padding:11px 8px;}
+  .stat .v{font-size:.78rem;}
+  .chipBtn{width:33px;height:33px;font-size:.56rem;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 상단 -->
+  <div class="topbar">
+    <a class="home-link" href="../index.html">🏠 로비</a>
+    <div class="brand">🎡 GOLDEN ROULETTE TRIPLE UP</div>
+    <button class="icon-btn" id="soundBtn" title="음소거">🔊</button>
+    <button class="icon-btn" id="rulesBtn" title="배당·규칙">📖</button>
+    <div class="wallet" id="walletBox">🪙 <span id="bal">10,000</span></div>
+  </div>
+
+  <div class="togrow">
+    <button class="tog" id="turboBtn">⏩ 터보 <span id="turboLab">OFF</span></button>
+    <button class="tog" id="autoBtn">🔁 AUTO 10 <span id="autoLab">OFF</span></button>
+    <button class="ad-btn" id="adBtn">📺 무료 칩 +5,000</button>
+  </div>
+
+  <!-- 아레나 -->
+  <section class="arena">
+    <div class="arena-head">
+      <span class="tag" id="phaseTag">🎡 골든 룰렛</span>
+      <span class="tag hot" id="potTag">💰 팟 –</span>
+      <span class="tag em" id="goldTag" style="display:none;">🔥 골든 11</span>
+      <div class="rail" id="rail"></div>
+    </div>
+    <div class="wheel-wrap" id="wheelWrap">
+      <canvas id="wheel"></canvas>
+      <div class="wheel-hud">
+        <div class="wnum" id="wnum">–</div>
+        <div class="wsub" id="wsub">칩을 올리고 <b>스핀</b></div>
+      </div>
+      <div class="banner" id="banner"></div>
+    </div>
+    <div class="ladder" id="ladder">
+      <div class="lad" data-s="0"><i>💰</i><b>캐시아웃</b></div>
+      <div class="lad" data-s="1"><i>🔥</i><b>×3</b></div>
+      <div class="lad" data-s="2"><i>🔥</i><b>×9</b></div>
+      <div class="lad" data-s="3"><i>🔥</i><b>×27</b></div>
+      <div class="lad" data-s="4"><i>👑</i><b>×81</b></div>
+    </div>
+  </section>
+
+  <!-- 베팅 패널 -->
+  <section class="panel" id="betPanel">
+    <div class="chiprow">
+      <div class="betinfo"><span>총 베팅</span><b id="totalBet">0</b></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="quick" id="quick">
+      <button data-q="half">½ 절반</button>
+      <button data-q="double">2X</button>
+      <button data-q="allin">ALL IN</button>
+      <button data-q="undo">↩ 취소</button>
+      <button data-q="clear">↺ 초기화</button>
+      <button data-q="rebet">↩ 재베팅</button>
+    </div>
+    <div class="board" id="board">
+      <div class="topline">
+        <button class="cell zero" data-bet="S0"><span class="out">0</span><span class="cb"></span></button>
+        <div class="nums" id="nums"></div>
+        <div class="colbets" id="colbets"></div>
+      </div>
+      <div class="dozbets" id="dozbets"></div>
+      <div class="evenbets" id="evenbets"></div>
+    </div>
+  </section>
+
+  <!-- 액션 / 트리플 업 결정 -->
+  <div class="action-wrap">
+    <button class="spin" id="spinBtn">🎡 스핀 시작<small>베팅을 올려주세요</small></button>
+    <div class="decision" id="decisionBar">
+      <div class="potline">💰 팟 <b id="potVal">0</b> 칩</div>
+      <div class="dbtns">
+        <button class="cash" id="cashBtn">💰 캐시아웃</button>
+        <button class="triple" id="tripleBtn">🔥 트리플 업 도전!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 전적 -->
+  <section class="panel">
+    <div class="prow">
+      <span class="plabel">실시간 전적</span>
+      <span class="hint" id="streakHint">연속 적중 0</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">총 라운드</div><div class="v" id="stRounds">0</div></div>
+      <div class="stat"><div class="k">적중</div><div class="v up" id="stHits">0</div></div>
+      <div class="stat"><div class="k">승률</div><div class="v" id="stRate">–</div></div>
+      <div class="stat"><div class="k">순손익</div><div class="v" id="stNet">0</div></div>
+      <div class="stat"><div class="k">최고 배수</div><div class="v gd" id="stBestMult">–</div></div>
+      <div class="stat"><div class="k">최대 당첨</div><div class="v gd" id="stBestWin">–</div></div>
+      <div class="stat"><div class="k">🔥 최고 트리플 업</div><div class="v gd" id="stBestChain">0</div></div>
+      <div class="stat"><div class="k">🌟 잭팟 휠</div><div class="v gd" id="stJackpots">0</div></div>
+      <div class="stat"><div class="k">최고 연속 적중</div><div class="v" id="stBestStreak">0</div></div>
+    </div>
+    <div class="prow" style="margin-top:2px;">
+      <span class="plabel">최근 라운드</span>
+      <span class="hint">최근 12판 · localStorage</span>
+    </div>
+    <div class="recent" id="recentList"></div>
+  </section>
+
+  <div class="foot">
+    유러피언 37칸(0~36) · 베팅 존 RTP 96.3243% · 트리플 업 단계·잭팟 휠 RTP 96.3243% 동일<br>
+    11 골든 넘버 ×3 → ×9 → ×27 → ×81 · 0 = 골든 잭팟 휠 · Powered by RoyMing-Lab
+  </div>
+</div>
+
+<!-- 규칙/배당 모달 -->
+<div class="modal" id="rulesModal">
+  <div class="sheet">
+    <h2>🎡 골든 룰렛 트리플 업 · 규칙 &amp; 배당</h2>
+    <p>유러피언 37칸(0~36) 황금 룰렛입니다. 칩을 베팅 존에 올리고 스핀하세요. 적중하면 즉시 캐시아웃하거나, <b>트리플 업</b>으로 획득금을 3배씩 키울 수 있습니다.</p>
+
+    <h3>🎯 베팅 존 · 배당 (전 존 RTP 96.3243%)</h3>
+    <div class="kv"><span>레드 / 블랙 · 홀 / 짝 · 1-18 / 19-36</span><b>18/37 × 1.98 = 96.3243%</b></div>
+    <div class="kv"><span>1st / 2nd / 3rd 더즌 · 컬럼 1~3</span><b>12/37 × 2.97 = 96.3243%</b></div>
+    <div class="kv"><span>스트레이트 업 0~36</span><b>1/37 × 35.64 = 96.3243%</b></div>
+    <div class="kv"><span>하우스 엣지</span><b>3.6757% (= 36/37 × 0.99)</b></div>
+
+    <h3>🔥 트리플 업 (Triple Up) 체인</h3>
+    <p>1차 베팅이 적중하면 <b>획득금 전액(팟)</b>이 공용 지갑에 먼저 입금됩니다. 여기서 <b>💰 캐시아웃</b>을 누르면 그대로 종료, <b>🔥 트리플 업 도전</b>을 누르면 팟 전액을 걸고 한 번 더 스핀합니다.</p>
+    <div class="kv"><span>도전 스핀 · 골든 넘버</span><b>1~36 중 무작위 11개 (적중 시 팟 ×3)</b></div>
+    <div class="kv"><span>0 · 골든 포켓</span><b>🌟 골든 잭팟 휠 진입 (팟 × 룰렛 배수)</b></div>
+    <div class="kv"><span>그 외 25개 숫자</span><b>팟 소멸</b></div>
+    <div class="kv"><span>연속 도전 상한</span><b>×3 → ×9 → ×27 → ×81 (4연속 성공 시 자동 캐시아웃)</b></div>
+    <div class="kv"><span>단계 RTP</span><b>(11×3 + 66/25) ÷ 37 = 96.3243%</b></div>
+
+    <h3>🌟 골든 잭팟 휠 (25칸)</h3>
+    <div class="kv"><span>×1</span><b>15칸</b></div>
+    <div class="kv"><span>×2</span><b>5칸</b></div>
+    <div class="kv"><span>×3</span><b>2칸</b></div>
+    <div class="kv"><span>×5 / ×10 / ×20</span><b>각 1칸</b></div>
+    <div class="kv"><span>잭팟 휠 평균 배수</span><b>66 ÷ 25 = 2.64배 · RTP 96.3243%</b></div>
+    <p>어느 결정 시점에서 캐시아웃하든 도전하든, 그 시점에 걸린 금액 기준 기대 회수율은 항상 <b>96.3243%</b>입니다(100%를 넘는 착취 구간 없음).</p>
+
+    <h3>🎮 조작</h3>
+    <ul>
+      <li><b>Space</b> — 스핀 시작 / 캐시아웃 / 트리플 업 스핀 (모달 열림 시 동작 안 함)</li>
+      <li><b>1</b> 캐시아웃 · <b>2</b> 트리플 업 도전 · <b>T</b> 터보 · <b>⏩ 터보</b> · <b>🔁 AUTO 10</b>(중단 가능)</li>
+      <li>칩 <b>100 · 500 · 1K · 5K · 10K</b> + ½ · 2X · ALL IN · ↩취소 · ↺초기화 · ↩재베팅</li>
+      <li>잔액 <b>100칩 미만</b>이면 긴급 구호금 <b>+2,000칩</b> · <b>📺 무료 칩 +5,000</b>(5초 보상형 광고)</li>
+    </ul>
+    <button class="close" data-close="rulesModal">닫기</button>
+  </div>
+</div>
+
+<!-- 광고 모달 -->
+<div class="modal" id="adModal">
+  <div class="sheet ad-box">
+    <h2>📺 보상형 광고</h2>
+    <p>광고를 끝까지 보면 <b>+5,000칩</b>이 지급됩니다.</p>
+    <div class="ad-visual">🎡🪙🎡</div>
+    <div class="ad-count" id="adCount">5초 후 지급…</div>
+    <button class="close" data-close="adModal" id="adClose">광고 건너뛰기 (미지급)</button>
+  </div>
+</div>
+
+<!-- 긴급 구호금 -->
+<div class="modal" id="rescueModal">
+  <div class="sheet ad-box">
+    <h2>🚨 파산 구호금</h2>
+    <p>잔액이 100칩 미만입니다. <b>긴급 구호금 +2,000칩</b>으로 계속 플레이할 수 있어요.</p>
+    <div class="rescue-amt">+2,000 칩</div>
+    <button class="close" id="rescueBtn" style="background:linear-gradient(92deg,#ffe9a8,#f2c14e);color:#241a00;border:0;font-weight:900;">구호금 받기</button>
+  </div>
+</div>
+
+<!-- 골든 잭팟 휠 모달 -->
+<div class="modal" id="jpModal">
+  <div class="sheet jp-sheet">
+    <h2>🌟 골든 잭팟 휠</h2>
+    <p class="jp-potline">0 골든 포켓 적중! 팟 <b id="jpPot">0</b> 칩에 룰렛 배수가 곱해집니다</p>
+    <canvas id="jpCanvas"></canvas>
+    <div class="jp-result" id="jpResult">회전 중…</div>
+    <button class="close" id="jpClose" disabled>확인</button>
+  </div>
+</div>
+
+<div id="confetti"></div>
+
+<script src="../shared/wallet.js"></script>
+<script>
+(function () {
+'use strict';
+
+/* ===== CORE_START ===== */
+/* 순수 계산 코어 — DOM/월렛 의존 없음 (교차 검증 스크립트가 그대로 추출해 실행) */
+var CORE = (function () {
+    'use strict';
+    var WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+    var REDS = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+    var PAY = { even: 1.98, dozen: 2.97, column: 2.97, straight: 35.64 };
+    var GOLDEN_COUNT = 11;
+    var TRIPLE_MULT = 3;
+    var MAX_STAGE = 4;
+    /* 25칸 잭팟 휠: ×1 15칸 · ×2 5칸 · ×3 2칸 · ×5/×10/×20 각 1칸 → 합 66 (평균 2.64) */
+    var JACKPOT_WHEEL = [1, 2, 1, 1, 3, 1, 2, 1, 1, 5, 1, 2, 1, 1, 3, 1, 2, 1, 10, 1, 2, 1, 1, 1, 20];
+    var ZONES = ['RED', 'BLACK', 'ODD', 'EVEN', 'LOW', 'HIGH', 'DOZ1', 'DOZ2', 'DOZ3', 'COL1', 'COL2', 'COL3'];
+
+    function isRed(n) { return REDS.indexOf(n) >= 0; }
+
+    function zoneMult(id) {
+        if (id.charAt(0) === 'S') return PAY.straight;
+        if (id === 'DOZ1' || id === 'DOZ2' || id === 'DOZ3' ||
+            id === 'COL1' || id === 'COL2' || id === 'COL3') return PAY.dozen;
+        return PAY.even;
+    }
+
+    function zoneHit(id, n) {
+        if (id.charAt(0) === 'S') return Number(id.slice(1)) === n;
+        switch (id) {
+            case 'RED': return isRed(n);
+            case 'BLACK': return n !== 0 && !isRed(n);
+            case 'ODD': return n !== 0 && (n % 2) === 1;
+            case 'EVEN': return n !== 0 && (n % 2) === 0;
+            case 'LOW': return n >= 1 && n <= 18;
+            case 'HIGH': return n >= 19 && n <= 36;
+            case 'DOZ1': return n >= 1 && n <= 12;
+            case 'DOZ2': return n >= 13 && n <= 24;
+            case 'DOZ3': return n >= 25 && n <= 36;
+            case 'COL1': return n > 0 && (n % 3) === 1;
+            case 'COL2': return n > 0 && (n % 3) === 2;
+            case 'COL3': return n > 0 && (n % 3) === 0;
+        }
+        return false;
+    }
+
+    function payoutOf(id, amount) {
+        return Math.floor(amount * zoneMult(id) + 1e-9);
+    }
+
+    /* bets: {zoneId: amount} → 적중한 모든 존의 지급 합(각 존 1칩 내림) */
+    function baseReturn(bets, n) {
+        var total = 0;
+        for (var id in bets) {
+            if (!Object.prototype.hasOwnProperty.call(bets, id)) continue;
+            var amt = Math.floor(Number(bets[id]) || 0);
+            if (amt <= 0) continue;
+            if (zoneHit(id, n)) total += payoutOf(id, amt);
+        }
+        return total;
+    }
+
+    /* 골든 넘버 11개 (1~36 중복 없이) — 부분 Fisher-Yates. rnd: () => [0,1) */
+    function drawGolden(rnd) {
+        var pool = [];
+        for (var i = 1; i <= 36; i++) pool.push(i);
+        for (var k = 0; k < GOLDEN_COUNT; k++) {
+            var j = k + Math.floor(rnd() * (36 - k));
+            if (j >= 36) j = 35;
+            if (j < k) j = k;
+            var tmp = pool[k]; pool[k] = pool[j]; pool[j] = tmp;
+        }
+        var out = pool.slice(0, GOLDEN_COUNT);
+        out.sort(function (a, b) { return a - b; });
+        return out;
+    }
+
+    function inGolden(golden, n) {
+        for (var i = 0; i < golden.length; i++) if (golden[i] === n) return true;
+        return false;
+    }
+
+    /* 트리플 업 스핀 결과: 'golden'(0 → 잭팟 휠) | 'hit'(골든 넘버 ×3) | 'miss' */
+    function tripleOutcome(n, golden) {
+        if (n === 0) return 'golden';
+        if (inGolden(golden, n)) return 'hit';
+        return 'miss';
+    }
+
+    function jackpotAt(idx) {
+        var len = JACKPOT_WHEEL.length;
+        return JACKPOT_WHEEL[((idx % len) + len) % len];
+    }
+
+    function jackpotAvg() {
+        var s = 0;
+        for (var i = 0; i < JACKPOT_WHEEL.length; i++) s += JACKPOT_WHEEL[i];
+        return s / JACKPOT_WHEEL.length;
+    }
+
+    /* 트리플 업 단계 RTP = (골든 개수 × 3 + 잭팟 휠 평균) / 37 */
+    function stageRtp() { return (GOLDEN_COUNT * TRIPLE_MULT + jackpotAvg()) / 37; }
+
+    /* 베팅 존 RTP (37칸 전수) */
+    function zoneRtp(id) {
+        var w = 0;
+        for (var n = 0; n < 37; n++) if (zoneHit(id, n)) w += zoneMult(id);
+        return w / 37;
+    }
+
+    return {
+        WHEEL: WHEEL, REDS: REDS, PAY: PAY, GOLDEN_COUNT: GOLDEN_COUNT, TRIPLE_MULT: TRIPLE_MULT,
+        MAX_STAGE: MAX_STAGE, JACKPOT_WHEEL: JACKPOT_WHEEL, ZONES: ZONES,
+        isRed: isRed, zoneMult: zoneMult, zoneHit: zoneHit, payoutOf: payoutOf, baseReturn: baseReturn,
+        drawGolden: drawGolden, inGolden: inGolden, tripleOutcome: tripleOutcome,
+        jackpotAt: jackpotAt, jackpotAvg: jackpotAvg, stageRtp: stageRtp, zoneRtp: zoneRtp
+    };
+})();
+/* ===== CORE_END ===== */
+
+/* ─────────────────────────── 상수 / 상태 ─────────────────────────── */
+var MIN_BET = 100, RESCUE_LINE = 100;
+var PRESETS = [100, 500, 1000, 5000, 10000];
+var STORE_KEY = 'gr3u_state_v1';
+var TAU = Math.PI * 2;
+var SLICE = TAU / 37;
+
+/* 휠 지오메트리 (520 기준 좌표) */
+var WHEEL_SIZE = 520, WC = 260, OUTER_R = 250, NUM_R = 204, INNER_R = 136, HUB_R = 42, TRACK_R = 221, POCKET_R = 181;
+
+function $(id) { return document.getElementById(id); }
+function fmt(n) { return Math.max(0, Math.floor(Number(n) || 0)).toLocaleString('en-US'); }
+function fmtK(n) { return n >= 1000 ? (n / 1000) + 'K' : String(n); }
+
+var S = {
+    balance: 10000,
+    chip: 100,
+    bets: {},
+    roundBets: null,
+    lastBets: null,
+    undo: [],
+    totalBet: 0,
+    lastSpot: 'RED',
+    phase: 'idle',          // idle | spinning | decision | challenge | jackpot | result
+    spinKind: 'base',       // base | triple
+    turbo: false,
+    muted: false,
+    autoOn: false,
+    autoLeft: 0,
+    number: null,
+    pocket: -1,
+    pot: 0,
+    stage: 0,
+    golden: [],
+    jackpotMult: 0,
+    jpPayout: 0,
+    roundStake: 0,
+    roundCredits: 0,
+    roundDebits: 0,
+    hit: false,
+    streak: 0,
+    timer: 0,
+    stats: {
+        rounds: 0, hits: 0, net: 0, bestMult: 0, bestWin: 0,
+        bestChain: 0, jackpots: 0, bestStreak: 0, ads: 0, rescue: 0
+    },
+    recent: []
+};
+
+/* ─────────────────────────── 사운드 ─────────────────────────── */
+var Sound = (function () {
+    var ac = null;
+
+    function ctx() {
+        if (S.muted) return null;
+        try {
+            if (!ac) {
+                var C = window.AudioContext || window.webkitAudioContext;
+                if (!C) return null;
+                ac = new C();
+            }
+            if (ac.state === 'suspended') ac.resume();
+            return ac;
+        } catch (e) { return null; }
+    }
+
+    function tone(freq, dur, type, vol, slideTo, delay) {
+        var c = ctx();
+        if (!c) return;
+        try {
+            var t0 = c.currentTime + (delay || 0);
+            var o = c.createOscillator(), g = c.createGain();
+            o.type = type || 'sine';
+            o.frequency.setValueAtTime(freq, t0);
+            if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(24, slideTo), t0 + dur);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(vol || 0.06, t0 + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            o.connect(g); g.connect(c.destination);
+            o.start(t0); o.stop(t0 + dur + 0.04);
+        } catch (e) { /* ignore */ }
+    }
+
+    function noise(dur, vol, hp, delay) {
+        var c = ctx();
+        if (!c) return;
+        try {
+            var t0 = c.currentTime + (delay || 0);
+            var len = Math.floor(c.sampleRate * dur);
+            var buf = c.createBuffer(1, len, c.sampleRate);
+            var data = buf.getChannelData(0);
+            for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+            var src = c.createBufferSource(); src.buffer = buf;
+            var f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp || 400;
+            var g = c.createGain(); g.gain.value = vol || 0.12;
+            src.connect(f); f.connect(g); g.connect(c.destination);
+            src.start(t0);
+        } catch (e) { /* ignore */ }
+    }
+
+    return {
+        click: function () { tone(860, 0.03, 'square', 0.03); },
+        chip: function () { tone(760, 0.05, 'square', 0.045, 540); tone(1120, 0.06, 'square', 0.03, 1120, 0.03); },
+        spin: function () { noise(0.5, 0.05, 900); tone(160, 0.5, 'sawtooth', 0.035, 520); },
+        tick: function () { tone(1250, 0.022, 'square', 0.032, 950); },
+        ballDrop: function () { noise(0.1, 0.09, 500); tone(210, 0.09, 'triangle', 0.06, 130); },
+        stop: function () { tone(420, 0.14, 'triangle', 0.07, 300); },
+        riser: function () {
+            tone(240, 0.5, 'sawtooth', 0.05, 960);
+            tone(360, 0.5, 'triangle', 0.04, 1440, 0.06);
+        },
+        win: function () {
+            var seq = [0, 4, 7, 12];
+            for (var i = 0; i < seq.length; i++) tone(523.25 * Math.pow(2, seq[i] / 12), 0.2, 'triangle', 0.07, null, i * 0.07);
+        },
+        cash: function () {
+            tone(880, 0.1, 'triangle', 0.085, 880);
+            tone(1175, 0.12, 'triangle', 0.075, 1175, 0.08);
+            tone(1568, 0.18, 'triangle', 0.07, 1568, 0.16);
+        },
+        bigwin: function () {
+            var seq = [0, 4, 7, 12, 16, 19];
+            for (var i = 0; i < seq.length; i++) tone(523.25 * Math.pow(2, seq[i] / 12), 0.26, 'sine', 0.075, null, i * 0.085);
+            noise(0.3, 0.08, 1400, 0.1);
+        },
+        jackpot: function () {
+            var notes = [392, 523.25, 659.25, 783.99, 1046.5, 1318.5, 1568, 1975.5];
+            for (var i = 0; i < notes.length; i++) tone(notes[i], 0.3, 'sine', 0.075, null, i * 0.09);
+            noise(0.45, 0.1, 1200, 0.25);
+        },
+        lose: function () {
+            tone(330, 0.16, 'triangle', 0.06, 196);
+            tone(220, 0.22, 'triangle', 0.05, 120, 0.12);
+        },
+        bust: function () {
+            tone(260, 0.26, 'sawtooth', 0.06, 70);
+            noise(0.24, 0.12, 300);
+        },
+        coin: function () {
+            tone(1046, 0.07, 'square', 0.055, 1046);
+            tone(1568, 0.12, 'square', 0.05, 1568, 0.06);
+        },
+        rescue: function () {
+            tone(392, 0.16, 'triangle', 0.075, 523);
+            tone(523, 0.22, 'triangle', 0.075, 784, 0.14);
+        }
+    };
+})();
+
+/* ─────────────────────────── 캔버스 / 휠 ─────────────────────────── */
+var cv = $('wheel'), g = null;
+var DPR = Math.min(2, window.devicePixelRatio || 1);
+var wheelCanvas = document.createElement('canvas');
+wheelCanvas.width = WHEEL_SIZE;
+wheelCanvas.height = WHEEL_SIZE;
+
+function buildWheelCanvas() {
+    var wg = wheelCanvas.getContext('2d');
+    wg.setTransform(1, 0, 0, 1, 0, 0);
+    wg.clearRect(0, 0, WHEEL_SIZE, WHEEL_SIZE);
+    wg.translate(WC, WC);
+
+    /* 바깥 림 (블랙·로열 골드 메탈) */
+    var rim = wg.createRadialGradient(0, 0, OUTER_R - 44, 0, 0, OUTER_R);
+    rim.addColorStop(0, '#2b2214');
+    rim.addColorStop(0.55, '#4d3c1c');
+    rim.addColorStop(0.82, '#1b1509');
+    rim.addColorStop(1, '#050403');
+    wg.beginPath();
+    wg.arc(0, 0, OUTER_R, 0, TAU);
+    wg.fillStyle = rim;
+    wg.fill();
+
+    /* 골드 네온 링 */
+    wg.beginPath();
+    wg.arc(0, 0, OUTER_R - 2, 0, TAU);
+    wg.strokeStyle = '#f2c14e';
+    wg.lineWidth = 4;
+    wg.shadowColor = 'rgba(242,193,78,0.95)';
+    wg.shadowBlur = 20;
+    wg.stroke();
+    wg.shadowBlur = 0;
+
+    /* 볼 트랙 */
+    var track = wg.createRadialGradient(0, 0, NUM_R, 0, 0, OUTER_R - 8);
+    track.addColorStop(0, '#141009');
+    track.addColorStop(0.6, '#070605');
+    track.addColorStop(1, '#17130b');
+    wg.beginPath();
+    wg.arc(0, 0, OUTER_R - 8, 0, TAU);
+    wg.arc(0, 0, NUM_R + 6, 0, TAU, true);
+    wg.fillStyle = track;
+    wg.fill();
+
+    wg.beginPath();
+    wg.arc(0, 0, TRACK_R, 0, TAU);
+    wg.strokeStyle = 'rgba(242,193,78,0.18)';
+    wg.lineWidth = 1.5;
+    wg.stroke();
+
+    /* 포켓 37칸 */
+    for (var i = 0; i < 37; i++) {
+        var ang = i * SLICE;
+        var num = CORE.WHEEL[i];
+        var red = CORE.isRed(num);
+        wg.beginPath();
+        wg.moveTo(0, 0);
+        wg.arc(0, 0, NUM_R, ang, ang + SLICE);
+        wg.closePath();
+        var grad = wg.createRadialGradient(0, 0, INNER_R, 0, 0, NUM_R);
+        if (num === 0) {
+            grad.addColorStop(0, '#074a2a');
+            grad.addColorStop(1, '#17b06a');
+        } else if (red) {
+            grad.addColorStop(0, '#7c0d24');
+            grad.addColorStop(1, '#d41a44');
+        } else {
+            grad.addColorStop(0, '#161009');
+            grad.addColorStop(1, '#2e2315');
+        }
+        wg.fillStyle = grad;
+        wg.fill();
+
+        /* 프렛(구분 금속) */
+        wg.beginPath();
+        wg.moveTo(Math.cos(ang) * (INNER_R - 4), Math.sin(ang) * (INNER_R - 4));
+        wg.lineTo(Math.cos(ang) * (NUM_R + 3), Math.sin(ang) * (NUM_R + 3));
+        wg.strokeStyle = 'rgba(242,193,78,0.72)';
+        wg.lineWidth = 2;
+        wg.stroke();
+
+        /* 숫자 */
+        wg.save();
+        wg.rotate(ang + SLICE / 2);
+        wg.fillStyle = '#fff7e0';
+        wg.font = 'bold 23px -apple-system,"Segoe UI",Roboto,sans-serif';
+        wg.textAlign = 'center';
+        wg.textBaseline = 'middle';
+        wg.shadowColor = 'rgba(0,0,0,0.9)';
+        wg.shadowBlur = 5;
+        wg.fillText(String(num), (NUM_R + INNER_R) / 2 + 6, 0);
+        wg.restore();
+    }
+
+    /* 안쪽 원판 */
+    wg.beginPath();
+    wg.arc(0, 0, INNER_R, 0, TAU);
+    var inner = wg.createRadialGradient(0, 0, HUB_R, 0, 0, INNER_R);
+    inner.addColorStop(0, '#2a2114');
+    inner.addColorStop(1, '#0b0805');
+    wg.fillStyle = inner;
+    wg.fill();
+    wg.strokeStyle = '#f2c14e';
+    wg.lineWidth = 3;
+    wg.shadowColor = 'rgba(242,193,78,0.8)';
+    wg.shadowBlur = 14;
+    wg.stroke();
+    wg.shadowBlur = 0;
+
+    /* 안쪽 장식 링 */
+    wg.beginPath();
+    wg.arc(0, 0, (INNER_R + HUB_R) / 2, 0, TAU);
+    wg.strokeStyle = 'rgba(32,201,151,0.35)';
+    wg.lineWidth = 2;
+    wg.setLineDash([7, 9]);
+    wg.stroke();
+    wg.setLineDash([]);
+
+    /* 허브 */
+    var hub = wg.createRadialGradient(-16, -20, 6, 0, 0, HUB_R);
+    hub.addColorStop(0, '#fff8dc');
+    hub.addColorStop(0.35, '#f2c14e');
+    hub.addColorStop(0.75, '#b07f1a');
+    hub.addColorStop(1, '#4a3006');
+    wg.beginPath();
+    wg.arc(0, 0, HUB_R, 0, TAU);
+    wg.fillStyle = hub;
+    wg.fill();
+    wg.strokeStyle = '#ffe89a';
+    wg.lineWidth = 2;
+    wg.stroke();
+
+    /* 허브 로고 */
+    wg.save();
+    wg.font = '900 26px -apple-system,"Segoe UI",Roboto,sans-serif';
+    wg.textAlign = 'center';
+    wg.textBaseline = 'middle';
+    wg.fillStyle = '#2a1a02';
+    wg.fillText('🎡', 0, 1);
+    wg.restore();
+}
+buildWheelCanvas();
+
+/* 휠 애니메이션 상태 */
+var wheelRot = 0;
+var ballAngle = 0.85;
+var ballRad = TRACK_R;
+var winIdx = -1;
+var ptrKick = 0, ptrVel = 0;
+
+function fitCanvas() {
+    var w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return false;
+    var tw = Math.round(w * DPR), th = Math.round(h * DPR);
+    if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+    if (!g) { try { g = cv.getContext('2d'); } catch (e) { g = null; } }
+    if (!g) return false;
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    return true;
+}
+
+function drawBulbs(sc, ts) {
+    var n = 28;
+    var lit = 0;
+    var spinning = (S.phase === 'spinning');
+    if (spinning) lit = Math.floor(ts / 70) % n;
+    for (var i = 0; i < n; i++) {
+        var a = (i / n) * TAU;
+        var x = Math.cos(a) * (OUTER_R - 17) * sc;
+        var y = Math.sin(a) * (OUTER_R - 17) * sc;
+        var on;
+        if (spinning) on = (Math.abs(i - lit) <= 1) ? 1 : 0.28;
+        else on = 0.5 + 0.5 * Math.sin(ts / 330 + i * 0.7);
+        g.beginPath();
+        g.arc(x, y, 5.4 * sc, 0, TAU);
+        g.fillStyle = (i % 2 === 0)
+            ? 'rgba(255,224,130,' + (0.22 + 0.78 * on).toFixed(3) + ')'
+            : 'rgba(90,255,200,' + (0.2 + 0.7 * on).toFixed(3) + ')';
+        g.shadowColor = (i % 2 === 0) ? 'rgba(255,210,90,.95)' : 'rgba(60,255,190,.85)';
+        g.shadowBlur = (6 + 10 * on) * sc;
+        g.fill();
+        g.shadowBlur = 0;
+    }
+}
+
+function drawPointer(sc) {
+    g.save();
+    g.translate(0, -(OUTER_R - 6) * sc);
+    g.rotate(ptrKick);
+    g.beginPath();
+    g.moveTo(-12 * sc, -20 * sc);
+    g.lineTo(12 * sc, -20 * sc);
+    g.lineTo(0, 18 * sc);
+    g.closePath();
+    var gr = g.createLinearGradient(0, -20 * sc, 0, 18 * sc);
+    gr.addColorStop(0, '#fff3c4');
+    gr.addColorStop(0.5, '#f2c14e');
+    gr.addColorStop(1, '#9a6b10');
+    g.fillStyle = gr;
+    g.strokeStyle = '#fff0b0';
+    g.lineWidth = 1.6 * sc;
+    g.shadowColor = 'rgba(242,193,78,.95)';
+    g.shadowBlur = 12 * sc;
+    g.fill();
+    g.stroke();
+    g.shadowBlur = 0;
+    g.restore();
+}
+
+function draw(ts) {
+    if (!fitCanvas()) return;
+    var w = cv.clientWidth, h = cv.clientHeight;
+    var sc = Math.min(w, h) / WHEEL_SIZE;
+    g.clearRect(0, 0, w, h);
+    g.save();
+    g.translate(w / 2, h / 2);
+
+    /* 외곽 글로우 */
+    var glow = g.createRadialGradient(0, 0, OUTER_R * sc * 0.78, 0, 0, OUTER_R * sc * 1.16);
+    glow.addColorStop(0, 'rgba(242,193,78,0)');
+    glow.addColorStop(0.74, 'rgba(242,193,78,0.10)');
+    glow.addColorStop(1, 'rgba(32,201,151,0)');
+    g.beginPath();
+    g.arc(0, 0, OUTER_R * sc * 1.16, 0, TAU);
+    g.fillStyle = glow;
+    g.fill();
+
+    /* 회전하는 휠 */
+    g.save();
+    g.rotate(wheelRot);
+    g.drawImage(wheelCanvas, -WC * sc, -WC * sc, WHEEL_SIZE * sc, WHEEL_SIZE * sc);
+    g.scale(sc, sc);
+    if (S.golden && S.golden.length) {
+        var pulse = 0.5 + 0.5 * Math.sin(ts / 210);
+        for (var i = 0; i < S.golden.length; i++) {
+            var gi = CORE.WHEEL.indexOf(S.golden[i]);
+            if (gi < 0) continue;
+            var a0 = gi * SLICE;
+            g.beginPath();
+            g.moveTo(0, 0);
+            g.arc(0, 0, NUM_R, a0, a0 + SLICE);
+            g.closePath();
+            g.fillStyle = 'rgba(255,214,92,' + (0.18 + 0.16 * pulse).toFixed(3) + ')';
+            g.fill();
+            g.strokeStyle = 'rgba(255,238,170,0.9)';
+            g.lineWidth = 1.8;
+            g.stroke();
+        }
+    }
+    if (winIdx >= 0) {
+        var wa = winIdx * SLICE;
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.arc(0, 0, NUM_R, wa, wa + SLICE);
+        g.closePath();
+        g.strokeStyle = '#fff6d0';
+        g.lineWidth = 3;
+        g.shadowColor = 'rgba(255,232,150,0.95)';
+        g.shadowBlur = 16;
+        g.stroke();
+        g.shadowBlur = 0;
+    }
+    g.restore();
+
+    drawBulbs(sc, ts);
+    drawPointer(sc);
+
+    /* 볼 */
+    var bx = Math.cos(ballAngle) * ballRad * sc;
+    var by = Math.sin(ballAngle) * ballRad * sc;
+    var br = 11 * sc;
+    g.beginPath();
+    g.arc(bx, by + br * 0.55, br * 1.05, 0, TAU);
+    g.fillStyle = 'rgba(0,0,0,0.5)';
+    g.fill();
+    var bg = g.createRadialGradient(bx - br * 0.35, by - br * 0.4, br * 0.15, bx, by, br);
+    bg.addColorStop(0, '#ffffff');
+    bg.addColorStop(0.55, '#fff6d8');
+    bg.addColorStop(1, '#c9a24a');
+    g.beginPath();
+    g.arc(bx, by, br, 0, TAU);
+    g.fillStyle = bg;
+    g.shadowColor = 'rgba(255,230,150,0.9)';
+    g.shadowBlur = 12 * sc;
+    g.fill();
+    g.shadowBlur = 0;
+
+    g.restore();
+}
+
+function animateSpin(idx, dur, kind) {
+    return new Promise(function (resolve) {
+        var t0 = performance.now();
+        var w0 = wheelRot;
+        var turns = (kind === 'triple' ? 5 : 4) + (idx % 4) * 0.45;
+        var w1 = w0 + turns * TAU;
+        var b0 = ballAngle;
+        var b1 = w1 + idx * SLICE + SLICE / 2;
+        while (b1 > b0 - TAU * 3.2) b1 -= TAU;
+        var lastPocket = -1;
+        var dropFired = false;
+        winIdx = -1;
+
+        function frame(now) {
+            var p = Math.min(1, (now - t0) / dur);
+            var wp = Math.min(1, p / 0.94);
+            wheelRot = w0 + (w1 - w0) * (1 - Math.pow(1 - wp, 3));
+            var be = 1 - Math.pow(1 - p, 3.0);
+            ballAngle = b0 + (b1 - b0) * be;
+
+            if (p < 0.58) {
+                ballRad = TRACK_R - Math.sin(p / 0.58 * Math.PI) * 8;
+            } else {
+                if (!dropFired) { dropFired = true; Sound.ballDrop(); }
+                var rp = (p - 0.58) / 0.42;
+                var re = 1 - Math.pow(1 - rp, 2.4);
+                ballRad = TRACK_R + (POCKET_R - TRACK_R) * re + Math.abs(Math.sin(rp * Math.PI * 2.2)) * 10 * (1 - rp);
+            }
+
+            var pk = Math.floor((((ballAngle % TAU) + TAU) % TAU) / SLICE);
+            if (pk !== lastPocket) {
+                lastPocket = pk;
+                if (p > 0.02 && p < 0.97) {
+                    Sound.tick();
+                    ptrVel += 7;
+                }
+            }
+
+            if (p < 1) {
+                requestAnimationFrame(frame);
+            } else {
+                wheelRot = w1;
+                ballAngle = b1;
+                ballRad = POCKET_R;
+                winIdx = idx;
+                Sound.stop();
+                resolve();
+            }
+        }
+        requestAnimationFrame(frame);
+    });
+}
+
+/* ─────────────────────────── 메인 루프 (벌브·포인터) ─────────────────────────── */
+var lastFrame = 0;
+function loop(ts) {
+    requestAnimationFrame(loop);
+    var dt = lastFrame ? Math.min(0.05, (ts - lastFrame) / 1000) : 0;
+    lastFrame = ts;
+    ptrVel += (-ptrKick * 520 - ptrVel * 22) * dt;
+    ptrKick += ptrVel * dt;
+    if (ptrKick > 0.45) ptrKick = 0.45;
+    else if (ptrKick < -0.45) ptrKick = -0.45;
+    draw(ts);
+}
+
+/* ─────────────────────────── 보드 / 렌더 ─────────────────────────── */
+var spotEls = {};
+
+function buildBoard() {
+    var nums = $('nums');
+    nums.innerHTML = '';
+    var grid = [];
+    for (var r = 0; r < 3; r++) {
+        for (var c = 0; c < 12; c++) grid.push(c * 3 + (3 - r));
+    }
+    grid.forEach(function (num) {
+        var b = document.createElement('button');
+        b.className = 'cell' + (CORE.isRed(num) ? ' red' : '');
+        b.setAttribute('data-bet', 'S' + num);
+        b.innerHTML = '<span class="out">' + num + '</span><span class="cb"></span>';
+        nums.appendChild(b);
+    });
+
+    var colbets = $('colbets');
+    colbets.innerHTML = '';
+    [['COL3', '2:1'], ['COL2', '2:1'], ['COL1', '2:1']].forEach(function (p) {
+        var b = document.createElement('button');
+        b.className = 'wide';
+        b.setAttribute('data-bet', p[0]);
+        b.innerHTML = p[1] + '<span class="cb"></span>';
+        colbets.appendChild(b);
+    });
+
+    var doz = $('dozbets');
+    doz.innerHTML = '';
+    [['DOZ1', '1st 12'], ['DOZ2', '2nd 12'], ['DOZ3', '3rd 12']].forEach(function (p) {
+        var b = document.createElement('button');
+        b.className = 'wide';
+        b.setAttribute('data-bet', p[0]);
+        b.innerHTML = p[1] + '<span class="cb"></span>';
+        doz.appendChild(b);
+    });
+
+    var ev = $('evenbets');
+    ev.innerHTML = '';
+    [['LOW', '1-18'], ['EVEN', '짝'], ['RED', '빨강', 'redDot'], ['BLACK', '검정', 'blackDot'],
+        ['ODD', '홀'], ['HIGH', '19-36']].forEach(function (p) {
+        var b = document.createElement('button');
+        b.className = 'wide' + (p[0] === 'RED' ? ' red' : p[0] === 'BLACK' ? ' black' : '') + (p[2] ? ' ' + p[2] : '');
+        b.setAttribute('data-bet', p[0]);
+        b.innerHTML = '<span class="out">' + p[1] + '</span><span class="cb"></span>';
+        ev.appendChild(b);
+    });
+
+    spotEls = {};
+    var all = document.querySelectorAll('[data-bet]');
+    for (var i = 0; i < all.length; i++) spotEls[all[i].getAttribute('data-bet')] = all[i];
+
+    $('board').addEventListener('click', function (e) {
+        var t = e.target.closest('[data-bet]');
+        if (!t) return;
+        placeBet(t.getAttribute('data-bet'));
+    });
+}
+
+function sumBets() {
+    var s = 0;
+    for (var k in S.bets) if (Object.prototype.hasOwnProperty.call(S.bets, k)) s += S.bets[k];
+    return s;
+}
+
+function placeBet(id) {
+    if (S.phase !== 'idle') return;
+    S.lastSpot = id;
+    if (S.balance - S.totalBet < S.chip) {
+        showBanner('잔액 부족 — <b>📺 무료 칩</b> 충전 또는 베팅 축소', 'lose', 1800);
+        Sound.bust();
+        return;
+    }
+    S.undo.push({ id: id, amount: S.chip });
+    if (S.undo.length > 100) S.undo.shift();
+    S.bets[id] = (S.bets[id] || 0) + S.chip;
+    renderBets();
+    Sound.chip();
+    var el = spotEls[id];
+    if (el) {
+        el.style.filter = 'brightness(1.7)';
+        setTimeout(function () { el.style.filter = ''; }, 130);
+    }
+}
+
+function undoBet() {
+    if (S.phase !== 'idle') return;
+    var last = S.undo.pop();
+    if (!last) { showBanner('되돌릴 베팅이 없습니다', '', 1500); return; }
+    S.bets[last.id] = (S.bets[last.id] || 0) - last.amount;
+    if (S.bets[last.id] <= 0) delete S.bets[last.id];
+    renderBets();
+    Sound.click();
+}
+
+function clearBets() {
+    if (S.phase !== 'idle') return;
+    S.bets = {};
+    S.undo = [];
+    renderBets();
+    Sound.click();
+    showBanner('베팅 초기화', '', 1400);
+}
+
+function halfBets() {
+    if (S.phase !== 'idle') return;
+    if (S.totalBet <= 0) { showBanner('베팅이 없습니다', '', 1400); return; }
+    var nb = {};
+    for (var k in S.bets) {
+        var v = Math.max(MIN_BET, Math.floor(S.bets[k] / 2 / 100) * 100);
+        nb[k] = v;
+    }
+    S.bets = nb;
+    S.undo = [];
+    renderBets();
+    Sound.chip();
+    showBanner('베팅 ½ 축소', '', 1400);
+}
+
+function doubleBets() {
+    if (S.phase !== 'idle') return;
+    if (S.totalBet <= 0) { showBanner('베팅이 없습니다', '', 1400); return; }
+    var nb = {}, tot = 0;
+    for (var k in S.bets) { nb[k] = S.bets[k] * 2; tot += nb[k]; }
+    if (tot > S.balance) { showBanner('잔액보다 큰 베팅입니다', 'lose', 1600); return; }
+    S.bets = nb;
+    S.undo = [];
+    renderBets();
+    Sound.chip();
+    showBanner('베팅 2X 확대', '', 1400);
+}
+
+function allIn() {
+    if (S.phase !== 'idle') return;
+    var room = S.balance - S.totalBet;
+    if (room < MIN_BET) { showBanner('올인할 잔액이 부족합니다', 'lose', 1600); return; }
+    var spot = S.lastSpot || 'RED';
+    S.bets[spot] = (S.bets[spot] || 0) + room;
+    S.undo.push({ id: spot, amount: room });
+    renderBets();
+    Sound.chip();
+    showBanner('ALL IN · ' + fmt(room) + '칩 → ' + spotLabel(spot), '', 1600);
+}
+
+function rebet() {
+    if (S.phase !== 'idle') return;
+    if (!S.lastBets || !Object.keys(S.lastBets).length) { showBanner('재베팅할 이전 베팅이 없습니다', '', 1600); return; }
+    var s = 0;
+    for (var k in S.lastBets) s += S.lastBets[k];
+    if (s > S.balance) { showBanner('재베팅 금액(' + fmt(s) + ')이 잔고를 초과합니다', 'lose', 1800); Sound.bust(); return; }
+    S.bets = {};
+    for (var k2 in S.lastBets) S.bets[k2] = S.lastBets[k2];
+    S.undo = [];
+    renderBets();
+    Sound.chip();
+    showBanner('이전 베팅 재배치 · ' + fmt(s) + '칩', '', 1400);
+}
+
+function spotLabel(id) {
+    if (id.charAt(0) === 'S') return '넘버 ' + id.slice(1);
+    var m = {
+        RED: '레드', BLACK: '블랙', ODD: '홀', EVEN: '짝', LOW: '1-18', HIGH: '19-36',
+        DOZ1: '1st 12', DOZ2: '2nd 12', DOZ3: '3rd 12', COL1: '컬럼 1', COL2: '컬럼 2', COL3: '컬럼 3'
+    };
+    return m[id] || id;
+}
+
+function renderBalance(flash) {
+    $('bal').textContent = fmt(S.balance);
+    if (flash) {
+        var box = $('walletBox');
+        box.classList.remove('flash');
+        void box.offsetWidth;
+        box.classList.add('flash');
+    }
+}
+
+function renderBets() {
+    for (var id in spotEls) {
+        if (!Object.prototype.hasOwnProperty.call(spotEls, id)) continue;
+        var el = spotEls[id];
+        var amt = S.bets[id] || 0;
+        var cb = el.querySelector('.cb');
+        if (cb) cb.textContent = amt > 0 ? fmtK(amt) : '';
+        if (amt > 0) el.classList.add('betted'); else el.classList.remove('betted');
+    }
+    S.totalBet = sumBets();
+    $('totalBet').textContent = fmt(S.totalBet);
+    updateAction();
+}
+
+function renderChips() {
+    var all = document.querySelectorAll('.chipBtn');
+    for (var i = 0; i < all.length; i++) {
+        all[i].classList.toggle('on', Number(all[i].getAttribute('data-chip')) === S.chip);
+    }
+}
+
+function renderStats() {
+    var st = S.stats;
+    $('stRounds').textContent = fmt(st.rounds);
+    $('stHits').textContent = fmt(st.hits);
+    $('stRate').textContent = st.rounds ? (st.hits / st.rounds * 100).toFixed(1) + '%' : '–';
+    var netEl = $('stNet');
+    var sign = st.net > 0 ? '+' : (st.net < 0 ? '−' : '');
+    netEl.textContent = sign + fmt(Math.abs(st.net));
+    netEl.className = 'v' + (st.net > 0 ? ' up' : (st.net < 0 ? ' dn' : ''));
+    $('stBestMult').textContent = st.bestMult > 0 ? st.bestMult.toFixed(2) + 'x' : '–';
+    $('stBestWin').textContent = st.bestWin > 0 ? fmt(st.bestWin) : '–';
+    $('stBestChain').textContent = st.bestChain > 0 ? '×' + Math.pow(3, st.bestChain) : '0';
+    $('stJackpots').textContent = fmt(st.jackpots);
+    $('stBestStreak').textContent = fmt(st.bestStreak);
+    $('streakHint').textContent = '연속 적중 ' + fmt(S.streak) + (st.bestStreak ? ' · 최고 ' + fmt(st.bestStreak) : '');
+}
+
+function renderRecent() {
+    var el = $('recentList');
+    if (!S.recent.length) {
+        el.innerHTML = '<div class="rempty">아직 플레이 기록이 없습니다</div>';
+        return;
+    }
+    var html = '';
+    for (var i = 0; i < S.recent.length && i < 12; i++) {
+        var r = S.recent[i];
+        if (r.n === null || r.n === undefined) continue;
+        var cls = r.n === 0 ? 'g' : (CORE.isRed(r.n) ? 'r' : 'b');
+        var txt, vcls = 'rv ';
+        if (r.ret > 0) {
+            if (r.jp > 0) txt = '🌟 잭팟 휠 ×' + r.jp;
+            else if (r.chain > 0) txt = '🔥 트리플 업 ×' + Math.pow(3, r.chain);
+            else txt = '💠 적중 · 캐시아웃';
+            vcls += (r.net >= 0 ? 'up' : 'dn');
+        } else {
+            txt = (r.chain > 0 ? '🔥 트리플 업 실패' : '낙첨');
+            vcls += 'dn';
+        }
+        var netTxt = (r.net > 0 ? '+' : (r.net < 0 ? '−' : '')) + fmt(Math.abs(r.net));
+        html += '<div class="rrow"><span class="rn ' + cls + '">' + r.n + '</span>' +
+            '<span class="rt">' + txt + ' · ×' + (r.mult || 0).toFixed(2) + '</span>' +
+            '<span class="' + vcls + '">' + netTxt + '</span></div>';
+    }
+    el.innerHTML = html || '<div class="rempty">아직 플레이 기록이 없습니다</div>';
+}
+
+function renderRail() {
+    var el = $('rail');
+    var html = '';
+    for (var i = 0; i < S.recent.length && i < 9; i++) {
+        var n = S.recent[i].n;
+        if (n === null || n === undefined) continue;
+        var cls = n === 0 ? 'g' : (CORE.isRed(n) ? 'r' : 'b');
+        html += '<span class="rb ' + cls + '">' + n + '</span>';
+    }
+    if (!html) html = '<span class="rb none">–</span>';
+    el.innerHTML = html;
+}
+
+function renderToggles() {
+    $('turboBtn').classList.toggle('on', S.turbo);
+    $('turboLab').textContent = S.turbo ? 'ON' : 'OFF';
+    $('autoBtn').classList.toggle('on', S.autoOn);
+    $('autoLab').textContent = S.autoOn ? (S.autoLeft + '회 남음') : 'OFF';
+}
+
+function renderLadder() {
+    var lads = document.querySelectorAll('#ladder .lad');
+    for (var i = 0; i < lads.length; i++) {
+        lads[i].classList.remove('on', 'next', 'done');
+        var s = Number(lads[i].getAttribute('data-s'));
+        if (S.phase === 'decision' || S.phase === 'challenge') {
+            if (s < S.stage) lads[i].classList.add('done');
+            else if (s === S.stage) lads[i].classList.add('on');
+            else if (s === S.stage + 1 && S.phase === 'challenge') lads[i].classList.add('next');
+        }
+    }
+}
+
+function renderTag() {
+    var pt = $('phaseTag');
+    if (S.phase === 'decision') { pt.textContent = '💰 캐시아웃 대기'; pt.className = 'tag em'; }
+    else if (S.phase === 'challenge') { pt.textContent = '🔥 트리플 업 도전'; pt.className = 'tag hot'; }
+    else if (S.phase === 'jackpot') { pt.textContent = '🌟 잭팟 휠'; pt.className = 'tag hot'; }
+    else if (S.phase === 'spinning') { pt.textContent = S.spinKind === 'triple' ? '🔥 트리플 업 회전' : '🎡 룰렛 회전'; pt.className = 'tag'; }
+    else { pt.textContent = '🎡 골든 룰렛'; pt.className = 'tag'; }
+    $('potTag').textContent = S.pot > 0 ? ('💰 팟 ' + fmt(S.pot)) : '💰 팟 –';
+    var gt = $('goldTag');
+    if (S.golden && S.golden.length) gt.style.display = ''; else gt.style.display = 'none';
+}
+
+function setHudNumber(n, cls) {
+    var el = $('wnum');
+    el.className = 'wnum' + (cls ? ' ' + cls : '');
+    el.textContent = (n === null || n === undefined) ? '–' : String(n);
+}
+
+function updateAction() {
+    var btn = $('spinBtn');
+    var dec = $('decisionBar');
+    if (S.phase === 'idle') {
+        btn.style.display = '';
+        btn.className = 'spin';
+        btn.disabled = (S.totalBet <= 0 || S.totalBet > S.balance);
+        btn.innerHTML = '🎡 스핀 시작<small>' +
+            (S.totalBet > 0 ? (fmt(S.totalBet) + '칩 · Space') : '보드에 칩을 올려주세요') + '</small>';
+        dec.classList.remove('show');
+    } else if (S.phase === 'spinning') {
+        btn.style.display = '';
+        btn.className = 'spin';
+        btn.disabled = true;
+        btn.innerHTML = (S.spinKind === 'triple' ? '🔥 트리플 업 회전 중…' : '🎡 룰렛 회전 중…') + '<small>잠시만요</small>';
+        dec.classList.remove('show');
+    } else if (S.phase === 'challenge') {
+        btn.style.display = '';
+        btn.className = 'spin challenge';
+        btn.disabled = false;
+        btn.innerHTML = '🔥 트리플 업 스핀<small>골든 넘버 11개 ×3 · Space</small>';
+        dec.classList.remove('show');
+    } else if (S.phase === 'decision') {
+        btn.style.display = 'none';
+        dec.classList.add('show');
+        $('potVal').textContent = fmt(S.pot);
+        $('cashBtn').innerHTML = '💰 캐시아웃<small>+' + fmt(S.pot) + '칩 · Space</small>';
+        var tb = $('tripleBtn');
+        if (S.stage >= CORE.MAX_STAGE) {
+            tb.style.display = 'none';
+        } else {
+            tb.style.display = '';
+            tb.innerHTML = '🔥 트리플 업 도전!<small>×3 → ' + fmt(S.pot * 3) + ' · 2</small>';
+        }
+        $('wsub').innerHTML = '💰 <b>' + fmt(S.pot) + '칩</b> — 캐시아웃 또는 <b>트리플 업</b>';
+    } else {
+        btn.style.display = '';
+        btn.className = 'spin';
+        btn.disabled = true;
+        btn.innerHTML = '…<small>정산 중</small>';
+        dec.classList.remove('show');
+    }
+    $('board').classList.toggle('locked', S.phase !== 'idle');
+    renderTag();
+    renderLadder();
+}
+
+/* 배너 */
+var bannerTimer = 0;
+function showBanner(html, cls, hold) {
+    var b = $('banner');
+    b.className = 'banner ' + (cls || '');
+    b.innerHTML = html;
+    void b.offsetWidth;
+    b.classList.add('show');
+    clearTimeout(bannerTimer);
+    if (hold) {
+        bannerTimer = setTimeout(function () {
+            if (S.phase === 'idle' || S.phase === 'result') b.classList.remove('show');
+        }, hold);
+    }
+}
+function hideBanner() {
+    clearTimeout(bannerTimer);
+    $('banner').classList.remove('show');
+}
+
+function clearMarks() {
+    var all = document.querySelectorAll('.winner, .golden');
+    for (var i = 0; i < all.length; i++) all[i].classList.remove('winner', 'golden');
+}
+
+function showWinners(number) {
+    for (var id in spotEls) {
+        if (!Object.prototype.hasOwnProperty.call(spotEls, id)) continue;
+        if (CORE.zoneHit(id, number)) spotEls[id].classList.add('winner');
+    }
+}
+
+function renderGolden() {
+    var cells = document.querySelectorAll('[data-bet^="S"]');
+    for (var i = 0; i < cells.length; i++) cells[i].classList.remove('golden');
+    for (var k = 0; k < S.golden.length; k++) {
+        var el = spotEls['S' + S.golden[k]];
+        if (el) el.classList.add('golden');
+    }
+}
+
+function confettiBurst() {
+    var box = $('confetti');
+    if (!box) return;
+    var emojis = ['✨', '🪙', '💎', '🌟', '🎉', '🍀', '👑'];
+    for (var i = 0; i < 30; i++) {
+        var d = document.createElement('i');
+        d.className = 'cf';
+        d.textContent = emojis[i % emojis.length];
+        d.style.left = ((i * 37 + 11) % 100) + 'vw';
+        d.style.animationDelay = (((i * 7) % 10) / 10).toFixed(2) + 's';
+        d.style.fontSize = (12 + (i % 5) * 3) + 'px';
+        box.appendChild(d);
+        (function (el) {
+            setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3600);
+        })(d);
+    }
+}
+
+/* ─────────────────────────── 게임 진행 ─────────────────────────── */
+function sched(fn, ms) {
+    clearTimeout(S.timer);
+    S.timer = setTimeout(fn, ms);
+}
+
+function durSpin(kind) {
+    if (S.turbo) return kind === 'triple' ? 950 : 1100;
+    return kind === 'triple' ? 3600 : 4200;
+}
+function durResult() { return S.turbo ? 750 : 2500; }
+
+function startBaseSpin() {
+    if (S.phase !== 'idle') return;
+    if (S.totalBet <= 0) { showBanner('먼저 보드에 칩을 올려주세요', '', 1500); return; }
+    if (S.totalBet > S.balance) {
+        showBanner('잔액이 부족합니다 — 베팅을 줄이거나 <b>📺 무료 칩</b>을 받으세요', 'lose', 2000);
+        if (S.balance < RESCUE_LINE) openRescue();
+        return;
+    }
+    clearTimeout(S.timer);
+    S.roundStake = S.totalBet;
+    S.roundCredits = 0;
+    S.roundDebits = S.totalBet;
+    S.roundBets = {};
+    for (var k in S.bets) S.roundBets[k] = S.bets[k];
+    S.lastBets = {};
+    for (var k2 in S.bets) S.lastBets[k2] = S.bets[k2];
+
+    S.balance -= S.totalBet;
+    Wallet.setBalance(S.balance);
+    renderBalance(true);
+
+    S.hit = false;
+    S.number = null;
+    S.pot = 0;
+    S.stage = 0;
+    S.golden = [];
+    S.jackpotMult = 0;
+    S.jpPayout = 0;
+    S.phase = 'spinning';
+    S.spinKind = 'base';
+    clearMarks();
+    hideBanner();
+    setHudNumber(null, 'spin');
+    $('wnum').textContent = '🎡';
+    $('wsub').innerHTML = '회전 중…';
+    updateAction();
+    Sound.spin();
+
+    S.pocket = Math.floor(Math.random() * 37);
+    var number = CORE.WHEEL[S.pocket];
+    animateSpin(S.pocket, durSpin('base'), 'base').then(function () {
+        onBaseSpinDone(number);
+    });
+}
+
+function onBaseSpinDone(number) {
+    S.number = number;
+    var cls = number === 0 ? 'g' : (CORE.isRed(number) ? 'r' : 'b');
+    setHudNumber(number, cls);
+    var R = CORE.baseReturn(S.roundBets, number);
+    showWinners(number);
+
+    if (R <= 0) {
+        Sound.lose();
+        showBanner('<div class="big">💀 ' + number + ' — 낙첨</div>' +
+            '<div class="small">' + fmt(S.roundStake) + '칩 손실</div>', 'lose');
+        finishRound(0);
+        S.phase = 'result';
+        updateAction();
+        sched(afterResult, durResult());
+        return;
+    }
+
+    /* 적중 — 획득금을 즉시 지갑에 입금하고 결정 대기 */
+    S.hit = true;
+    S.balance += R;
+    Wallet.setBalance(S.balance);
+    S.roundCredits += R;
+    renderBalance(true);
+    S.pot = R;
+    S.stage = 0;
+    S.phase = 'decision';
+    Sound.win();
+    $('wsub').innerHTML = '🎯 <b>' + number + '</b> 적중! +' + fmt(R) + '칩';
+    showBanner('<div class="big">🎯 ' + number + ' 적중! <span class="amt">+' + fmt(R) + '칩</span></div>' +
+        '<div class="small">💰 캐시아웃(Space) 또는 🔥 트리플 업 도전(2) — ×3 → ' + fmt(R * 3) + '칩</div>', 'win');
+    updateAction();
+    if (S.autoOn) sched(doCashOut, S.turbo ? 220 : 750);
+}
+
+function doCashOut() {
+    if (S.phase !== 'decision') return;
+    clearTimeout(S.timer);
+    var ret = S.pot;
+    var stake = S.roundStake;
+    var mult = stake > 0 ? ret / stake : 0;
+    Sound.cash();
+    if (S.stage >= CORE.MAX_STAGE) confettiBurst();
+    showBanner('<div class="big">💰 캐시아웃 <span class="amt">+' + fmt(ret) + '칩</span></div>' +
+        '<div class="small">' + (S.stage > 0 ? '🔥 트리플 업 ×' + Math.pow(3, S.stage) + ' 달성 · ' : '') +
+        '이번 라운드 ×' + mult.toFixed(2) + ' · 순익 ' + (ret - stake >= 0 ? '+' : '−') + fmt(Math.abs(ret - stake)) + '</div>', 'win');
+    finishRound(ret);
+    S.phase = 'result';
+    updateAction();
+    sched(afterResult, durResult());
+}
+
+function chooseTriple() {
+    if (S.phase !== 'decision') return;
+    if (S.stage >= CORE.MAX_STAGE) return;
+    if (S.autoOn) { S.autoOn = false; renderToggles(); }
+    clearTimeout(S.timer);
+    /* 팟 전액을 스테이킹 (지갑에서 차감) */
+    S.balance -= S.pot;
+    Wallet.setBalance(S.balance);
+    S.roundDebits += S.pot;
+    renderBalance(true);
+
+    S.golden = CORE.drawGolden(Math.random);
+    S.phase = 'challenge';
+    renderGolden();
+    Sound.riser();
+    showBanner('<div class="big">🔥 트리플 업 도전!</div>' +
+        '<div class="small">골든 넘버 11개 적중 → 팟 <span class="amt">×3</span> · 0 = 🌟 잭팟 휠 · 그 외 소멸<br>' +
+        '골든: ' + S.golden.join(' · ') + '</div>', 'ko');
+    updateAction();
+    $('wsub').innerHTML = '🔥 골든 <b>11개</b> · 0 = 잭팟 휠 · <b>Space</b> 스핀';
+}
+
+function startTripleSpin() {
+    if (S.phase !== 'challenge') return;
+    clearTimeout(S.timer);
+    S.phase = 'spinning';
+    S.spinKind = 'triple';
+    hideBanner();
+    setHudNumber(null, 'spin');
+    $('wnum').textContent = '🔥';
+    $('wsub').innerHTML = '트리플 업 회전 중…';
+    updateAction();
+    Sound.spin();
+
+    S.pocket = Math.floor(Math.random() * 37);
+    var number = CORE.WHEEL[S.pocket];
+    animateSpin(S.pocket, durSpin('triple'), 'triple').then(function () {
+        onTripleSpinDone(number);
+    });
+}
+
+function onTripleSpinDone(number) {
+    S.number = number;
+    var cls = number === 0 ? 'g' : (CORE.isRed(number) ? 'r' : 'b');
+    setHudNumber(number, cls);
+    var out = CORE.tripleOutcome(number, S.golden);
+
+    if (out === 'hit') {
+        S.stage++;
+        S.pot = S.pot * CORE.TRIPLE_MULT;
+        S.balance += S.pot;
+        Wallet.setBalance(S.balance);
+        S.roundCredits += S.pot;
+        renderBalance(true);
+        $('wsub').innerHTML = '🔥 골든 적중! 팟 <b>' + fmt(S.pot) + '칩</b>';
+        if (S.stage >= CORE.MAX_STAGE) {
+            Sound.bigwin();
+            showBanner('<div class="big">🏆 ×81 달성! <span class="amt">+' + fmt(S.pot) + '칩</span></div>' +
+                '<div class="small">4연속 트리플 업 — 자동 캐시아웃</div>', 'ko');
+            S.phase = 'decision';
+            updateAction();
+            sched(doCashOut, S.turbo ? 380 : 1100);
+            return;
+        }
+        Sound.win();
+        S.phase = 'decision';
+        showBanner('<div class="big">🔥 트리플 업 성공! ×3 → <span class="amt">' + fmt(S.pot) + '칩</span></div>' +
+            '<div class="small">💰 캐시아웃(Space) 또는 계속 도전(2) — ×' + Math.pow(3, S.stage + 1) + ' → ' + fmt(S.pot * 3) + '칩</div>', 'win');
+        updateAction();
+        if (S.autoOn) sched(doCashOut, S.turbo ? 220 : 750);
+        return;
+    }
+
+    if (out === 'golden') {
+        /* 0 골든 포켓 → 골든 잭팟 휠 */
+        openJackpot();
+        return;
+    }
+
+    /* miss — 팟 소멸 */
+    Sound.bust();
+    showBanner('<div class="big">💀 ' + number + ' — 트리플 업 실패</div>' +
+        '<div class="small">팟 ' + fmt(S.pot) + '칩 소멸</div>', 'lose');
+    finishRound(0);
+    S.phase = 'result';
+    updateAction();
+    sched(afterResult, durResult());
+}
+
+/* ── 골든 잭팟 휠 ── */
+var jpRot = 0, jpSpinning = false;
+
+function drawJackpot() {
+    var c = $('jpCanvas');
+    if (!c) return;
+    var w = c.clientWidth || 260;
+    var dprJ = Math.min(2, window.devicePixelRatio || 1);
+    var px = Math.round(w * dprJ);
+    if (c.width !== px || c.height !== px) { c.width = px; c.height = px; }
+    var jg = c.getContext('2d');
+    if (!jg) return;
+    var half = px / 2;
+    jg.setTransform(1, 0, 0, 1, 0, 0);
+    jg.clearRect(0, 0, px, px);
+    jg.translate(half, half);
+    var R = half * 0.94;
+    var arr = CORE.JACKPOT_WHEEL, n = arr.length, sl = TAU / n;
+
+    jg.beginPath(); jg.arc(0, 0, R, 0, TAU); jg.fillStyle = '#0d0a06'; jg.fill();
+    for (var i = 0; i < n; i++) {
+        var a0 = jpRot + i * sl, a1 = a0 + sl;
+        var v = arr[i];
+        jg.beginPath(); jg.moveTo(0, 0); jg.arc(0, 0, R * 0.86, a0, a1); jg.closePath();
+        var col;
+        if (v >= 20) col = '#ffe36e';
+        else if (v >= 10) col = '#f2b13c';
+        else if (v >= 5) col = '#cf8f1e';
+        else if (v >= 3) col = '#1f8a63';
+        else if (v >= 2) col = '#273e2c';
+        else col = '#1c1610';
+        jg.fillStyle = col;
+        jg.fill();
+        jg.strokeStyle = 'rgba(255,230,150,.35)';
+        jg.lineWidth = 1;
+        jg.stroke();
+
+        jg.save();
+        jg.rotate(a0 + sl / 2);
+        jg.fillStyle = (v >= 2 ? '#1c1404' : '#ffe9a8');
+        jg.font = '900 ' + (v >= 10 ? 15 : 12) + 'px -apple-system,"Segoe UI",Roboto,sans-serif';
+        jg.textAlign = 'center';
+        jg.textBaseline = 'middle';
+        jg.fillText('×' + v, R * 0.68, 0);
+        jg.restore();
+    }
+    /* 중앙 허브 */
+    jg.beginPath(); jg.arc(0, 0, R * 0.3, 0, TAU);
+    var gr = jg.createRadialGradient(-R * 0.1, -R * 0.12, 2, 0, 0, R * 0.3);
+    gr.addColorStop(0, '#fff6d0'); gr.addColorStop(0.5, '#f2c14e'); gr.addColorStop(1, '#7a5208');
+    jg.fillStyle = gr; jg.fill();
+    jg.strokeStyle = '#fff0b0'; jg.lineWidth = 2; jg.stroke();
+    jg.fillStyle = '#2a1a02';
+    jg.font = '900 ' + Math.round(R * 0.18) + 'px sans-serif';
+    jg.textAlign = 'center'; jg.textBaseline = 'middle';
+    jg.fillText('×3', 0, 1);
+    /* 포인터 */
+    jg.beginPath();
+    jg.moveTo(-R * 0.07, -R * 0.98);
+    jg.lineTo(R * 0.07, -R * 0.98);
+    jg.lineTo(0, -R * 0.72);
+    jg.closePath();
+    jg.fillStyle = '#ffe9a8';
+    jg.strokeStyle = '#7a5208';
+    jg.lineWidth = 1.5;
+    jg.fill(); jg.stroke();
+    /* 외곽 링 */
+    jg.beginPath(); jg.arc(0, 0, R, 0, TAU);
+    jg.strokeStyle = '#f2c14e'; jg.lineWidth = 4; jg.stroke();
+}
+
+function openJackpot() {
+    S.phase = 'jackpot';
+    S.jackpotMult = 0;
+    S.jpPayout = 0;
+    $('jpPot').textContent = fmt(S.pot);
+    $('jpResult').textContent = '회전 중…';
+    $('jpClose').disabled = true;
+    $('jpModal').classList.add('show');
+    updateAction();
+    drawJackpot();
+    var idx = Math.floor(Math.random() * CORE.JACKPOT_WHEEL.length);
+    spinJackpot(idx);
+}
+
+function spinJackpot(idx) {
+    jpSpinning = true;
+    var slice = TAU / CORE.JACKPOT_WHEEL.length;
+    var target = -Math.PI / 2 - (idx + 0.5) * slice;
+    var cur = jpRot % TAU;
+    if (cur < 0) cur += TAU;
+    var delta = ((target - cur) % TAU + TAU) % TAU;
+    var r0 = jpRot, r1 = jpRot + TAU * 5 + delta;
+    var dur = S.turbo ? 900 : 2600;
+    var t0 = performance.now();
+
+    function frame(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        jpRot = r0 + (r1 - r0) * (1 - Math.pow(1 - p, 3));
+        drawJackpot();
+        if (p < 1) {
+            requestAnimationFrame(frame);
+        } else {
+            jpSpinning = false;
+            jpRot = r1;
+            drawJackpot();
+            finishJackpot(idx);
+        }
+    }
+    requestAnimationFrame(frame);
+}
+
+function finishJackpot(idx) {
+    var m = CORE.jackpotAt(idx);
+    S.jackpotMult = m;
+    var payout = Math.floor(S.pot * m + 1e-9);
+    S.jpPayout = payout;
+    S.balance += payout;
+    Wallet.setBalance(S.balance);
+    S.roundCredits += payout;
+    renderBalance(true);
+    $('jpResult').innerHTML = '×' + m + ' → <b>+' + fmt(payout) + '칩</b>';
+    $('jpClose').disabled = false;
+    Sound.jackpot();
+    if (m >= 5) confettiBurst();
+    $('wsub').innerHTML = '🌟 잭팟 휠 ×' + m + ' → <b>+' + fmt(payout) + '칩</b>';
+}
+
+function closeJackpot() {
+    if (jpSpinning) return;
+    $('jpModal').classList.remove('show');
+    var payout = S.jpPayout || 0;
+    var m = S.jackpotMult;
+    var mult = S.roundStake > 0 ? payout / S.roundStake : 0;
+    showBanner('<div class="big">🌟 골든 잭팟 휠 ×' + m + ' — <span class="amt">+' + fmt(payout) + '칩</span></div>' +
+        '<div class="small">0 골든 포켓 · 이번 라운드 ×' + mult.toFixed(2) + '</div>', 'ko');
+    finishRound(payout);
+    S.phase = 'result';
+    updateAction();
+    sched(afterResult, durResult());
+}
+
+/* ── 라운드 정산 ── */
+function finishRound(roundReturn) {
+    var st = S.stats;
+    var stake = S.roundStake;
+    st.rounds++;
+    if (S.hit) st.hits++;
+    st.net += (roundReturn - stake);
+    if (roundReturn > 0) {
+        var mult = stake > 0 ? roundReturn / stake : 0;
+        if (mult > st.bestMult) st.bestMult = mult;
+        if (roundReturn > st.bestWin) st.bestWin = roundReturn;
+    }
+    if (S.stage > st.bestChain) st.bestChain = S.stage;
+    if (S.jackpotMult > 0) st.jackpots++;
+    if (S.hit) {
+        S.streak++;
+        if (S.streak > st.bestStreak) st.bestStreak = S.streak;
+    } else {
+        S.streak = 0;
+    }
+    var rec = {
+        n: S.number,
+        ret: roundReturn,
+        net: roundReturn - stake,
+        mult: stake > 0 ? Math.round(roundReturn / stake * 100) / 100 : 0,
+        chain: S.stage,
+        jp: S.jackpotMult
+    };
+    S.recent.unshift(rec);
+    if (S.recent.length > 12) S.recent.length = 12;
+    renderStats();
+    renderRecent();
+    renderRail();
+    renderTag();
+    saveState();
+}
+
+function afterResult() {
+    if (S.autoOn) {
+        autoNext();
+    } else {
+        toIdle();
+    }
+}
+
+function autoNext() {
+    S.autoLeft--;
+    if (S.autoLeft <= 0 || S.totalBet <= 0 || S.balance < S.totalBet) {
+        S.autoOn = false;
+        renderToggles();
+        toIdle();
+        if (S.autoLeft <= 0) showBanner('🔁 AUTO 10회 완료', '', 1600);
+        return;
+    }
+    renderToggles();
+    toIdle();
+    sched(function () {
+        if (S.autoOn && S.phase === 'idle' && S.autoLeft > 0) startBaseSpin();
+    }, S.turbo ? 120 : 420);
+}
+
+function toIdle() {
+    clearTimeout(S.timer);
+    S.phase = 'idle';
+    S.spinKind = 'base';
+    S.pot = 0;
+    S.stage = 0;
+    S.golden = [];
+    S.jackpotMult = 0;
+    S.jpPayout = 0;
+    S.number = null;
+    S.hit = false;
+    winIdx = -1;
+    clearMarks();
+    hideBanner();
+    setHudNumber(null, '');
+    $('wsub').innerHTML = '칩을 올리고 <b>스핀</b>';
+    updateAction();
+    if (Wallet.getBalance() < RESCUE_LINE) setTimeout(openRescue, 400);
+}
+
+/* ─────────────────────────── 저장 ─────────────────────────── */
+function saveState() {
+    try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({
+            stats: S.stats,
+            recent: S.recent.slice(0, 12),
+            chip: S.chip,
+            turbo: S.turbo,
+            muted: S.muted,
+            lastBets: S.lastBets
+        }));
+    } catch (e) { /* ignore */ }
+}
+
+function loadState() {
+    try {
+        var raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return;
+        var o = JSON.parse(raw);
+        if (!o || typeof o !== 'object') return;
+        if (o.stats && typeof o.stats === 'object') {
+            for (var k in S.stats) {
+                if (Object.prototype.hasOwnProperty.call(o.stats, k)) S.stats[k] = Number(o.stats[k]) || 0;
+            }
+        }
+        if (Array.isArray(o.recent)) {
+            S.recent = o.recent.filter(function (r) {
+                return r && typeof r === 'object' && typeof r.n === 'number';
+            }).slice(0, 12);
+        }
+        if (typeof o.chip === 'number' && PRESETS.indexOf(o.chip) >= 0) S.chip = o.chip;
+        if (typeof o.turbo === 'boolean') S.turbo = o.turbo;
+        if (typeof o.muted === 'boolean') S.muted = o.muted;
+        if (o.lastBets && typeof o.lastBets === 'object') {
+            var lb = {};
+            for (var k2 in o.lastBets) {
+                if (typeof o.lastBets[k2] === 'number' && o.lastBets[k2] > 0) lb[k2] = Math.floor(o.lastBets[k2]);
+            }
+            if (Object.keys(lb).length) S.lastBets = lb;
+        }
+    } catch (e) { /* ignore */ }
+}
+
+/* ─────────────────────────── 모달 / 광고 / 구호금 ─────────────────────────── */
+var adTimer = 0, adLeft = 0;
+
+function openModal(id) { $(id).classList.add('show'); }
+function closeModal(id) { $(id).classList.remove('show'); }
+function anyModalOpen() { return document.querySelectorAll('.modal.show').length > 0; }
+
+function openAd() {
+    if (S.phase !== 'idle') { showBanner('라운드 중에는 광고를 볼 수 없습니다', 'lose', 1800); return; }
+    openModal('adModal');
+    adLeft = 5;
+    $('adCount').textContent = adLeft + '초 후 지급…';
+    $('adClose').disabled = false;
+    clearInterval(adTimer);
+    adTimer = setInterval(function () {
+        adLeft--;
+        if (adLeft <= 0) {
+            clearInterval(adTimer);
+            grantAd();
+        } else {
+            $('adCount').textContent = adLeft + '초 후 지급…';
+            Sound.click();
+        }
+    }, 1000);
+}
+
+function grantAd() {
+    closeModal('adModal');
+    S.balance = Wallet.getBalance() + 5000;
+    Wallet.setBalance(S.balance);
+    renderBalance(true);
+    S.stats.ads++;
+    Sound.coin();
+    showBanner('<div class="big">📺 광고 보상 <span class="amt">+5,000칩</span></div>', 'win', 2200);
+    saveState();
+    updateAction();
+}
+
+function cancelAd() {
+    clearInterval(adTimer);
+    closeModal('adModal');
+    showBanner('광고를 건너뛰어 보상을 받지 못했습니다', 'lose', 1800);
+}
+
+function openRescue() {
+    if (Wallet.getBalance() >= RESCUE_LINE) return;
+    openModal('rescueModal');
+}
+
+function takeRescue() {
+    closeModal('rescueModal');
+    S.balance = Wallet.getBalance() + 2000;
+    Wallet.setBalance(S.balance);
+    renderBalance(true);
+    S.stats.rescue++;
+    Sound.rescue();
+    showBanner('<div class="big">🚨 긴급 구호금 <span class="amt">+2,000칩</span></div>', 'win', 2200);
+    saveState();
+    updateAction();
+}
+
+/* ─────────────────────────── 이벤트 배선 ─────────────────────────── */
+function setChip(v) {
+    if (PRESETS.indexOf(v) < 0) return;
+    S.chip = v;
+    renderChips();
+    saveState();
+}
+
+function toggleTurbo() {
+    S.turbo = !S.turbo;
+    renderToggles();
+    saveState();
+    Sound.click();
+}
+
+function toggleAuto() {
+    if (S.phase === 'spinning' || S.phase === 'jackpot' || S.phase === 'result') return;
+    if (S.autoOn) {
+        S.autoOn = false;
+        S.autoLeft = 0;
+        clearTimeout(S.timer);
+        renderToggles();
+        showBanner('🔁 AUTO 중단', '', 1400);
+        return;
+    }
+    if (S.phase === 'decision' || S.phase === 'challenge') {
+        showBanner('결정을 마친 뒤 AUTO를 켜세요', '', 1500);
+        return;
+    }
+    S.autoOn = true;
+    S.autoLeft = 10;
+    renderToggles();
+    Sound.click();
+    if (S.totalBet > 0 && S.balance >= S.totalBet) {
+        sched(function () { if (S.autoOn && S.phase === 'idle') startBaseSpin(); }, 350);
+    } else {
+        showBanner('🔁 AUTO ON — 베팅을 올리면 10회 자동 스핀', '', 1800);
+    }
+}
+
+function primaryAction() {
+    if (anyModalOpen()) return;
+    if (S.phase === 'idle') startBaseSpin();
+    else if (S.phase === 'decision') doCashOut();
+    else if (S.phase === 'challenge') startTripleSpin();
+}
+
+function bind() {
+    /* 칩 선택 */
+    var ch = '';
+    for (var i = 0; i < PRESETS.length; i++) {
+        ch += '<button class="chipBtn" data-chip="' + PRESETS[i] + '">' + (PRESETS[i] >= 1000 ? (PRESETS[i] / 1000) + 'K' : PRESETS[i]) + '</button>';
+    }
+    $('chips').innerHTML = ch;
+    $('chips').addEventListener('click', function (e) {
+        var t = e.target.closest('button');
+        if (!t) return;
+        setChip(Number(t.getAttribute('data-chip')));
+        Sound.chip();
+    });
+
+    $('quick').addEventListener('click', function (e) {
+        var t = e.target.closest('button');
+        if (!t) return;
+        var q = t.getAttribute('data-q');
+        if (q === 'half') halfBets();
+        else if (q === 'double') doubleBets();
+        else if (q === 'allin') allIn();
+        else if (q === 'undo') undoBet();
+        else if (q === 'clear') clearBets();
+        else if (q === 'rebet') rebet();
+    });
+
+    $('spinBtn').addEventListener('click', primaryAction);
+    $('cashBtn').addEventListener('click', doCashOut);
+    $('tripleBtn').addEventListener('click', chooseTriple);
+    $('jpClose').addEventListener('click', closeJackpot);
+
+    $('turboBtn').addEventListener('click', toggleTurbo);
+    $('autoBtn').addEventListener('click', toggleAuto);
+    $('adBtn').addEventListener('click', openAd);
+    $('adClose').addEventListener('click', cancelAd);
+    $('rescueBtn').addEventListener('click', takeRescue);
+
+    $('soundBtn').addEventListener('click', function () {
+        S.muted = !S.muted;
+        $('soundBtn').textContent = S.muted ? '🔇' : '🔊';
+        saveState();
+        if (!S.muted) Sound.click();
+    });
+    $('rulesBtn').addEventListener('click', function () { openModal('rulesModal'); });
+    document.querySelectorAll('[data-close]').forEach(function (el) {
+        el.addEventListener('click', function () {
+            var id = el.getAttribute('data-close');
+            if (id === 'adModal') { cancelAd(); return; }
+            closeModal(id);
+        });
+    });
+
+    /* 키보드 (모달 열림 시 가드) */
+    document.addEventListener('keydown', function (e) {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (anyModalOpen()) return;
+        if (e.code === 'Space' || e.key === ' ') {
+            e.preventDefault();
+            primaryAction();
+            return;
+        }
+        var k = e.key;
+        if (k === 't' || k === 'T') { toggleTurbo(); return; }
+        if (S.phase === 'decision') {
+            if (k === '1' || k === 'c' || k === 'C') { doCashOut(); }
+            else if (k === '2' || k === 'x' || k === 'X') { chooseTriple(); }
+        }
+    });
+
+    window.addEventListener('resize', fitCanvas);
+    window.addEventListener('orientationchange', function () { setTimeout(fitCanvas, 120); });
+}
+
+/* ─────────────────────────── 초기화 ─────────────────────────── */
+function init() {
+    loadState();
+    S.balance = Wallet.getBalance();
+    if (S.muted) $('soundBtn').textContent = '🔇';
+
+    Wallet.subscribe(function (bal) {
+        S.balance = bal;
+        renderBalance(true);
+        if (S.phase === 'idle') {
+            S.totalBet = sumBets();
+            updateAction();
+        }
+    });
+
+    buildBoard();
+    bind();
+    renderChips();
+    renderToggles();
+    renderBalance();
+    renderBets();
+    renderStats();
+    renderRecent();
+    renderRail();
+    updateAction();
+    fitCanvas();
+    requestAnimationFrame(function (ts) { lastFrame = ts; requestAnimationFrame(loop); });
+    if (S.balance < RESCUE_LINE) setTimeout(openRescue, 700);
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+} else {
+    init();
+}
+
+})();
+</script>
+</body>
+</html>
