@@ -64,6 +64,12 @@ body{
   border:1px solid var(--line);border-radius:9px;padding:5px 7px;white-space:nowrap;letter-spacing:-.2px;
 }
 .rulechip b{color:var(--emerald2);}
+.adchip{
+  margin-left:auto;border:1px solid rgba(47,224,161,.45);border-radius:9px;padding:5px 8px;cursor:pointer;
+  background:linear-gradient(92deg,rgba(47,224,161,.18),rgba(232,192,99,.10));color:#c9ffe8;
+  font-size:.62rem;font-weight:900;letter-spacing:-.2px;white-space:nowrap;
+}
+.adchip:active{transform:scale(.96);}
 
 /* ── 테이블 ── */
 .table{
@@ -340,6 +346,7 @@ body{
 
   <div class="walletbar">
     <div class="wallet" id="walletBox">🪙 <span id="bal">0</span></div>
+    <button class="adchip" id="adBtn">📺 +5,000</button>
     <div class="rulechip">6덱 · S17 · BJ 3:2 · <b>차지 6%</b></div>
   </div>
 
@@ -829,7 +836,7 @@ var CORE = (function () {
   var S = {
     shoe: null, round: null, bet: 100, pairOn: false, surgeOn: false,
     lastBet: { bet: 100, pair: false, surge: false },
-    roundNo: 1, busy: false, turbo: false, muted: false,
+    roundNo: 1, busy: false, muted: false,
     stats: null, history: [], modal: null, adTimer: null
   };
 
@@ -975,10 +982,10 @@ var CORE = (function () {
     return el;
   }
 
-  function scoreText(cards) {
+  function scoreText(cards, isBJ) {
     var v = CORE.handValue(cards);
     if (v.total > 21) return { txt: 'BUST ' + v.total, cls: 'bust' };
-    if (cards.length === 2 && v.total === 21) return { txt: 'BLACKJACK 21', cls: 'bj' };
+    if (isBJ) return { txt: 'BLACKJACK 21', cls: 'bj' };
     if (v.soft) return { txt: '소프트 ' + v.total, cls: 'soft' };
     return { txt: String(v.total), cls: '' };
   }
@@ -1000,7 +1007,7 @@ var CORE = (function () {
       else wrap.appendChild(cardEl(cards[i], { delay: i }));
     }
     if (R.revealed) {
-      var st = scoreText(cards);
+      var st = scoreText(cards, R.dealerBJ);
       sc.textContent = st.txt;
       sc.className = 'score ' + st.cls;
       note.textContent = R.dealerBJ ? '내추럴 블랙잭' : (CORE.handValue(cards).total > 21 ? '버스트' : (CORE.handValue(cards).total >= 17 ? '스탠드 S17' : ''));
@@ -1053,7 +1060,7 @@ var CORE = (function () {
     }
     // 종합 점수 (진행 중에는 활성 핸드)
     var main = (R.phase === 'player' || R.phase === 'insurance') ? R.hands[R.active] : R.hands[0];
-    var st = scoreText(main.cards);
+    var st = scoreText(main.cards, main.bj);
     sc.textContent = st.txt;
     sc.className = 'score ' + st.cls;
     if (R.phase === 'player') note.textContent = R.hands.length > 1 ? ('핸드 ' + (R.active + 1) + ' / ' + R.hands.length) : '';
@@ -1481,8 +1488,8 @@ var CORE = (function () {
       saveStats();
       renderStats();
     };
-    // 광고 진입: 잔고 표시줄 탭
-    $('walletBox').onclick = function () { openAd(); };
+    // 광고 진입
+    $('adBtn').onclick = function () { openAd(); };
 
     document.addEventListener('keydown', function (e) {
       if (S.modal) {
