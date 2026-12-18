@@ -1334,6 +1334,7 @@ var CORE = (function () {
     if (R.dealerBJ) setTimeout(function () { sfx('flip'); }, 120);
 
     var d = net > 0 ? 'em' : net < 0 ? 'rd' : '';
+    if (bal <= 0) setTimeout(function () { sfx('broke'); }, 260);
     msg('<b class="' + d + '">' + (anyBj ? '♠ BLACKJACK! ' : '') + signed(net) + '칩</b> · ' +
       (R.dealerBJ ? '딜러 내추럴' : '딜러 ' + CORE.handValue(R.dealer.cards).total) + ' · SPACE로 다음 라운드');
     S.roundNo += 1;
