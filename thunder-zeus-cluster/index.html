@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>⚡ 썬더 제우스 클러스터 - Thunder Zeus Cluster</title>
+<style>
+    :root {
+        --bg: #05071a;
+        --panel: #0b1230;
+        --panel2: #111a42;
+        --board: #070c24;
+        --cyan: #22d3ee;
+        --cyan2: #67e8f9;
+        --blue: #3b6ef6;
+        --violet: #7c5cff;
+        --gold: #ffd447;
+        --gold2: #fff3b0;
+        --gold3: #b8860b;
+        --bolt: #ffe066;
+        --purple: #a855f7;
+        --text: #eef4ff;
+        --sub: #93a4d4;
+        --border: #2a3a80;
+        --win: #ffe066;
+        --danger: #fb7185;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        background: #05071a;
+        background-image:
+            radial-gradient(ellipse at 50% -10%, #2a2a8a 0%, #101645 38%, #05071a 76%),
+            repeating-linear-gradient(90deg, rgba(90, 140, 255, 0.03) 0 2px, transparent 2px 28px);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 8px 7px 26px;
+        overflow-x: hidden;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 520px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    /* ---------- Header ---------- */
+    .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        background: linear-gradient(135deg, #131c4a 0%, #080d26 100%);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 7px 8px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(120, 180, 255, 0.15);
+    }
+    .h-left, .h-right { display: flex; align-items: center; gap: 5px; }
+
+    .lobby-btn {
+        text-decoration: none;
+        color: var(--cyan2);
+        background: rgba(60, 130, 255, 0.12);
+        border: 1px solid rgba(90, 160, 255, 0.45);
+        border-radius: 9px;
+        padding: 6px 9px;
+        font-size: 0.74rem;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+    .lobby-btn:active { transform: scale(0.95); }
+
+    .brand { text-align: center; line-height: 1.05; min-width: 0; }
+    .brand-main {
+        font-size: clamp(0.6rem, 2.9vw, 0.86rem);
+        font-weight: 900;
+        letter-spacing: 0.3px;
+        background: linear-gradient(135deg, #e8f6ff 0%, var(--cyan) 40%, var(--gold) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        white-space: nowrap;
+    }
+    .brand-sub {
+        font-size: clamp(0.34rem, 1.8vw, 0.5rem);
+        letter-spacing: clamp(0.2px, 0.4vw, 1.2px);
+        color: var(--sub);
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .wallet {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        background: rgba(0, 0, 0, 0.55);
+        border: 1px solid rgba(255, 212, 71, 0.45);
+        border-radius: 20px;
+        padding: 5px 10px;
+        font-weight: 900;
+        font-size: 0.85rem;
+        color: var(--gold);
+        font-variant-numeric: tabular-nums;
+        box-shadow: 0 0 10px rgba(255, 200, 60, 0.18);
+    }
+    .wallet.pop { animation: walletPop 0.45s ease; }
+    @keyframes walletPop {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.12); color: #fffbe6; }
+        100% { transform: scale(1); }
+    }
+
+    .icon-btn {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border);
+        color: var(--text);
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        cursor: pointer;
+    }
+
+    /* ---------- Toolbar ---------- */
+    .toolbar { display: flex; gap: 6px; }
+    .free-btn, .toggle-btn {
+        flex: 1;
+        border-radius: 10px;
+        padding: 7px 4px;
+        font-size: 0.68rem;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+    }
+    .free-btn {
+        background: linear-gradient(135deg, rgba(124, 92, 255, 0.35), rgba(34, 211, 238, 0.25));
+        border-color: rgba(103, 232, 249, 0.5);
+        color: #e0fbff;
+    }
+    .toggle-btn.on {
+        background: linear-gradient(135deg, rgba(255, 212, 71, 0.3), rgba(255, 140, 30, 0.25));
+        border-color: rgba(255, 212, 71, 0.7);
+        color: var(--gold2);
+    }
+
+    /* ---------- HUD Banner ---------- */
+    .hud-banner {
+        display: flex;
+        align-items: stretch;
+        justify-content: space-between;
+        gap: 6px;
+        background: linear-gradient(135deg, #101a4c 0%, #080d28 100%);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 7px 9px;
+        box-shadow: inset 0 1px 0 rgba(120, 180, 255, 0.12);
+    }
+    .hud-left { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 92px; }
+    .hud-label { font-size: 0.56rem; font-weight: 900; letter-spacing: 1px; color: var(--cyan); }
+    .hud-num { display: flex; align-items: baseline; gap: 4px; }
+    .hud-num span:first-child { font-size: 1.15rem; font-weight: 900; color: var(--gold2); }
+    .hud-unit { font-size: 0.54rem; font-weight: 800; color: var(--sub); letter-spacing: 0.6px; }
+    .hud-right { display: flex; gap: 5px; align-items: center; }
+    .chip-badge {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(90, 160, 255, 0.35);
+        border-radius: 9px;
+        padding: 4px 8px;
+        min-width: 52px;
+    }
+    .chip-badge span { font-size: 0.5rem; font-weight: 800; color: var(--sub); letter-spacing: 0.4px; white-space: nowrap; }
+    .chip-badge b { font-size: 0.95rem; font-weight: 900; color: var(--gold2); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .chip-badge small { font-size: 0.52rem; font-weight: 800; color: var(--cyan2); font-variant-numeric: tabular-nums; }
+    .chip-badge.hot { border-color: rgba(255, 212, 71, 0.7); box-shadow: 0 0 10px rgba(255, 200, 60, 0.25); }
+    .chip-badge.show { display: flex; }
+
+    /* ---------- Cabinet / Board ---------- */
+    .cabinet {
+        position: relative;
+        background: linear-gradient(180deg, #0c1438 0%, #070b22 100%);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 8px;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(120, 180, 255, 0.14);
+    }
+    .cab-status {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 2px 3px 7px;
+    }
+    .status-text {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--sub);
+        min-height: 1rem;
+        line-height: 1.3;
+    }
+    .status-text.gold { color: var(--gold2); }
+    .paytag {
+        font-size: 0.86rem;
+        font-weight: 900;
+        color: var(--gold);
+        font-variant-numeric: tabular-nums;
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(255, 212, 71, 0.35);
+        border-radius: 8px;
+        padding: 3px 9px;
+        min-width: 58px;
+        text-align: center;
+        flex-shrink: 0;
+    }
+    .paytag.flash { animation: tagFlash 0.5s ease; }
+    @keyframes tagFlash {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.14); color: #fff; background: rgba(255, 212, 71, 0.35); }
+        100% { transform: scale(1); }
+    }
+
+    .reels {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        grid-template-rows: repeat(5, auto);
+        gap: 4px;
+        background: #060a1e;
+        border: 1px solid rgba(80, 140, 255, 0.25);
+        border-radius: 12px;
+        padding: 4px;
+        box-shadow: inset 0 0 24px rgba(30, 70, 200, 0.22);
+    }
+    .cell {
+        position: relative;
+        aspect-ratio: 1 / 1.04;
+        border-radius: 9px;
+        background: linear-gradient(160deg, #16214f 0%, #0b1232 100%);
+        border: 1px solid rgba(90, 140, 255, 0.22);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .cell .sym {
+        font-size: clamp(1.25rem, 6.2vw, 1.95rem);
+        line-height: 1;
+        filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+        user-select: none;
+    }
+    .cell.letter .sym {
+        font-weight: 900;
+        font-size: clamp(1.15rem, 5.6vw, 1.7rem);
+        background: linear-gradient(160deg, #e0f7ff 0%, var(--cyan) 45%, #2b6df6 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.45));
+    }
+    .cell .orb { display: none; }
+    .cell.orb {
+        background: radial-gradient(circle at 50% 30%, #fff7c2 0%, #ffd447 35%, #ff9d1e 72%, #7a3d00 100%);
+        border-color: #fff3b0;
+        box-shadow: 0 0 12px rgba(255, 200, 60, 0.75), inset 0 0 8px rgba(255, 255, 255, 0.55);
+        animation: orbGlow 1.1s ease-in-out infinite alternate;
+    }
+    .cell.orb .sym { display: none; }
+    .cell.orb .orb {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        width: 100%;
+        height: 100%;
+        color: #3a1c00;
+        font-weight: 900;
+        font-variant-numeric: tabular-nums;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .cell.orb .o-ico { font-size: clamp(0.72rem, 3.4vw, 1.05rem); line-height: 1; filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.9)); }
+    .cell.orb .o-val { font-size: clamp(0.68rem, 3.4vw, 1.02rem); line-height: 1; letter-spacing: -0.2px; }
+    .cell.orb.big { box-shadow: 0 0 16px rgba(255, 220, 90, 0.95), inset 0 0 10px rgba(255, 255, 255, 0.7); }
+    .cell.orb.big .o-val { font-size: clamp(0.7rem, 3.5vw, 1.05rem); }
+    .cell.orb.huge {
+        background: radial-gradient(circle at 50% 30%, #ffffff 0%, #ffe066 30%, #ff6a1a 72%, #7a1d00 100%);
+        animation: orbGlow 0.55s ease-in-out infinite alternate, orbPulse 0.8s ease-in-out infinite alternate;
+    }
+    @keyframes orbGlow {
+        from { filter: brightness(1); }
+        to { filter: brightness(1.16); }
+    }
+    @keyframes orbPulse {
+        from { transform: scale(1); }
+        to { transform: scale(1.06); }
+    }
+    .cell.scatter {
+        background: radial-gradient(circle at 50% 40%, #3b1d7a 0%, #1b0f45 60%, #0d0824 100%);
+        border-color: rgba(190, 140, 255, 0.75);
+        box-shadow: 0 0 12px rgba(168, 85, 247, 0.6), inset 0 0 8px rgba(200, 160, 255, 0.25);
+    }
+    .cell.scatter .sym { filter: drop-shadow(0 0 7px rgba(200, 150, 255, 0.9)); }
+
+    .cell.win {
+        border-color: var(--gold);
+        box-shadow: 0 0 14px rgba(255, 224, 102, 0.95), inset 0 0 10px rgba(255, 224, 102, 0.35);
+        animation: winPulse 0.42s ease-in-out infinite alternate;
+        z-index: 2;
+    }
+    @keyframes winPulse {
+        from { transform: scale(1); }
+        to { transform: scale(1.08); }
+    }
+    .cell.gone { animation: boomOut 0.24s ease-in forwards; z-index: 3; }
+    @keyframes boomOut {
+        0% { transform: scale(1.08); filter: brightness(2.2); box-shadow: 0 0 22px #fff3b0; }
+        55% { transform: scale(0.86) rotate(6deg); filter: brightness(1.4); opacity: 0.75; }
+        100% { transform: scale(0.2) rotate(-10deg); opacity: 0; }
+    }
+    .cell.spawn { animation: dropIn 0.26s cubic-bezier(0.2, 0.9, 0.35, 1.15); }
+    @keyframes dropIn {
+        0% { transform: translateY(-26px) scale(0.9); opacity: 0.2; }
+        100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .cell.struck { animation: struck 0.22s ease-in-out; z-index: 4; }
+    @keyframes struck {
+        0% { transform: scale(1); filter: brightness(1); }
+        35% { transform: scale(1.16) rotate(-4deg); filter: brightness(3.2); box-shadow: 0 0 26px #ffffff, 0 0 40px var(--bolt); }
+        70% { transform: scale(1.06) rotate(3deg); filter: brightness(1.8); }
+        100% { transform: scale(1); filter: brightness(1); }
+    }
+    .cell.scatter-hit { border-color: #e9d5ff; box-shadow: 0 0 18px rgba(200, 150, 255, 1); animation: winPulse 0.35s ease-in-out infinite alternate; z-index: 3; }
+
+    .float-win {
+        position: absolute;
+        left: 50%;
+        top: 40%;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        opacity: 0;
+        z-index: 6;
+        text-align: center;
+        font-size: 1.5rem;
+        font-weight: 900;
+        color: #fff;
+        text-shadow: 0 0 14px rgba(255, 212, 71, 0.95), 0 2px 3px rgba(0, 0, 0, 0.8);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    .float-win small { display: block; font-size: 0.9rem; color: var(--gold2); }
+    .float-win.show { animation: floatUp 1.15s ease-out forwards; }
+    @keyframes floatUp {
+        0% { opacity: 0; transform: translate(-50%, -30%) scale(0.8); }
+        18% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+        70% { opacity: 1; transform: translate(-50%, -62%) scale(1); }
+        100% { opacity: 0; transform: translate(-50%, -86%) scale(0.95); }
+    }
+
+    .fs-bar {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 7px;
+        padding: 6px 8px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, rgba(124, 92, 255, 0.35), rgba(34, 211, 238, 0.22));
+        border: 1px solid rgba(160, 130, 255, 0.6);
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: #ede9ff;
+        box-shadow: 0 0 14px rgba(124, 92, 255, 0.35);
+    }
+    .fs-bar.show { display: flex; }
+    .fs-bar b { color: var(--gold2); font-size: 0.8rem; }
+
+    /* ---------- Bet panel ---------- */
+    .bet-panel {
+        background: linear-gradient(180deg, #0d1540 0%, #080d28 100%);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .bet-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.68rem;
+        color: var(--sub);
+        font-weight: 700;
+        padding: 0 2px;
+    }
+    .bet-head b { color: var(--gold2); font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+    .preset-row, .adjust-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .adjust-row { grid-template-columns: repeat(4, 1fr); }
+    .preset, .adjust {
+        border-radius: 9px;
+        padding: 8px 2px;
+        font-size: 0.74rem;
+        font-weight: 800;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+    }
+    .preset.active {
+        background: linear-gradient(135deg, rgba(34, 211, 238, 0.32), rgba(60, 110, 246, 0.3));
+        border-color: var(--cyan);
+        color: #ffffff;
+        box-shadow: 0 0 10px rgba(34, 211, 238, 0.35);
+    }
+    .adjust.gold { background: linear-gradient(135deg, #ffd447, #ff9d1e); color: #2a1400; border: none; }
+    .action-row { display: grid; grid-template-columns: 1fr 1.7fr; gap: 6px; margin-top: 2px; }
+    .auto-btn, .spin-btn {
+        border-radius: 11px;
+        padding: 11px 4px;
+        font-weight: 900;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+        font-size: 0.82rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        line-height: 1.15;
+    }
+    .auto-btn.active { border-color: var(--gold); color: var(--gold2); }
+    .spin-btn {
+        font-size: 1rem;
+        letter-spacing: 1px;
+        background: linear-gradient(135deg, #67e8f9 0%, #22d3ee 35%, #3b6ef6 100%);
+        color: #04122a;
+        border: none;
+        box-shadow: 0 0 16px rgba(34, 211, 238, 0.45);
+    }
+    .spin-btn:disabled { filter: grayscale(0.5) brightness(0.8); cursor: default; }
+    .spin-btn:active:not(:disabled) { transform: scale(0.98); }
+
+    /* ---------- Panels ---------- */
+    .panel {
+        background: linear-gradient(180deg, #0d1540 0%, #080d28 100%);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 9px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+    .panel-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 0.74rem;
+        font-weight: 900;
+        color: var(--cyan2);
+    }
+    .panel-title .sub { font-size: 0.56rem; color: var(--sub); font-weight: 700; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .stat {
+        background: rgba(255, 255, 255, 0.035);
+        border: 1px solid rgba(90, 140, 255, 0.16);
+        border-radius: 8px;
+        padding: 5px 5px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+    .stat-label { font-size: 0.54rem; color: var(--sub); font-weight: 700; white-space: nowrap; }
+    .stat-val { font-size: 0.74rem; font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-val.gold { color: var(--gold2); }
+    .stat-val.up { color: #6ee7b7; }
+    .stat-val.down { color: #fb7185; }
+
+    .history-tape { display: flex; gap: 4px; overflow: hidden; }
+    .hist {
+        flex: 1 1 0;
+        min-width: 0;
+        text-align: center;
+        border-radius: 6px;
+        padding: 3px 2px;
+        font-size: 0.56rem;
+        font-weight: 800;
+        color: var(--sub);
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(90, 140, 255, 0.18);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-variant-numeric: tabular-nums;
+    }
+    .hist.w { color: var(--gold2); border-color: rgba(255, 212, 71, 0.5); background: rgba(255, 200, 60, 0.1); }
+    .hist.fs { color: #e9d5ff; border-color: rgba(180, 140, 255, 0.7); background: rgba(124, 92, 255, 0.22); }
+    .hist.big { color: #fff; background: linear-gradient(135deg, #7c5cff, #22d3ee); border-color: #fff3b0; }
+
+    .pay-list { display: flex; flex-direction: column; gap: 3px; }
+    .pay-row {
+        display: grid;
+        grid-template-columns: 30px 1fr auto;
+        gap: 5px;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 7px;
+        padding: 4px 6px;
+    }
+    .pay-sym { font-size: 1rem; text-align: center; }
+    .pay-sym .letter {
+        font-weight: 900;
+        background: linear-gradient(160deg, #e0f7ff, var(--cyan) 45%, #2b6df6 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .pay-name { font-size: 0.66rem; font-weight: 800; color: var(--text); }
+    .pay-name small { display: block; color: var(--sub); font-weight: 600; font-size: 0.54rem; }
+    .pay-vals { font-size: 0.56rem; color: var(--gold2); font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; line-height: 1.35; }
+    .pay-vals i { color: var(--sub); font-style: normal; font-weight: 700; }
+    .pay-tiers { font-size: 0.54rem; color: var(--sub); text-align: center; letter-spacing: 0.3px; }
+    .pay-note { font-size: 0.58rem; color: var(--sub); line-height: 1.5; }
+
+    /* ---------- Overlays ---------- */
+    .mult-fx {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 4px;
+        z-index: 65;
+        pointer-events: none;
+        text-align: center;
+        background: radial-gradient(circle at 50% 50%, rgba(255, 214, 70, 0.2) 0%, rgba(6, 8, 24, 0.42) 52%, rgba(6, 8, 24, 0.72) 100%);
+        padding: 16px;
+    }
+    .mult-fx.show { display: flex; animation: mfxIn 0.24s ease-out; }
+    @keyframes mfxIn { from { opacity: 0; } to { opacity: 1; } }
+    .mfx-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        background: rgba(6, 10, 32, 0.88);
+        border: 1px solid rgba(255, 212, 71, 0.75);
+        border-radius: 18px;
+        padding: 14px 22px 12px;
+        box-shadow: 0 0 34px rgba(255, 200, 60, 0.45), 0 12px 30px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        max-width: 92vw;
+    }
+    .mfx-formula {
+        font-size: clamp(0.95rem, 4.6vw, 1.3rem);
+        font-weight: 900;
+        color: #fff7c2;
+        text-shadow: 0 0 14px rgba(255, 212, 71, 0.95), 0 2px 4px rgba(0, 0, 0, 0.8);
+        letter-spacing: 0.5px;
+        font-variant-numeric: tabular-nums;
+    }
+    .mfx-big {
+        font-size: clamp(2.6rem, 15vw, 4.2rem);
+        font-weight: 900;
+        line-height: 1;
+        background: linear-gradient(180deg, #ffffff 0%, #ffe066 40%, #ff9d1e 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 0 22px rgba(255, 200, 60, 0.95));
+        animation: mfxPulse 0.5s ease-in-out infinite alternate;
+        font-variant-numeric: tabular-nums;
+    }
+    @keyframes mfxPulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+    .mfx-sub {
+        font-size: clamp(0.7rem, 3.4vw, 0.9rem);
+        font-weight: 900;
+        color: var(--cyan2);
+        text-shadow: 0 0 10px rgba(34, 211, 238, 0.8);
+    }
+    #screenFlash {
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.85) 0%, rgba(160, 220, 255, 0.35) 40%, rgba(10, 20, 60, 0) 75%);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 64;
+    }
+    #screenFlash.on { animation: flashPulse 0.32s ease-out; }
+    @keyframes flashPulse {
+        0% { opacity: 0; }
+        25% { opacity: 1; }
+        100% { opacity: 0; }
+    }
+
+    .win-overlay {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 70;
+        background: radial-gradient(circle at 50% 50%, rgba(40, 30, 120, 0.72) 0%, rgba(5, 7, 26, 0.9) 70%);
+        pointer-events: none;
+        text-align: center;
+        padding: 20px;
+    }
+    .win-overlay.show { display: flex; animation: woIn 0.4s ease-out; }
+    @keyframes woIn { from { opacity: 0; } to { opacity: 1; } }
+    .wo-title {
+        font-size: clamp(1.9rem, 9vw, 3rem);
+        font-weight: 900;
+        letter-spacing: 2px;
+        background: linear-gradient(180deg, #ffffff 0%, #ffe066 45%, #22d3ee 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 0 18px rgba(255, 212, 71, 0.85));
+        animation: woPulse 0.6s ease-in-out infinite alternate;
+    }
+    @keyframes woPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+    .wo-amount {
+        font-size: clamp(1.15rem, 6vw, 1.8rem);
+        font-weight: 900;
+        color: #fffbe6;
+        text-shadow: 0 0 16px rgba(255, 212, 71, 0.9);
+        font-variant-numeric: tabular-nums;
+    }
+    .wo-mult { font-size: 0.9rem; font-weight: 900; color: var(--cyan2); letter-spacing: 1px; }
+
+    .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(4, 6, 22, 0.84);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 60;
+    }
+    .overlay.show { display: flex; }
+    .modal {
+        width: 100%;
+        max-width: 400px;
+        max-height: 84vh;
+        overflow-y: auto;
+        background: linear-gradient(160deg, #131c52 0%, #080c24 100%);
+        border: 1px solid rgba(100, 160, 255, 0.45);
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(60, 120, 255, 0.16);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+    .modal h3 { font-size: 1rem; font-weight: 900; color: var(--gold2); }
+    .modal p, .modal li { font-size: 0.74rem; color: var(--text); line-height: 1.55; }
+    .modal ul { padding-left: 16px; text-align: left; display: flex; flex-direction: column; gap: 4px; }
+    .modal .big-num { font-size: 1.3rem; font-weight: 900; color: var(--gold2); }
+    .modal-btn {
+        background: linear-gradient(135deg, #ffe066, #22d3ee);
+        border: none;
+        border-radius: 10px;
+        padding: 11px;
+        font-size: 0.86rem;
+        font-weight: 900;
+        color: #05122a;
+        cursor: pointer;
+        width: 100%;
+    }
+    .modal-btn:active { transform: scale(0.98); }
+    .modal-btn.ghost {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        border: 1px solid var(--border);
+    }
+    .ad-track { height: 7px; border-radius: 5px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-top: 4px; }
+    .ad-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22d3ee, #ffe066); border-radius: 5px; }
+
+    #confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 80; }
+    .game-foot { text-align: center; font-size: 0.58rem; color: #5a6aa0; padding: 2px 0 6px; }
+
+    @media (max-width: 380px) {
+        .brand-sub { letter-spacing: 0.6px; }
+        .chip-badge { min-width: 45px; padding: 4px 5px; }
+    }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="screenFlash"></div>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <div class="h-left">
+            <a href="../index.html" class="lobby-btn">🏠 로비</a>
+        </div>
+        <div class="brand">
+            <div class="brand-main">THUNDER ZEUS CLUSTER</div>
+            <div class="brand-sub">6×5 CLUSTER · ⚡ LIGHTNING MULT</div>
+        </div>
+        <div class="h-right">
+            <button class="icon-btn" id="soundBtn" title="사운드">🔊</button>
+            <div class="wallet"><span>🪙</span><span id="balanceText">10,000</span></div>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <button class="free-btn" id="freeBtn">📺 무료 칩 +5,000</button>
+        <button class="toggle-btn" id="turboBtn">⏩ 터보</button>
+        <button class="toggle-btn" id="rulesBtn">❔ 배당표·규칙</button>
+    </div>
+
+    <!-- HUD Banner -->
+    <div class="hud-banner">
+        <div class="hud-left">
+            <div class="hud-label">⚡ 6×5 CLUSTER PAY</div>
+            <div class="hud-num"><span id="clusterNum">5+</span><span class="hud-unit">CONNECTED</span></div>
+        </div>
+        <div class="hud-right">
+            <div class="chip-badge" id="multBadge">
+                <span>⚡ MULT</span>
+                <b id="multText">x1</b>
+            </div>
+            <div class="chip-badge" id="boltBadge">
+                <span>⚡ ORBS</span>
+                <b id="boltCount">0</b>
+                <small id="boltSum">0X</small>
+            </div>
+            <div class="chip-badge" id="fsBadge">
+                <span>🏛️ FREE SPINS</span>
+                <b id="fsText">0</b>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cabinet -->
+    <div class="cabinet">
+        <div class="cab-status">
+            <div class="status-text" id="statusText">베팅을 선택하고 SPIN을 누르세요</div>
+            <div class="paytag" id="payTag">0</div>
+        </div>
+        <div class="reels" id="reels"></div>
+        <div class="float-win" id="floatWin"></div>
+        <div class="fs-bar" id="fsBar">
+            <span>🏛️ FREE SPINS</span>
+            <span><b id="fsBarCount">10</b>회 남음</span>
+            <span>· 누적 배수 <b id="fsBarMult">x1</b></span>
+        </div>
+    </div>
+
+    <!-- Bet panel -->
+    <div class="bet-panel">
+        <div class="bet-head">
+            <div>베팅 <b id="betText">500</b></div>
+            <div>6×5 클러스터 · 최대 5,000배</div>
+        </div>
+        <div class="preset-row">
+            <button class="preset" data-bet="100">100</button>
+            <button class="preset" data-bet="500">500</button>
+            <button class="preset" data-bet="1000">1K</button>
+            <button class="preset" data-bet="5000">5K</button>
+            <button class="preset" data-bet="10000">10K</button>
+        </div>
+        <div class="adjust-row">
+            <button class="adjust" data-adj="half">½</button>
+            <button class="adjust" data-adj="double">2X</button>
+            <button class="adjust" data-adj="max">MAX</button>
+            <button class="adjust gold" data-adj="allin">ALL IN</button>
+        </div>
+        <div class="action-row">
+            <button class="auto-btn" id="autoBtn"><span id="autoLabel">AUTO</span><span id="autoSub" style="font-size:0.6rem;opacity:0.8">10 SPINS</span></button>
+            <button class="spin-btn" id="spinBtn">SPIN</button>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="panel">
+        <div class="panel-title">
+            <span>📊 실시간 전적</span>
+            <span class="sub">최근 12스핀 자동 저장</span>
+        </div>
+        <div class="stats-grid">
+            <div class="stat"><span class="stat-label">총 스핀</span><span class="stat-val" id="statSpins">0</span></div>
+            <div class="stat"><span class="stat-label">당첨 스핀</span><span class="stat-val gold" id="statWins">0</span></div>
+            <div class="stat"><span class="stat-label">승률</span><span class="stat-val" id="statRate">0.0%</span></div>
+            <div class="stat"><span class="stat-label">순손익</span><span class="stat-val" id="statNet">0</span></div>
+            <div class="stat"><span class="stat-label">최고 배수</span><span class="stat-val gold" id="statMaxMult">0x</span></div>
+            <div class="stat"><span class="stat-label">최대 당첨</span><span class="stat-val gold" id="statMaxWin">0</span></div>
+            <div class="stat"><span class="stat-label">프리 스핀</span><span class="stat-val gold" id="statFs">0</span></div>
+            <div class="stat"><span class="stat-label">최고 배수 합산</span><span class="stat-val gold" id="statMultSum">x1</span></div>
+        </div>
+        <div class="history-tape" id="historyTape"></div>
+    </div>
+
+    <!-- Paytable -->
+    <div class="panel">
+        <div class="panel-title">
+            <span>📖 배당표 (베팅 대비, 클러스터 크기별)</span>
+            <span class="sub">같은 심볼 상하좌우 5개+ 연결</span>
+        </div>
+        <div class="pay-tiers">클러스터 크기 → 5 · 6 · 7 · 8 · 9 · 10 · 12 · 15+</div>
+        <div class="pay-list" id="payList"></div>
+        <div class="pay-note">
+            ⚡ <b>라이트닝 배수 오브</b>(2X~100X)는 낙뢰와 함께 보드에 내려앉으며, 클러스터 당첨이 1회 이상 난 스핀의 모든 텀블이 끝난 뒤 보드에 남은 오브 값이 <b>모두 합산</b>되어 그 스핀의 총 당첨금에 곱해집니다.
+            🏛️ <b>올림포스 스캐터</b> 4개 10회 · 5개 12회 · 6개 이상 15회 프리 스핀. 프리 스핀 중 재등장 시 +4회 리트리거(라운드당 최대 100스핀).
+            프리 스핀에서는 당첨 스핀에 등장한 배수 오브가 <b>리셋 없이 글로벌 누적 배수</b>에 더해져 이후 당첨에 계속 곱해집니다. 최대 <b>5,000배</b> 캡.
+        </div>
+    </div>
+
+    <div class="game-foot">최대 5,000배 잭팟 · 모든 미니게임과 칩 연동 (casino_chips) · RTP 96.07%</div>
+</div>
+
+<!-- Lightning multiplier highlight -->
+<div class="mult-fx" id="multFx">
+    <div class="mfx-card">
+        <div class="mfx-formula" id="multFxFormula">⚡ 3X + 10X = 13X</div>
+        <div class="mfx-big" id="multFxBig">×13</div>
+        <div class="mfx-sub" id="multFxSub">라이트닝 멀티플라이어 적용!</div>
+    </div>
+</div>
+
+<!-- Big win overlay -->
+<div class="win-overlay" id="winOverlay">
+    <div class="wo-title" id="woTitle">BIG WIN</div>
+    <div class="wo-amount" id="woAmount">+0</div>
+    <div class="wo-mult" id="woMult">0.00x</div>
+</div>
+
+<!-- Ad modal -->
+<div class="overlay" id="adOverlay">
+    <div class="modal">
+        <h3>📺 보상형 광고 시청</h3>
+        <p>광고를 끝까지 시청하고 무료 칩을 충전하세요!</p>
+        <div style="font-size:2.6rem">🎁</div>
+        <div class="big-num">+5,000 CHIPS</div>
+        <div class="ad-track"><div class="ad-fill" id="adFill"></div></div>
+        <div id="adTime" style="font-size:0.76rem;color:var(--gold2);font-weight:800">5초 후 충전 완료...</div>
+    </div>
+</div>
+
+<!-- Relief modal -->
+<div class="overlay" id="reliefOverlay">
+    <div class="modal">
+        <h3 style="color:#fb7185">⚡ 제우스의 긴급 구호금</h3>
+        <p>칩이 부족하군요. 올림포스 번개 금고에서 복귀 자금을 지급합니다.</p>
+        <div style="font-size:2.4rem">⚡</div>
+        <div class="big-num">+2,000 CHIPS</div>
+        <button class="modal-btn" id="reliefBtn">구호금 받고 계속하기</button>
+        <button class="modal-btn ghost" id="reliefAdBtn">📺 광고 보고 +5,000 더 받기</button>
+    </div>
+</div>
+
+<!-- Rules / paytable modal -->
+<div class="overlay" id="rulesOverlay">
+    <div class="modal" style="text-align:left">
+        <h3 style="text-align:center">⚡ 썬더 제우스 클러스터</h3>
+        <ul>
+            <li><b>6×5 클러스터 페이</b>: 6열 × 5행(30칸)에서 같은 심볼이 상하좌우로 <b>5개 이상</b> 연결되면 당첨! 연결 덩어리가 클수록 배당이 커집니다(5·6·7·8·9·10·12·15+).</li>
+            <li><b>캐스케이드 텀블</b>: 당첨 클러스터는 번개 폭발과 함께 사라지고, 위에서 새 심볼이 떨어져 빈 칸을 채웁니다. 연쇄 당첨이 이어집니다.</li>
+            <li><b>⚡ 라이트닝 배수 오브</b>: 낙뢰와 함께 <b>2X·3X·4X·5X·8X·10X·15X·25X·50X·100X</b> 오브가 보드에 내려앉습니다. 그 스핀에서 클러스터 당첨이 1회 이상 있고 모든 텀블이 끝나면, <b>보드에 남은 오브 값을 모두 합산</b>해 그 스핀의 총 클러스터 당첨금에 곱합니다(예: 3X + 10X = 13배). 당첨이 없는 스핀이면 오브는 사라집니다.</li>
+            <li><b>🏛️ 올림포스 스캐터</b>: 스핀 시작 시 <b>4개 → 10회 · 5개 → 12회 · 6개 이상 → 15회</b> 프리 스핀 진입. 프리 스핀 중 다시 4개 이상 나오면 <b>+4회 리트리거</b>(라운드당 최대 <b>100스핀</b> 안전 상한).</li>
+            <li><b>프리 스핀 글로벌 누적 배수</b>: 프리 스핀에서는 당첨이 발생한 스핀에 등장한 배수 오브가 <b>리셋 없이 글로벌 누적 배수</b>에 더해져, 그 스핀과 이후 모든 당첨에 계속 곱해집니다. 당첨이 없는 스핀의 오브는 합산되지 않습니다.</li>
+            <li><b>최대 당첨</b>: 베팅 대비 <b>5,000배</b> 잭팟 캡. BIG WIN(15배)·MEGA WIN(50배)·JACKPOT(200배) 오버레이·컨페티.</li>
+            <li><b>이론 RTP 96.07%</b> (베이스 85.93% + 프리 스핀 10.14%, 400만 스핀 몬테카를로 검증). 베팅 크기·터보·AUTO 등 어떤 선택도 확률과 기대값을 바꾸지 않습니다.</li>
+            <li>베팅 프리셋 100·500·1K·5K·10K + ½·2X·MAX·ALL IN, AUTO 10회(중단 가능), 터보, <b>Space/Enter</b> 단축키(모달 열림 시 동작하지 않음).</li>
+            <li>파산 시 +2,000칩 구호금, 무료 칩 버튼으로 5초 광고 시청 후 +5,000칩을 받을 수 있습니다.</li>
+        </ul>
+        <button class="modal-btn" id="rulesClose">닫기</button>
+    </div>
+</div>
+
+<script src="../shared/wallet.js"></script>
+<script>
+/* ===== CORE_START ===== */
+'use strict';
+
+var TZC = (function () {
+    var ROWS = 5, COLS = 6;
+    var TIERS = [5, 6, 7, 8, 9, 10, 12, 15];
+    var SYMBOLS = {
+        crown:     { ch: '👑', name: '제우스의 왕관',   w: 4,  pay: [32.0, 51.0, 77.0, 112.0, 155.0, 209.0, 338.0, 580.0] },
+        hourglass: { ch: '⏳', name: '시간의 모래시계', w: 5,  pay: [25.0, 40.0, 60.0, 88.0, 121.0, 164.0, 265.0, 452.0] },
+        ring:      { ch: '💍', name: '헤라의 반지',     w: 6,  pay: [16.0, 26.0, 38.0, 56.0, 77.5, 105.0, 169.0, 290.0] },
+        chalice:   { ch: '🏆', name: '올림포스 성배',   w: 8,  pay: [5.5, 8.85, 13.3, 19.4, 26.5, 36.0, 58.0, 99.5] },
+        A:         { letter: true, name: '에이스', w: 11, pay: [2.6, 4.2, 6.2, 9.1, 12.5, 17.0, 27.4, 47.0] },
+        K:         { letter: true, name: '킹',     w: 14, pay: [1.46, 2.3, 3.5, 5.1, 7.0, 9.45, 15.3, 26.2] },
+        Q:         { letter: true, name: '퀸',     w: 17, pay: [0.96, 1.5, 2.3, 3.3, 4.6, 6.2, 10.1, 17.2] },
+        J:         { letter: true, name: '잭',     w: 21, pay: [0.8, 1.3, 1.9, 2.8, 3.8, 5.2, 8.4, 14.5] },
+        T:         { letter: true, name: '텐',     w: 26, pay: [0.61, 0.97, 1.45, 2.1, 2.9, 3.9, 6.3, 10.9] }
+    };
+    var PAY_ORDER = ['crown', 'hourglass', 'ring', 'chalice', 'A', 'K', 'Q', 'J', 'T'];
+    var TOTAL_W = 0;
+    for (var wi = 0; wi < PAY_ORDER.length; wi++) TOTAL_W += SYMBOLS[PAY_ORDER[wi]].w;
+
+    var SCATTER = 'scatter';
+    var SCATTER_P = 0.024;
+    var ORB_P_BASE = 0.03;
+    var ORB_P_FREE = 0.03;
+    var ORB_VALUES = [[2, 41.8], [3, 26], [4, 16], [5, 9], [8, 4.2], [10, 2.0], [15, 0.7], [25, 0.23], [50, 0.05], [100, 0.02]];
+    var ORB_TOTAL_W = 0;
+    for (var oi = 0; oi < ORB_VALUES.length; oi++) ORB_TOTAL_W += ORB_VALUES[oi][1];
+
+    var FS_AWARD = { 4: 10, 5: 12, 6: 15 };
+    var FS_RETRIGGER = 4;
+    var FS_CAP = 100;
+    var MAX_WIN_CAP = 5000;
+    var MAX_TUMBLES = 100;
+
+    var rng = Math.random;
+    function setRng(fn) { rng = (typeof fn === 'function') ? fn : Math.random; }
+
+    function pickSymbol() {
+        var x = rng() * TOTAL_W;
+        for (var i = 0; i < PAY_ORDER.length; i++) {
+            x -= SYMBOLS[PAY_ORDER[i]].w;
+            if (x < 0) return PAY_ORDER[i];
+        }
+        return PAY_ORDER[PAY_ORDER.length - 1];
+    }
+    function pickOrbValue() {
+        var x = rng() * ORB_TOTAL_W;
+        for (var i = 0; i < ORB_VALUES.length; i++) {
+            x -= ORB_VALUES[i][1];
+            if (x < 0) return ORB_VALUES[i][0];
+        }
+        return ORB_VALUES[0][0];
+    }
+    // 무작위 랜딩 보드 (스캐터 / 배수 오브 / 일반 심볼)
+    function makeLanding(free) {
+        var orbP = free ? ORB_P_FREE : ORB_P_BASE;
+        var g = [];
+        for (var r = 0; r < ROWS; r++) {
+            var row = [];
+            for (var c = 0; c < COLS; c++) {
+                var x = rng();
+                if (x < SCATTER_P) row.push(SCATTER);
+                else if (x < SCATTER_P + orbP) row.push('orb:' + pickOrbValue());
+                else row.push(pickSymbol());
+            }
+            g.push(row);
+        }
+        return g;
+    }
+    function orbValueOf(cell) {
+        if (typeof cell === 'string' && cell.indexOf('orb:') === 0) return parseInt(cell.slice(4), 10);
+        return 0;
+    }
+    function cloneGrid(g) {
+        var out = [];
+        for (var r = 0; r < ROWS; r++) out.push(g[r].slice());
+        return out;
+    }
+    function isPaySymbol(s) {
+        return typeof s === 'string' && Object.prototype.hasOwnProperty.call(SYMBOLS, s);
+    }
+    function payOf(sym, size) {
+        var arr = SYMBOLS[sym].pay;
+        for (var i = 0; i < TIERS.length; i++) if (size <= TIERS[i]) return arr[i];
+        return arr[arr.length - 1];
+    }
+    function cellCmp(a, b) { return (a[0] - b[0]) || (a[1] - b[1]); }
+
+    // 상하좌우 4방향 BFS 클러스터 (5개 이상)
+    function findClusters(g) {
+        var visited = [];
+        for (var vr = 0; vr < ROWS; vr++) {
+            var vrow = [];
+            for (var vc = 0; vc < COLS; vc++) vrow.push(false);
+            visited.push(vrow);
+        }
+        var out = [];
+        for (var r0 = 0; r0 < ROWS; r0++) {
+            for (var c0 = 0; c0 < COLS; c0++) {
+                var s = g[r0][c0];
+                if (!isPaySymbol(s) || visited[r0][c0]) continue;
+                var stack = [[r0, c0]];
+                visited[r0][c0] = true;
+                var cells = [];
+                while (stack.length) {
+                    var cur = stack.pop();
+                    var y = cur[0], x = cur[1];
+                    cells.push([y, x]);
+                    var nb = [[y - 1, x], [y + 1, x], [y, x - 1], [y, x + 1]];
+                    for (var n = 0; n < 4; n++) {
+                        var ny = nb[n][0], nx = nb[n][1];
+                        if (ny < 0 || ny >= ROWS || nx < 0 || nx >= COLS) continue;
+                        if (visited[ny][nx] || g[ny][nx] !== s) continue;
+                        visited[ny][nx] = true;
+                        stack.push([ny, nx]);
+                    }
+                }
+                if (cells.length >= 5) {
+                    cells.sort(cellCmp);
+                    out.push({ sym: s, size: cells.length, cells: cells, pay: payOf(s, cells.length) });
+                }
+            }
+        }
+        out.sort(function (a, b) { return (a.cells[0][0] - b.cells[0][0]) || (a.cells[0][1] - b.cells[0][1]); });
+        return out;
+    }
+
+    // 빈 칸(null)을 위로부터 새 심볼로 리필하며 열별 낙하
+    function collapse(g) {
+        var refilled = [];
+        for (var c = 0; c < COLS; c++) {
+            var stack = [];
+            for (var r = ROWS - 1; r >= 0; r--) if (g[r][c] !== null) stack.push(g[r][c]);
+            var idx = 0;
+            for (var r2 = ROWS - 1; r2 >= 0; r2--) {
+                if (idx < stack.length) {
+                    g[r2][c] = stack[idx];
+                    idx++;
+                } else {
+                    g[r2][c] = pickSymbol();
+                    refilled.push([r2, c]);
+                }
+            }
+        }
+        refilled.sort(cellCmp);
+        return refilled;
+    }
+
+    /* 한 스핀의 전체 수학(랜딩 → 텀블 → 라이트닝 배수 합산 → 캡)과 애니메이션용 트레이스 */
+    function resolveSpin(landing, bet, free, fsMult, cap) {
+        var g = cloneGrid(landing);
+        var orbCells = [];
+        var orbSum = 0, scatterCount = 0;
+        for (var r = 0; r < ROWS; r++) {
+            for (var c = 0; c < COLS; c++) {
+                var v = orbValueOf(landing[r][c]);
+                if (v > 0) { orbCells.push([r, c, v]); orbSum += v; }
+                else if (landing[r][c] === SCATTER) scatterCount++;
+            }
+        }
+
+        var steps = [], rawUnits = 0, chain = 0, fsAwarded = 0, guard = 0;
+        while (guard < MAX_TUMBLES) {
+            guard++;
+            var scatters = [];
+            for (var rr = 0; rr < ROWS; rr++) {
+                for (var cc = 0; cc < COLS; cc++) if (g[rr][cc] === SCATTER) scatters.push([rr, cc]);
+            }
+            var fsThis = 0;
+            if (scatters.length >= 4) {
+                fsThis = free ? FS_RETRIGGER : FS_AWARD[Math.min(6, scatters.length)];
+                fsAwarded += fsThis;
+            }
+            var clusters = findClusters(g);
+            var removeMap = {}, removeList = [];
+            for (var ci = 0; ci < clusters.length; ci++) {
+                for (var cj = 0; cj < clusters[ci].cells.length; cj++) {
+                    var cellc = clusters[ci].cells[cj];
+                    var kk = cellc[0] + ',' + cellc[1];
+                    if (!removeMap[kk]) { removeMap[kk] = 1; removeList.push([cellc[0], cellc[1]]); }
+                }
+            }
+            if (fsThis > 0) {
+                for (var si = 0; si < scatters.length; si++) {
+                    var sk = scatters[si][0] + ',' + scatters[si][1];
+                    if (!removeMap[sk]) { removeMap[sk] = 1; removeList.push([scatters[si][0], scatters[si][1]]); }
+                }
+            }
+            if (!clusters.length && !removeList.length) break;
+
+            var before = cloneGrid(g);
+            var stepUnits = 0;
+            for (var u = 0; u < clusters.length; u++) stepUnits += clusters[u].pay;
+            rawUnits += stepUnits;
+            if (clusters.length) chain++;
+
+            removeList.sort(cellCmp);
+            for (var ri = 0; ri < removeList.length; ri++) {
+                g[removeList[ri][0]][removeList[ri][1]] = null;
+            }
+            var refilled = collapse(g);
+            steps.push({
+                before: before, clusters: clusters, exploded: removeList,
+                scatters: fsThis > 0 ? scatters : [], fsThis: fsThis,
+                stepUnits: stepUnits, after: cloneGrid(g), refilled: refilled
+            });
+        }
+
+        var fsMultOut = fsMult;
+        var mult;
+        var win = 0;
+        if (chain > 0) {
+            if (free) {
+                fsMultOut = fsMult + orbSum;
+                mult = fsMultOut;
+            } else {
+                mult = orbSum > 0 ? orbSum : 1;
+            }
+            win = rawUnits * bet * mult;
+        } else {
+            mult = free ? fsMult : 1;
+            win = 0;
+        }
+        var capped = false;
+        if (win > cap) { win = cap; capped = true; }
+
+        return {
+            landing: cloneGrid(landing), steps: steps, rawUnits: rawUnits, chain: chain,
+            orbCells: orbCells, orbSum: orbSum, scatterCount: scatterCount,
+            mult: mult, fsMultOut: fsMultOut, spinWin: win, capped: capped,
+            fsAwarded: fsAwarded, tumbleCount: steps.length
+        };
+    }
+
+    /* 프리 스핀 세션 전체 (글로벌 누적 배수·리트리거·상한 100스핀·캡) */
+    function playFreeSpins(award, bet, capTotal) {
+        var left = award, awarded = award, fsMult = 1;
+        var totalWin = 0, played = 0, retriggers = 0, capped = false;
+        var traces = [];
+        while (left > 0 && played < FS_CAP) {
+            var capLeft = capTotal - totalWin;
+            if (capLeft <= 0) { capped = true; break; }
+            left--;
+            played++;
+            var landing = makeLanding(true);
+            var tr = resolveSpin(landing, bet, true, fsMult, capLeft);
+            totalWin += tr.spinWin;
+            fsMult = tr.fsMultOut;
+            var retrig = 0;
+            if (tr.fsAwarded > 0 && awarded < FS_CAP) {
+                retrig = Math.min(FS_RETRIGGER, FS_CAP - awarded);
+                awarded += retrig;
+                left += retrig;
+                retriggers++;
+            }
+            tr.retriggerAdd = retrig;
+            tr.fsLeftAfter = left;
+            tr.fsMultAfter = fsMult;
+            traces.push(tr);
+            if (tr.capped) { capped = true; break; }
+        }
+        return {
+            award: award, awarded: awarded, played: played, retriggers: retriggers,
+            totalWin: totalWin, multEnd: fsMult, capped: capped, traces: traces
+        };
+    }
+
+    return {
+        ROWS: ROWS, COLS: COLS, TIERS: TIERS, SYMBOLS: SYMBOLS, PAY_ORDER: PAY_ORDER,
+        SCATTER: SCATTER, SCATTER_P: SCATTER_P, ORB_P_BASE: ORB_P_BASE, ORB_P_FREE: ORB_P_FREE,
+        ORB_VALUES: ORB_VALUES, FS_AWARD: FS_AWARD, FS_RETRIGGER: FS_RETRIGGER, FS_CAP: FS_CAP,
+        MAX_WIN_CAP: MAX_WIN_CAP, MAX_TUMBLES: MAX_TUMBLES,
+        setRng: setRng, pickSymbol: pickSymbol, pickOrbValue: pickOrbValue, makeLanding: makeLanding,
+        orbValueOf: orbValueOf, cloneGrid: cloneGrid, payOf: payOf, findClusters: findClusters,
+        collapse: collapse, resolveSpin: resolveSpin, playFreeSpins: playFreeSpins
+    };
+})();
+/* ===== CORE_END ===== */
+
+/* =========================================================
+   UI / Game controller
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const STORE_STATS = 'thunder_zeus_stats_v1';
+const STORE_HISTORY = 'thunder_zeus_history_v1';
+const STORE_BET = 'thunder_zeus_bet';
+const STORE_SOUND = 'thunder_zeus_sound';
+const START_CHIPS = 10000;
+const HISTORY_MAX = 12;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+const ANIM_SYMS = ['crown', 'hourglass', 'ring', 'chalice', 'A', 'K', 'Q', 'J', 'T'];
+const animSymbol = () => ANIM_SYMS[(Math.random() * ANIM_SYMS.length) | 0];
+
+const reelsEl = $('reels');
+const statusEl = $('statusText');
+const payTag = $('payTag');
+const multTextEl = $('multText');
+const boltCountEl = $('boltCount');
+const boltSumEl = $('boltSum');
+const fsBadge = $('fsBadge');
+const fsText = $('fsText');
+const fsBar = $('fsBar');
+const fsBarCount = $('fsBarCount');
+const fsBarMult = $('fsBarMult');
+const floatWin = $('floatWin');
+const balanceText = $('balanceText');
+const walletEl = document.querySelector('.wallet');
+const betText = $('betText');
+const spinBtn = $('spinBtn');
+const autoBtn = $('autoBtn');
+const autoLabel = $('autoLabel');
+const autoSub = $('autoSub');
+const turboBtn = $('turboBtn');
+const soundBtn = $('soundBtn');
+
+let balance = START_CHIPS;
+let bet = 500;
+let turbo = false;
+let busy = false;
+let autoLeft = 0;
+let autoRunning = false;
+let stopAuto = false;
+let spinToken = 0;
+
+let inFreeSpins = false;
+let fsLeft = 0;
+let fsAwardedTotal = 0;
+let fsMult = 1;
+let fsPlayed = 0;
+let fsTotalWin = 0;
+
+let stats = { spins: 0, wins: 0, net: 0, maxMult: 0, maxWin: 0, fs: 0, maxMultSum: 0 };
+let history = [];
+
+/* ---------------- Sound (Web Audio 합성) ---------------- */
+const SFX = (() => {
+    let ctx = null;
+    let muted = localStorage.getItem(STORE_SOUND) === 'off';
+
+    function ensure() {
+        if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            try { ctx = new AC(); } catch (e) { return null; }
+        }
+        if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+        return ctx;
+    }
+    function tone(freq, dur, type, gain, when, slideTo) {
+        if (muted) return;
+        const c = ensure(); if (!c) return;
+        try {
+            const t0 = c.currentTime + (when || 0);
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(Math.max(30, freq), t0);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t0 + dur);
+            const peak = gain === undefined ? 0.05 : gain;
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(peak, t0 + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(g); g.connect(c.destination);
+            osc.start(t0); osc.stop(t0 + dur + 0.02);
+        } catch (e) {}
+    }
+    function noise(dur, gain, when, from, to) {
+        if (muted) return;
+        const c = ensure(); if (!c) return;
+        try {
+            const t0 = c.currentTime + (when || 0);
+            const len = Math.max(1, Math.floor(c.sampleRate * dur));
+            const buf = c.createBuffer(1, len, c.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.0);
+            const src = c.createBufferSource(); src.buffer = buf;
+            const bp = c.createBiquadFilter(); bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(from || 900, t0);
+            if (to) bp.frequency.exponentialRampToValueAtTime(Math.max(60, to), t0 + dur);
+            bp.Q.value = 0.8;
+            const g = c.createGain(); g.gain.value = gain || 0.12;
+            src.connect(bp); bp.connect(g); g.connect(c.destination);
+            src.start(t0);
+        } catch (e) {}
+    }
+
+    return {
+        ensure,
+        click() { tone(760, 0.05, 'square', 0.025); },
+        spin() { noise(0.28, 0.09, 0, 300, 2400); tone(170, 0.2, 'sawtooth', 0.035, 0, 80); },
+        reelTick(i) { tone(500 + (i % 5) * 90, 0.045, 'triangle', 0.022, i * 0.04); },
+        land() { tone(300, 0.09, 'triangle', 0.05, 0, 200); noise(0.06, 0.05, 0, 1500, 600); },
+        boom() { noise(0.26, 0.16, 0, 2600, 220); tone(120, 0.22, 'sawtooth', 0.055, 0, 50); },
+        bolt() { noise(0.09, 0.14, 0, 5200, 900); tone(1500, 0.09, 'square', 0.04, 0, 320); tone(320, 0.16, 'sine', 0.045, 0.02, 90); },
+        charge() { tone(220, 0.32, 'sawtooth', 0.045, 0, 1320); tone(330, 0.34, 'triangle', 0.04, 0.04, 1760); noise(0.3, 0.06, 0, 400, 3600); },
+        win(n) {
+            const base = 523.25;
+            const seq = [1, 1.26, 1.5, 2, 2.52];
+            const cnt = Math.min(5, 2 + Math.floor((n || 1) / 2));
+            for (let i = 0; i < cnt; i++) tone(base * seq[i % 5], 0.15, 'triangle', 0.05, i * 0.065, base * seq[(i + 1) % 5]);
+        },
+        scatter() { [392, 523.25, 659.25, 880].forEach((f, i) => tone(f, 0.24, 'sine', 0.06, i * 0.09)); noise(0.2, 0.05, 0, 900, 2600); },
+        fsStart() { [392, 493.88, 587.33, 783.99, 987.77].forEach((f, i) => tone(f, 0.28, 'triangle', 0.06, i * 0.1)); },
+        bigWin() { [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => tone(f, 0.3, 'triangle', 0.06, i * 0.1)); },
+        jackpot() {
+            [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568, 2093].forEach((f, i) => tone(f, 0.3, 'square', 0.045, i * 0.09));
+            [130.8, 196].forEach((f) => tone(f, 0.8, 'sawtooth', 0.05));
+            noise(0.6, 0.08, 0, 400, 4200);
+        },
+        reward() { [659.25, 880, 1174.7].forEach((f, i) => tone(f, 0.18, 'sine', 0.055, i * 0.07)); },
+        bad() { tone(220, 0.32, 'sine', 0.045, 0, 110); },
+        toggle() {
+            muted = !muted;
+            try { localStorage.setItem(STORE_SOUND, muted ? 'off' : 'on'); } catch (e) {}
+            if (!muted) tone(660, 0.08, 'sine', 0.05);
+            return muted;
+        },
+        get muted() { return muted; }
+    };
+})();
+
+/* ---------------- Board ---------------- */
+const cells = [];
+function buildBoard() {
+    reelsEl.innerHTML = '';
+    cells.length = 0;
+    for (let r = 0; r < TZC.ROWS; r++) {
+        for (let c = 0; c < TZC.COLS; c++) {
+            const d = document.createElement('div');
+            d.className = 'cell';
+            d.dataset.r = r;
+            d.dataset.c = c;
+            d.innerHTML = '<span class="sym"></span><span class="orb"></span>';
+            reelsEl.appendChild(d);
+            cells.push(d);
+        }
+    }
+}
+function cellAt(r, c) { return cells[r * TZC.COLS + c]; }
+function keyOf(r, c) { return r + ',' + c; }
+
+function paint(grid, opts) {
+    const o = opts || {};
+    for (let r = 0; r < TZC.ROWS; r++) {
+        for (let c = 0; c < TZC.COLS; c++) {
+            const el = cellAt(r, c);
+            const symEl = el.querySelector('.sym');
+            const orbEl = el.querySelector('.orb');
+            const s = grid[r] ? grid[r][c] : null;
+            el.className = 'cell';
+            el.dataset.sym = '';
+            symEl.textContent = '';
+            orbEl.innerHTML = '';
+            if (s === null || s === undefined) continue;
+            const ov = TZC.orbValueOf(s);
+            if (s === TZC.SCATTER) {
+                symEl.textContent = '🏛️';
+                el.classList.add('scatter');
+                el.dataset.sym = 'scatter';
+            } else if (ov > 0) {
+                el.classList.add('orb');
+                if (ov >= 25) el.classList.add('big');
+                if (ov >= 50) el.classList.add('huge');
+                el.dataset.sym = 'orb';
+                el.dataset.orb = ov;
+                orbEl.innerHTML = '<span class="o-ico">⚡</span><span class="o-val">' + ov + 'X</span>';
+            } else {
+                const meta = TZC.SYMBOLS[s];
+                if (meta) {
+                    if (meta.letter) {
+                        symEl.textContent = (s === 'T' ? '10' : s);
+                        el.classList.add('letter');
+                    } else {
+                        symEl.textContent = meta.ch;
+                    }
+                    el.dataset.sym = s;
+                }
+            }
+            if (o.spawn && o.spawn[keyOf(r, c)]) el.classList.add('spawn');
+        }
+    }
+}
+
+function gridOrbInfo(grid) {
+    let n = 0, sum = 0;
+    for (let r = 0; r < TZC.ROWS; r++) {
+        for (let c = 0; c < TZC.COLS; c++) {
+            const v = TZC.orbValueOf(grid[r][c]);
+            if (v > 0) { n++; sum += v; }
+        }
+    }
+    return { n: n, sum: sum };
+}
+function renderOrbBadges(grid) {
+    const info = gridOrbInfo(grid);
+    boltCountEl.textContent = info.n;
+    boltSumEl.textContent = info.sum + 'X';
+}
+
+function markWins(step) {
+    for (let i = 0; i < step.clusters.length; i++) {
+        const cl = step.clusters[i];
+        for (let j = 0; j < cl.cells.length; j++) {
+            const p = cl.cells[j];
+            cellAt(p[0], p[1]).classList.add('win');
+        }
+    }
+}
+
+/* ---------------- Wallet / Stats ---------------- */
+function loadBalance() { return Wallet.getBalance(); }
+function saveBalance() { Wallet.setBalance(Math.round(balance)); }
+function renderBalance(pop) {
+    balanceText.textContent = fmt(balance);
+    if (pop) {
+        walletEl.classList.remove('pop');
+        void walletEl.offsetWidth;
+        walletEl.classList.add('pop');
+    }
+}
+function addChips(n) {
+    balance += Math.round(n);
+    saveBalance();
+    renderBalance(true);
+}
+
+function loadStats() {
+    try {
+        const s = JSON.parse(localStorage.getItem(STORE_STATS) || 'null');
+        if (s && typeof s === 'object') {
+            stats.spins = +s.spins || 0;
+            stats.wins = +s.wins || 0;
+            stats.net = +s.net || 0;
+            stats.maxMult = +s.maxMult || 0;
+            stats.maxWin = +s.maxWin || 0;
+            stats.fs = +s.fs || 0;
+            stats.maxMultSum = +s.maxMultSum || 0;
+        }
+        const h = JSON.parse(localStorage.getItem(STORE_HISTORY) || 'null');
+        if (Array.isArray(h)) h.slice(-HISTORY_MAX).forEach(item => history.push(item));
+    } catch (e) {}
+}
+function saveStats() {
+    try {
+        localStorage.setItem(STORE_STATS, JSON.stringify(stats));
+        localStorage.setItem(STORE_HISTORY, JSON.stringify(history.slice(-HISTORY_MAX)));
+    } catch (e) {}
+}
+function renderStats() {
+    $('statSpins').textContent = stats.spins.toLocaleString('ko-KR');
+    $('statWins').textContent = stats.wins.toLocaleString('ko-KR');
+    const rate = stats.spins > 0 ? (stats.wins / stats.spins) * 100 : 0;
+    $('statRate').textContent = rate.toFixed(1) + '%';
+    const netEl = $('statNet');
+    netEl.textContent = (stats.net >= 0 ? '+' : '−') + fmt(Math.abs(stats.net));
+    netEl.className = 'stat-val ' + (stats.net > 0 ? 'up' : stats.net < 0 ? 'down' : '');
+    $('statMaxMult').textContent = stats.maxMult > 0 ? stats.maxMult.toFixed(2) + 'x' : '0x';
+    $('statMaxWin').textContent = fmt(stats.maxWin);
+    $('statFs').textContent = stats.fs.toLocaleString('ko-KR');
+    $('statMultSum').textContent = 'x' + (stats.maxMultSum || 1);
+}
+function renderHistoryTape() {
+    const tape = $('historyTape');
+    tape.innerHTML = '';
+    history.slice(-HISTORY_MAX).forEach(h => {
+        const d = document.createElement('div');
+        let cls = 'hist';
+        if (h.fs) cls += h.win > 0 ? ' big' : ' fs';
+        else if (h.win > 0) cls += h.mult >= 15 ? ' big' : ' w';
+        d.className = cls;
+        d.dataset.win = String(Math.round(h.win || 0));
+        d.dataset.mult = String(h.mult || 0);
+        d.dataset.orb = String(h.orb || 0);
+        d.dataset.fs = h.fs ? '1' : '0';
+        d.textContent = h.fs ? ('🏛️ +' + fmt(h.win)) : (h.win > 0 ? ('+' + fmt(h.win)) : '—');
+        d.title = h.win > 0 ? ('+' + fmt(h.win) + ' (' + (h.mult || 0).toFixed(2) + 'x)' + (h.orb ? ' · ⚡' + h.orb + 'X' : '')) : '꽝';
+        tape.appendChild(d);
+    });
+}
+function addHistory(win, stake, usedFs, orbSum, roundMult) {
+    history.push({ win: win, mult: win / stake, fs: !!usedFs, orb: orbSum || 0, rm: roundMult || 1 });
+    if (history.length > HISTORY_MAX) history = history.slice(-HISTORY_MAX);
+    renderHistoryTape();
+}
+
+/* ---------------- UI helpers ---------------- */
+const T = (ms) => sleep(turbo ? ms * 0.45 : ms);
+function setStatus(text, gold) {
+    statusEl.textContent = text;
+    statusEl.classList.toggle('gold', !!gold);
+}
+function flashPayTag(text) {
+    payTag.textContent = text;
+    payTag.classList.remove('flash');
+    void payTag.offsetWidth;
+    payTag.classList.add('flash');
+}
+function setMultBadge(v) {
+    multTextEl.textContent = 'x' + v;
+    const badge = $('multBadge');
+    badge.classList.toggle('hot', v > 1);
+}
+function showFloat(main, sub) {
+    floatWin.innerHTML = main + (sub ? '<small>' + sub + '</small>' : '');
+    floatWin.classList.remove('show');
+    void floatWin.offsetWidth;
+    floatWin.classList.add('show');
+}
+function flashScreen() {
+    const f = $('screenFlash');
+    f.classList.remove('on');
+    void f.offsetWidth;
+    f.classList.add('on');
+}
+
+function renderBet() {
+    betText.textContent = fmt(bet);
+    document.querySelectorAll('.preset').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.bet, 10) === bet);
+    });
+}
+
+/* ---------------- Confetti ---------------- */
+const cvs = $('confetti');
+const cctx = cvs.getContext('2d');
+let particles = [];
+let confettiRunning = false;
+function sizeCanvas() { cvs.width = window.innerWidth; cvs.height = window.innerHeight; }
+sizeCanvas();
+window.addEventListener('resize', sizeCanvas);
+const CONFETTI_COLORS = ['#ffd447', '#ffe066', '#22d3ee', '#67e8f9', '#a855f7', '#ffffff', '#7c5cff'];
+function confettiBurst(n) {
+    for (let i = 0; i < n; i++) {
+        particles.push({
+            x: window.innerWidth / 2 + (Math.random() - 0.5) * window.innerWidth * 0.62,
+            y: window.innerHeight * 0.32 + (Math.random() - 0.5) * 90,
+            vx: (Math.random() - 0.5) * 8,
+            vy: -Math.random() * 10 - 3,
+            size: 4 + Math.random() * 6,
+            rot: Math.random() * 360,
+            vr: (Math.random() - 0.5) * 14,
+            color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+            life: 1
+        });
+    }
+    if (!confettiRunning) { confettiRunning = true; requestAnimationFrame(confettiFrame); }
+}
+function confettiFrame() {
+    cctx.clearRect(0, 0, cvs.width, cvs.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy;
+        p.vy += 0.42;
+        p.vx *= 0.995;
+        p.rot += p.vr;
+        p.life -= 0.009;
+        if (p.life <= 0 || p.y > window.innerHeight + 40) { particles.splice(i, 1); continue; }
+        cctx.save();
+        cctx.translate(p.x, p.y);
+        cctx.rotate(p.rot * Math.PI / 180);
+        cctx.globalAlpha = Math.max(0, p.life);
+        cctx.fillStyle = p.color;
+        cctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * (0.5 + 0.5 * Math.abs(Math.cos(p.rot))));
+        cctx.restore();
+    }
+    if (particles.length > 0) requestAnimationFrame(confettiFrame);
+    else { confettiRunning = false; cctx.clearRect(0, 0, cvs.width, cvs.height); }
+}
+
+/* ---------------- Win overlay ---------------- */
+let winOverlayTimer = null;
+function showWinOverlay(amount, fsSpins) {
+    const stake = bet > 0 ? bet : 1;
+    const x = amount / stake;
+    let title = '', tier = '';
+    if (x >= 200) { title = '⚡ JACKPOT'; tier = 'jack'; }
+    else if (x >= 50) { title = '💥 MEGA WIN'; tier = 'mega'; }
+    else if (x >= 15) { title = '🌩️ BIG WIN'; tier = 'big'; }
+    if (!title) return;
+    $('woTitle').textContent = title;
+    $('woAmount').textContent = '+' + fmt(amount);
+    $('woMult').textContent = x.toFixed(2) + 'x 베팅' + (fsSpins ? ' · ' + fsSpins + ' FREE SPINS' : '');
+    const ov = $('winOverlay');
+    ov.classList.add('show');
+    if (tier === 'jack') { SFX.jackpot(); confettiBurst(170); }
+    else if (tier === 'mega') { SFX.jackpot(); confettiBurst(120); }
+    else { SFX.win(6); confettiBurst(70); }
+    clearTimeout(winOverlayTimer);
+    winOverlayTimer = setTimeout(() => ov.classList.remove('show'), tier === 'big' ? 1500 : 2300);
+}
+
+/* ---------------- Ad / relief ---------------- */
+let adRunning = false;
+function openAd() {
+    if (adRunning) return;
+    adRunning = true;
+    SFX.ensure();
+    const fill = $('adFill');
+    const timeEl = $('adTime');
+    fill.style.width = '0%';
+    timeEl.textContent = '5초 후 충전 완료...';
+    $('adOverlay').classList.add('show');
+    const t0 = performance.now();
+    const tick = () => {
+        const el = performance.now() - t0;
+        const p = Math.min(el / 5000, 1);
+        fill.style.width = (p * 100).toFixed(1) + '%';
+        const left = Math.ceil((5000 - el) / 1000);
+        timeEl.textContent = left > 0 ? left + '초 후 충전 완료...' : '충전 중...';
+        if (p < 1) { setTimeout(tick, 100); return; }
+        adRunning = false;
+        $('adOverlay').classList.remove('show');
+        addChips(5000);
+        SFX.reward();
+        confettiBurst(40);
+        setStatus('📺 광고 시청 완료! 무료 칩 +5,000 충전', true);
+    };
+    setTimeout(tick, 120);
+}
+function showRelief() {
+    if (Math.floor(balance) >= 100) return;
+    $('reliefOverlay').classList.add('show');
+}
+function claimRelief() {
+    addChips(2000);
+    $('reliefOverlay').classList.remove('show');
+    SFX.reward();
+    confettiBurst(45);
+    setStatus('🚨 긴급 구호금 +2,000칩 지급 완료', true);
+}
+
+/* ---------------- Paytable ---------------- */
+function tierVal(v) {
+    if (v >= 100) return String(Math.round(v));
+    if (v >= 10) return (Math.round(v * 10) / 10).toString();
+    return (Math.round(v * 100) / 100).toString();
+}
+function buildPaytable() {
+    const list = $('payList');
+    list.innerHTML = '';
+    TZC.PAY_ORDER.forEach(sym => {
+        const s = TZC.SYMBOLS[sym];
+        const row = document.createElement('div');
+        row.className = 'pay-row';
+        const icon = s.letter
+            ? '<span class="letter">' + (sym === 'T' ? '10' : sym) + '</span>'
+            : '<span>' + s.ch + '</span>';
+        row.innerHTML =
+            '<div class="pay-sym">' + icon + '</div>' +
+            '<div class="pay-name">' + s.name + '<small>상하좌우 5개+ 연결</small></div>' +
+            '<div class="pay-vals">' + s.pay.map(tierVal).join(' · ') + '<i>x</i></div>';
+        list.appendChild(row);
+    });
+    const orb = document.createElement('div');
+    orb.className = 'pay-row';
+    orb.innerHTML = '<div class="pay-sym">⚡</div><div class="pay-name">라이트닝 배수 오브<small>2X·3X·4X·5X·8X·10X·15X·25X·50X·100X — 당첨 스핀 종료 시 보드 오브 합산 곱연산</small></div><div class="pay-vals">2X ~ 100X</div>';
+    list.appendChild(orb);
+    const sc = document.createElement('div');
+    sc.className = 'pay-row';
+    sc.innerHTML = '<div class="pay-sym">🏛️</div><div class="pay-name">올림포스 스캐터<small>4개 10회 · 5개 12회 · 6개+ 15회 · 프리 스핀 중 재등장 +4회</small></div><div class="pay-vals">FREE SPINS</div>';
+    list.appendChild(sc);
+}
+
+/* ---------------- Spin orchestration ---------------- */
+function setBusyUI(b) {
+    spinBtn.disabled = b;
+    spinBtn.textContent = b ? '...' : 'SPIN';
+    autoBtn.style.opacity = b ? '0.7' : '1';
+}
+
+async function playLandingFlicker(landing, token) {
+    const n = turbo ? 2 : 4;
+    for (let i = 0; i < n; i++) {
+        if (token !== spinToken) return;
+        const rand = [];
+        for (let r = 0; r < TZC.ROWS; r++) {
+            const row = [];
+            for (let c = 0; c < TZC.COLS; c++) row.push(animSymbol());
+            rand.push(row);
+        }
+        paint(rand, {});
+        SFX.reelTick(i);
+        await T(50);
+    }
+    paint(landing, {});
+    renderOrbBadges(landing);
+    SFX.land();
+    await T(170);
+}
+
+async function playStep(step, token) {
+    if (token !== spinToken) return;
+    paint(step.before, {});
+    renderOrbBadges(step.before);
+    setMultBadge(inFreeSpins ? fsMult : 1);
+    await T(120);
+    if (token !== spinToken) return;
+
+    if (step.clusters.length) {
+        markWins(step);
+        SFX.win(step.clusters.length);
+        const rawChips = step.stepUnits * bet;
+        showFloat('+' + fmt(rawChips), step.clusters.length + ' CLUSTER' + (step.clusters.length > 1 ? 'S' : ''));
+        payTag.textContent = fmt(rawChips);
+        const top = step.clusters.slice().sort((a, b) => b.size - a.size)[0];
+        const topMeta = TZC.SYMBOLS[top.sym];
+        setStatus('⚡ ' + (topMeta ? (topMeta.letter ? top.sym : topMeta.ch) : '') + ' ' + top.size + '개 클러스터 당첨! (+' + fmt(rawChips) + ')', true);
+        await T(500);
+        if (token !== spinToken) return;
+        for (let i = 0; i < step.exploded.length; i++) {
+            cellAt(step.exploded[i][0], step.exploded[i][1]).classList.add('gone');
+        }
+        SFX.boom();
+        await T(210);
+        if (token !== spinToken) return;
+    }
+    if (step.fsThis > 0) {
+        for (let i = 0; i < step.scatters.length; i++) {
+            cellAt(step.scatters[i][0], step.scatters[i][1]).classList.add('scatter-hit');
+        }
+        SFX.scatter();
+        flashScreen();
+        setStatus('🏛️ 올림포스 스캐터 ' + step.scatters.length + '개! 프리 스핀 +' + step.fsThis + '회', true);
+        flashPayTag('🏛️ FREE SPINS +' + step.fsThis);
+        await T(650);
+        if (token !== spinToken) return;
+    }
+    if (step.clusters.length || step.fsThis > 0) {
+        const spawn = {};
+        for (let i = 0; i < step.refilled.length; i++) spawn[keyOf(step.refilled[i][0], step.refilled[i][1])] = 1;
+        paint(step.after, { spawn: spawn });
+        renderOrbBadges(step.after);
+        await T(200);
+    }
+}
+
+/* 번개가 오브를 차례로 때리고 중앙 합산 배수로 모으는 하이라이트 */
+async function animateLightningSum(res, isFree, token) {
+    if (!res.orbCells.length) return;
+    for (let i = 0; i < res.orbCells.length; i++) {
+        if (token !== spinToken) return;
+        const o = res.orbCells[i];
+        const el = cellAt(o[0], o[1]);
+        el.classList.add('struck');
+        SFX.bolt();
+        flashScreen();
+        await sleep(turbo ? 65 : 135);
+    }
+    if (token !== spinToken) return;
+    const formula = res.orbCells.map(o => o[2] + 'X').join(' + ') + ' = ' + res.orbSum + 'X';
+    $('multFxFormula').textContent = '⚡ ' + formula;
+    $('multFxBig').textContent = '×' + res.mult;
+    $('multFxSub').textContent = isFree ? ('프리 스핀 글로벌 누적 배수 ×' + res.mult + ' 적용!') : ('라이트닝 멀티플라이어 ×' + res.mult + ' 적용!');
+    const fx = $('multFx');
+    fx.classList.add('show');
+    setMultBadge(res.mult);
+    if (isFree) fsBarMult.textContent = 'x' + res.mult;
+    SFX.charge();
+    burstSafe(30);
+    await sleep(turbo ? 260 : 560);
+    if (token !== spinToken) { fx.classList.remove('show'); return; }
+    await sleep(turbo ? 240 : 520);
+    fx.classList.remove('show');
+    for (let i = 0; i < res.orbCells.length; i++) {
+        const o = res.orbCells[i];
+        cellAt(o[0], o[1]).classList.remove('struck');
+    }
+    await sleep(turbo ? 30 : 80);
+}
+function burstSafe(n) {
+    try { confettiBurst(n); } catch (e) {}
+}
+
+/* 프리 스핀 세션: 실제 게임과 동일한 순서로 스핀별 처리 */
+async function runFreeSpins(award, stake, token, capTotal) {
+    inFreeSpins = true;
+    fsLeft = award;
+    fsAwardedTotal = award;
+    fsMult = 1;
+    fsPlayed = 0;
+    fsTotalWin = 0;
+    let maxMult = 1;
+
+    fsBar.classList.add('show');
+    fsBadge.classList.add('show');
+    fsBarCount.textContent = fsLeft;
+    fsText.textContent = fsLeft;
+    fsBarMult.textContent = 'x1';
+    setMultBadge(1);
+    setStatus('🏛️ 올림포스 프리 스핀 ' + award + '회 시작! 당첨 스핀의 배수 오브가 글로벌 누적 배수에 합산됩니다', true);
+    SFX.fsStart();
+    confettiBurst(70);
+    await sleep(turbo ? 400 : 900);
+    if (token !== spinToken) { endFreeSpinsUI(); return { total: 0, maxMult: 1, played: 0 }; }
+
+    while (fsLeft > 0 && fsPlayed < TZC.FS_CAP) {
+        if (capTotal - fsTotalWin <= 0) break;
+        if (token !== spinToken) break;
+        fsLeft--;
+        fsPlayed++;
+        fsBarCount.textContent = fsLeft;
+        fsText.textContent = fsLeft;
+        setStatus('🏛️ 프리 스핀 ' + fsPlayed + ' · 남은 ' + fsLeft + '회 · 글로벌 누적 배수 ×' + fsMult);
+        flashPayTag('🏛️ FS ' + fsLeft);
+
+        const landing = TZC.makeLanding(true);
+        const res = TZC.resolveSpin(landing, stake, true, fsMult, capTotal - fsTotalWin);
+        await playLandingFlicker(landing, token);
+        if (token !== spinToken) break;
+        for (let i = 0; i < res.steps.length; i++) {
+            await playStep(res.steps[i], token);
+            if (token !== spinToken) break;
+        }
+        if (token !== spinToken) break;
+
+        if (res.chain > 0) {
+            if (res.orbSum > 0) await animateLightningSum(res, true, token);
+            if (token !== spinToken) break;
+            fsMult = res.fsMultOut;
+            setMultBadge(fsMult);
+            fsBarMult.textContent = 'x' + fsMult;
+            if (res.mult > maxMult) maxMult = res.mult;
+            payTag.textContent = fmt(res.spinWin);
+            showFloat('+' + fmt(res.spinWin), '⚡ ×' + res.mult);
+            setStatus('⚡ 프리 스핀 당첨 ×' + res.mult + ' — +' + fmt(res.spinWin), true);
+            await T(520);
+        } else {
+            payTag.textContent = '0';
+            setStatus('🏛️ 프리 스핀 ' + fsPlayed + ' · 아쉽지만 꽝!');
+            await T(180);
+        }
+        if (token !== spinToken) break;
+
+        fsTotalWin += res.spinWin;
+        if (res.fsAwarded > 0) {
+            let retrig = 0;
+            if (fsAwardedTotal < TZC.FS_CAP) {
+                retrig = Math.min(TZC.FS_RETRIGGER, TZC.FS_CAP - fsAwardedTotal);
+                fsAwardedTotal += retrig;
+                fsLeft += retrig;
+            }
+            if (retrig > 0) {
+                fsBarCount.textContent = fsLeft;
+                fsText.textContent = fsLeft;
+                SFX.scatter();
+                flashScreen();
+                flashPayTag('🏛️ 리트리거 +' + retrig);
+                setStatus('🏛️ 올림포스 스캐터 재등장! 프리 스핀 +' + retrig + '회 (남은 ' + fsLeft + '회)', true);
+                await sleep(turbo ? 240 : 620);
+            }
+        }
+        if (res.capped) break;
+        await sleep(turbo ? 80 : 230);
+    }
+
+    endFreeSpinsUI();
+    return { total: fsTotalWin, maxMult: maxMult, played: fsPlayed };
+}
+function endFreeSpinsUI() {
+    inFreeSpins = false;
+    fsLeft = 0;
+    fsMult = 1;
+    fsBar.classList.remove('show');
+    fsBadge.classList.remove('show');
+    fsText.textContent = '0';
+    setMultBadge(1);
+}
+
+async function spinOnce() {
+    if (busy || inFreeSpins) return;
+    if (bet < 100) bet = 100;
+    const stake = bet;
+    if (stake > balance) {
+        SFX.bad();
+        if (balance < 100) showRelief();
+        else setStatus('보유 칩이 부족합니다 — 베팅을 낮춰주세요');
+        return;
+    }
+    SFX.ensure();
+    busy = true;
+    setBusyUI(true);
+    const token = ++spinToken;
+    setStatus('릴 회전 중...');
+    payTag.textContent = '0';
+    setMultBadge(1);
+
+    balance -= stake;
+    saveBalance();
+    renderBalance(true);
+    stats.spins++;
+    stats.net -= stake;
+    renderStats();
+
+    let win = 0;
+    let payout = 0;
+    let usedFs = false;
+    let orbSumBase = 0;
+    let roundMult = 1;
+
+    try {
+        // ---------- 베이스 스핀 ----------
+        const landing = TZC.makeLanding(false);
+        const res = TZC.resolveSpin(landing, stake, false, 1, TZC.MAX_WIN_CAP * stake);
+        await playLandingFlicker(landing, token);
+        if (token !== spinToken) return;
+
+        for (let i = 0; i < res.steps.length; i++) {
+            await playStep(res.steps[i], token);
+            if (token !== spinToken) return;
+        }
+        orbSumBase = res.orbSum;
+
+        if (res.chain > 0) {
+            if (res.orbSum > 0) await animateLightningSum(res, false, token);
+            if (token !== spinToken) return;
+            roundMult = Math.max(roundMult, res.mult);
+            setMultBadge(res.mult);
+            payTag.textContent = fmt(res.spinWin);
+            showFloat('+' + fmt(res.spinWin), res.mult > 1 ? ('⚡ ×' + res.mult) : '');
+            setStatus((res.mult > 1 ? '⚡ 라이트닝 멀티플라이어 ×' + res.mult + '! ' : '⚡ 클러스터 당첨! ') + '+' + fmt(res.spinWin), true);
+            await T(520);
+        } else {
+            setMultBadge(1);
+            showFloat('0', '');
+            payTag.textContent = '0';
+            setStatus('아쉬워요! 같은 심볼 5개 이상이 연결되면 당첨!');
+            await T(200);
+        }
+        if (token !== spinToken) return;
+        win += res.spinWin;
+
+        // ---------- 프리 스핀 진입 ----------
+        if (res.scatterCount >= 4) {
+            usedFs = true;
+            stats.fs++;
+            saveStats();
+            renderStats();
+            const award = res.fsAwarded;
+            setStatus('🏛️ 올림포스 스캐터 ' + res.scatterCount + '개! 프리 스핀 ' + award + '회!', true);
+            flashPayTag('🏛️ FREE SPINS +' + award);
+            SFX.scatter();
+            await sleep(turbo ? 300 : 850);
+            if (token !== spinToken) return;
+            const fsw = await runFreeSpins(award, stake, token, TZC.MAX_WIN_CAP * stake - win);
+            if (token !== spinToken) return;
+            win += fsw.total;
+            roundMult = Math.max(roundMult, fsw.maxMult);
+            usedFs = usedFs && (fsw.played > 0);
+        }
+    } catch (err) {
+        console.error(err);
+        setStatus('오류가 발생해 스핀을 중단했습니다');
+    } finally {
+        if (token === spinToken) {
+            payout = Math.round(win);
+            addChips(payout);
+            if (payout > 0) {
+                stats.wins++;
+                if (payout > stats.maxWin) stats.maxWin = payout;
+                const x = payout / stake;
+                if (x > stats.maxMult) stats.maxMult = x;
+                if (roundMult > stats.maxMultSum) stats.maxMultSum = roundMult;
+                addHistory(payout, stake, usedFs, orbSumBase, roundMult);
+                showWinOverlay(payout, usedFs ? fsPlayed : 0);
+                if (!usedFs) setStatus('⚡ 당첨 +' + fmt(payout) + '칩' + (roundMult > 1 ? ' (×' + roundMult + ')' : ''), true);
+                else setStatus('🏛️ 프리 스핀 종료 — 총 +' + fmt(payout) + '칩 (' + fsPlayed + ' SPINS)', true);
+            } else {
+                addHistory(0, stake, usedFs, orbSumBase, roundMult);
+                flashPayTag('0');
+            }
+            stats.net += payout;
+            payTag.textContent = fmt(payout);
+            saveStats();
+            renderStats();
+            if (balance < 100) { SFX.bad(); showRelief(); }
+            busy = false;
+            setBusyUI(false);
+            updateAutoUI();
+        }
+    }
+}
+
+/* ---------------- Auto ---------------- */
+function updateAutoUI() {
+    autoBtn.classList.toggle('active', autoRunning);
+    autoLabel.textContent = autoRunning ? 'STOP' : 'AUTO';
+    autoSub.textContent = autoRunning ? (autoLeft + ' LEFT') : '10 SPINS';
+}
+async function autoLoop() {
+    if (autoRunning) {
+        stopAuto = true;
+        autoRunning = false;
+        updateAutoUI();
+        return;
+    }
+    autoRunning = true;
+    stopAuto = false;
+    autoLeft = 10;
+    updateAutoUI();
+
+    while (autoLeft > 0 && !stopAuto) {
+        if (busy) { await sleep(120); continue; }
+        if (bet > balance) {
+            autoRunning = false;
+            updateAutoUI();
+            if (balance < 100) showRelief();
+            else setStatus('보유 칩이 부족합니다 — 베팅을 낮춰주세요');
+            return;
+        }
+        autoLeft--;
+        updateAutoUI();
+        await spinOnce();
+        await sleep(turbo ? 120 : 300);
+    }
+    autoRunning = false;
+    stopAuto = false;
+    updateAutoUI();
+}
+
+/* ---------------- Bet controls ---------------- */
+function clampBet(v) {
+    v = Math.floor(v);
+    if (!isFinite(v) || v < 100) v = 100;
+    if (v > Math.max(100, Math.floor(balance))) v = Math.max(100, Math.floor(balance));
+    return v;
+}
+function setBet(v) {
+    bet = clampBet(v);
+    try { localStorage.setItem(STORE_BET, String(bet)); } catch (e) {}
+    renderBet();
+    SFX.click();
+}
+document.querySelectorAll('.preset').forEach(btn => {
+    btn.addEventListener('click', () => { SFX.ensure(); setBet(parseInt(btn.dataset.bet, 10)); });
+});
+document.querySelectorAll('.adjust').forEach(btn => {
+    btn.addEventListener('click', () => {
+        SFX.ensure();
+        const adj = btn.dataset.adj;
+        if (adj === 'half') setBet(Math.max(100, Math.floor(bet / 2)));
+        else if (adj === 'double') setBet(bet * 2);
+        else if (adj === 'max') {
+            const presets = [100, 500, 1000, 5000, 10000];
+            let pick = 100;
+            presets.forEach(p => { if (p <= balance) pick = p; });
+            setBet(pick);
+        } else if (adj === 'allin') {
+            setBet(balance);
+        }
+    });
+});
+
+/* ---------------- Wiring ---------------- */
+spinBtn.addEventListener('click', () => { SFX.ensure(); spinOnce(); });
+autoBtn.addEventListener('click', () => { SFX.ensure(); autoLoop(); });
+turboBtn.addEventListener('click', () => {
+    SFX.ensure();
+    turbo = !turbo;
+    turboBtn.classList.toggle('on', turbo);
+    setStatus(turbo ? '⏩ 터보 모드 ON' : '⏩ 터보 모드 OFF');
+    SFX.click();
+});
+soundBtn.addEventListener('click', () => {
+    const m = SFX.toggle();
+    soundBtn.textContent = m ? '🔇' : '🔊';
+});
+$('rulesBtn').addEventListener('click', () => { SFX.ensure(); $('rulesOverlay').classList.add('show'); });
+$('rulesClose').addEventListener('click', () => $('rulesOverlay').classList.remove('show'));
+$('freeBtn').addEventListener('click', () => openAd());
+$('reliefBtn').addEventListener('click', () => claimRelief());
+$('reliefAdBtn').addEventListener('click', () => {
+    $('reliefOverlay').classList.remove('show');
+    openAd();
+});
+['adOverlay', 'reliefOverlay', 'rulesOverlay'].forEach(id => {
+    const ov = $(id);
+    ov.addEventListener('click', e => {
+        if (e.target === ov && id !== 'adOverlay') ov.classList.remove('show');
+    });
+});
+document.addEventListener('keydown', e => {
+    if (e.code === 'Space' || e.code === 'Enter') {
+        if (document.querySelector('.overlay.show')) return;   // 모달 열림 가드
+        e.preventDefault();
+        if (busy || autoRunning || inFreeSpins) return;
+        if (e.repeat) return;
+        SFX.ensure();
+        spinOnce();
+    } else if (e.code === 'Escape') {
+        ['rulesOverlay', 'reliefOverlay'].forEach(id => $(id).classList.remove('show'));
+    } else if (e.code === 'KeyT') {
+        if (document.querySelector('.overlay.show')) return;
+        turboBtn.click();
+    }
+});
+
+/* ---------------- Wallet sync ---------------- */
+Wallet.subscribe(function (shared) {
+    if (busy || inFreeSpins) return;
+    if (shared === balance) return;
+    balance = shared;
+    renderBalance();
+});
+
+/* ---------------- Init ---------------- */
+buildBoard();
+buildPaytable();
+balance = loadBalance();
+const savedBet = parseInt(localStorage.getItem(STORE_BET) || '', 10);
+if (isFinite(savedBet) && savedBet >= 100) bet = savedBet;
+if (bet > balance && balance >= 100) bet = clampBet(balance);
+loadStats();
+renderBalance();
+renderBet();
+renderStats();
+renderHistoryTape();
+if (SFX.muted) soundBtn.textContent = '🔇';
+
+// 데모 보드 (오브·스캐터 포함)
+(function drawDemo() {
+    const demo = [];
+    for (let r = 0; r < TZC.ROWS; r++) {
+        const row = [];
+        for (let c = 0; c < TZC.COLS; c++) {
+            const x = Math.random();
+            if (x < 0.02) row.push('scatter');
+            else if (x < 0.07) row.push('orb:' + TZC.ORB_VALUES[Math.floor(Math.random() * 4)][0]);
+            else row.push(ANIM_SYMS[Math.floor(Math.random() * ANIM_SYMS.length)]);
+        }
+        demo.push(row);
+    }
+    paint(demo, {});
+    renderOrbBadges(demo);
+})();
+</script>
+</body>
+</html>
