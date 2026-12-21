@@ -1890,8 +1890,10 @@ async function rollOnce() {
         saveBalance();
         renderBalance(true);
     }
-    lastBets = template;
-    saveLastBets();
+    if (betsTotal(template) > 0) {
+        lastBets = template;
+        saveLastBets();
+    }
     clearPending();
 
     /* 코어: 번개 → 주사위 (Math.random 직접 사용) */
