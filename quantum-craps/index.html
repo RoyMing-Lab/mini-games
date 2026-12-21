@@ -1,0 +1,2277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🎲 퀀텀 크랩스 메가 번개 (Quantum Craps Mega Lightning) | Mini Games</title>
+<style>
+    :root {
+        --bg0: #040617;
+        --bg1: #07102b;
+        --bg2: #160b3a;
+        --cyan: #22d3ee;
+        --cyan2: #67e8f9;
+        --purple: #a855f7;
+        --violet: #7c3aed;
+        --gold: #ffe066;
+        --gold2: #fbbf24;
+        --pink: #f472b6;
+        --text: #eaf2ff;
+        --sub: #8ea3d6;
+        --panel: rgba(10, 18, 48, 0.82);
+        --border: rgba(103, 232, 249, 0.22);
+        --gold-border: rgba(251, 191, 36, 0.45);
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body { max-width: 100%; overflow-x: hidden; }
+
+    body {
+        min-height: 100vh;
+        color: var(--text);
+        background:
+            radial-gradient(900px 480px at 12% -8%, rgba(34, 211, 238, 0.16), transparent 62%),
+            radial-gradient(900px 520px at 95% 18%, rgba(168, 85, 247, 0.20), transparent 62%),
+            radial-gradient(800px 560px at 50% 112%, rgba(251, 191, 36, 0.10), transparent 60%),
+            linear-gradient(180deg, #040617 0%, #07102b 46%, #110a2e 100%);
+        background-attachment: fixed;
+        display: flex;
+        justify-content: center;
+        padding: 8px 8px 26px;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 540px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    /* ---------- Header ---------- */
+    .header {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 8px;
+        background: linear-gradient(160deg, rgba(13, 22, 58, 0.95), rgba(9, 13, 38, 0.95));
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+    }
+    .lobby-btn {
+        flex: 0 0 auto;
+        text-decoration: none;
+        color: #cfe9ff;
+        font-size: 0.68rem;
+        font-weight: 800;
+        padding: 6px 8px;
+        border-radius: 9px;
+        background: rgba(34, 211, 238, 0.10);
+        border: 1px solid rgba(103, 232, 249, 0.32);
+        white-space: nowrap;
+    }
+    .brand { flex: 1 1 auto; text-align: center; min-width: 0; line-height: 1.1; }
+    .brand-main {
+        font-size: 0.98rem;
+        font-weight: 900;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
+        background: linear-gradient(90deg, #67e8f9, #a855f7 55%, #ffe066);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: transparent;
+    }
+    .brand-sub {
+        font-size: 0.52rem;
+        font-weight: 800;
+        letter-spacing: 1.6px;
+        color: var(--gold);
+    }
+    .h-right { flex: 0 0 auto; display: flex; align-items: center; gap: 5px; }
+    .icon-btn {
+        width: 30px; height: 30px;
+        border-radius: 9px;
+        border: 1px solid rgba(103, 232, 249, 0.28);
+        background: rgba(15, 23, 55, 0.9);
+        color: #dbeafe;
+        font-size: 0.82rem;
+        cursor: pointer;
+    }
+    .wallet {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        padding: 5px 7px;
+        border-radius: 9px;
+        background: rgba(255, 224, 102, 0.08);
+        border: 1px solid var(--gold-border);
+        font-size: 0.72rem;
+        font-weight: 900;
+        color: var(--gold);
+        white-space: nowrap;
+    }
+    .wallet.pop { animation: pop .35s ease-out; }
+    @keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(1.16); } 100% { transform: scale(1); } }
+
+    /* ---------- Toolbar ---------- */
+    .toolbar { display: flex; gap: 6px; }
+    .free-btn, .toggle-btn {
+        border-radius: 10px;
+        padding: 7px 6px;
+        font-size: 0.66rem;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+        border: 1px solid rgba(103, 232, 249, 0.24);
+        background: rgba(15, 23, 55, 0.9);
+        color: #d6e6ff;
+    }
+    .free-btn {
+        flex: 1 1 auto;
+        color: #1e1b4b;
+        background: linear-gradient(90deg, #fde68a, #fbbf24);
+        border-color: transparent;
+        font-weight: 900;
+    }
+    .toggle-btn { flex: 0 0 auto; }
+    .toggle-btn.on {
+        border-color: var(--gold);
+        color: var(--gold);
+        box-shadow: 0 0 12px rgba(251, 191, 36, 0.4);
+        background: rgba(255, 224, 102, 0.1);
+    }
+
+    /* ---------- Arena ---------- */
+    .arena {
+        position: relative;
+        overflow: hidden;
+        padding: 8px 9px 9px;
+        border-radius: 18px;
+        border: 1px solid rgba(103, 232, 249, 0.32);
+        background:
+            radial-gradient(420px 200px at 50% 0%, rgba(168, 85, 247, 0.20), transparent 70%),
+            linear-gradient(160deg, rgba(12, 22, 60, 0.96), rgba(8, 11, 34, 0.96));
+        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .arena-top { display: flex; align-items: center; gap: 8px; }
+    .phase-puck {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+        padding: 4px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        background: rgba(15, 23, 55, 0.9);
+        transition: all 0.25s;
+    }
+    .phase-puck .puck-small { font-size: 0.46rem; font-weight: 800; letter-spacing: 1px; color: var(--sub); }
+    .phase-puck .puck-big { font-size: 0.9rem; font-weight: 900; color: #cbd5e1; line-height: 1; }
+    .phase-puck.on {
+        border-color: var(--gold);
+        background: linear-gradient(180deg, rgba(255, 224, 102, 0.24), rgba(124, 58, 237, 0.2));
+        box-shadow: 0 0 16px rgba(251, 191, 36, 0.55);
+    }
+    .phase-puck.on .puck-big { color: var(--gold); }
+    .phase-puck.on .puck-small { color: var(--gold); }
+    .phase-desc {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 0.6rem;
+        font-weight: 700;
+        color: var(--sub);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* lightning strip */
+    .lightning-strip {
+        display: grid;
+        grid-template-columns: repeat(11, minmax(0, 1fr));
+        gap: 3px;
+        margin-top: 8px;
+    }
+    .lc {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        border-radius: 8px;
+        background: rgba(8, 15, 40, 0.92);
+        border: 1px solid rgba(103, 232, 249, 0.14);
+        color: #9fb4e6;
+        font-size: 0.6rem;
+        font-weight: 900;
+        transition: all 0.2s;
+        min-width: 0;
+    }
+    .lc .lc-m { font-size: 0.42rem; line-height: 1.1; min-height: 5px; color: var(--gold); font-weight: 900; white-space: nowrap; }
+    .lc.lit {
+        border-color: rgba(255, 224, 102, 0.95);
+        background: linear-gradient(180deg, rgba(255, 224, 102, 0.26), rgba(124, 58, 237, 0.30));
+        color: #fff7cc;
+        box-shadow: 0 0 12px rgba(255, 224, 102, 0.7);
+        animation: strike 0.45s ease-out;
+    }
+    .lc.lit .lc-m { color: #fff7cc; }
+    .lc.hit {
+        border-color: #ffffff;
+        background: linear-gradient(180deg, rgba(34, 211, 238, 0.45), rgba(168, 85, 247, 0.45));
+        color: #ffffff;
+        box-shadow: 0 0 16px #ffffff, 0 0 28px var(--cyan);
+    }
+    @keyframes strike {
+        0% { transform: translateY(-6px) scale(1.12); filter: brightness(2.2); }
+        100% { transform: translateY(0) scale(1); filter: brightness(1); }
+    }
+
+    /* dice stage */
+    .dice-stage {
+        position: relative;
+        height: 156px;
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 26px;
+        border-radius: 14px;
+        background: radial-gradient(circle at 50% 46%, rgba(34, 211, 238, 0.14), rgba(124, 58, 237, 0.10) 46%, transparent 72%);
+        overflow: hidden;
+    }
+    .dice-stage::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(rgba(103, 232, 249, 0.06) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(103, 232, 249, 0.06) 1px, transparent 1px);
+        background-size: 26px 26px;
+        mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 78%);
+        -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 78%);
+        pointer-events: none;
+    }
+    .die {
+        position: relative;
+        z-index: 2;
+        width: 68px; height: 68px;
+        border-radius: 15px;
+        background: linear-gradient(145deg, #ffffff, #b9c6e2);
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(3, 1fr);
+        padding: 9px;
+        gap: 3px;
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5), inset 0 -5px 0 rgba(15, 23, 42, 0.18), inset 0 2px 0 #ffffff;
+        transition: transform 0.2s;
+    }
+    .pip { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #334155, #080d22 72%); }
+    .pip.off { background: transparent; }
+    .dice-stage.super .die {
+        animation: dieSuper 0.16s linear infinite;
+        box-shadow: 0 0 26px rgba(34, 211, 238, 0.95), 0 0 52px rgba(168, 85, 247, 0.55), inset 0 -5px 0 rgba(15, 23, 42, 0.18);
+    }
+    .dice-stage.super .pip { background: radial-gradient(circle at 35% 30%, #a5f3fc, #0e7490 70%); }
+    @keyframes dieSuper {
+        0% { transform: translate(0, -2px) rotate(-4deg) scale(1.03); }
+        50% { transform: translate(2px, 2px) rotate(4deg) scale(0.97); }
+        100% { transform: translate(-1px, 0) rotate(-2deg) scale(1.01); }
+    }
+    .dice-stage.collapse .die {
+        animation: dieCollapse 0.52s cubic-bezier(0.2, 1.65, 0.4, 1);
+        box-shadow: 0 0 30px rgba(255, 224, 102, 0.95), 0 0 64px rgba(34, 211, 238, 0.6), inset 0 -5px 0 rgba(15, 23, 42, 0.18);
+    }
+    @keyframes dieCollapse {
+        0% { transform: scale(1.4) rotate(14deg); filter: brightness(1.8); }
+        60% { transform: scale(0.92) rotate(-4deg); filter: brightness(1.15); }
+        100% { transform: scale(1) rotate(0); filter: brightness(1); }
+    }
+    .wave-ring {
+        position: absolute;
+        top: 50%; left: 50%;
+        width: 96px; height: 96px;
+        margin: -48px 0 0 -48px;
+        border-radius: 50%;
+        border: 2px solid rgba(103, 232, 249, 0.75);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 1;
+    }
+    .dice-stage.super .wave-ring { animation: wavePulse 1.15s ease-out infinite; }
+    .dice-stage.super .wave-ring.r2 { animation-delay: 0.36s; border-color: rgba(168, 85, 247, 0.75); }
+    .dice-stage.super .wave-ring.r3 { animation-delay: 0.72s; border-color: rgba(255, 224, 102, 0.7); }
+    @keyframes wavePulse {
+        0% { transform: scale(0.55); opacity: 0.95; }
+        100% { transform: scale(2.9); opacity: 0; }
+    }
+    .sum-badge {
+        position: absolute;
+        bottom: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 3;
+        display: flex;
+        align-items: baseline;
+        gap: 5px;
+        padding: 2px 12px;
+        border-radius: 999px;
+        background: rgba(4, 8, 24, 0.82);
+        border: 1px solid rgba(103, 232, 249, 0.3);
+        font-size: 0.56rem;
+        font-weight: 800;
+        color: var(--sub);
+        letter-spacing: 0.6px;
+        white-space: nowrap;
+    }
+    .sum-badge b { font-size: 1rem; font-weight: 900; color: var(--cyan2); line-height: 1.2; }
+    .sum-badge.lit { border-color: var(--gold); box-shadow: 0 0 14px rgba(251, 191, 36, 0.5); }
+    .sum-badge.lit b { color: var(--gold); }
+
+    .status-line {
+        margin-top: 6px;
+        min-height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 5px 8px;
+        border-radius: 10px;
+        background: rgba(4, 8, 24, 0.7);
+        border: 1px solid rgba(103, 232, 249, 0.14);
+        font-size: 0.66rem;
+        font-weight: 700;
+        color: #cfe0ff;
+        line-height: 1.35;
+    }
+    .status-line.good { border-color: rgba(94, 234, 212, 0.55); color: #a7f3d0; }
+    .status-line.gold { border-color: var(--gold-border); color: var(--gold); }
+
+    /* ---------- Betting zones ---------- */
+    .zones { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .zone {
+        position: relative;
+        min-width: 0;
+        border-radius: 14px;
+        padding: 8px 9px;
+        background: linear-gradient(150deg, rgba(13, 24, 62, 0.95), rgba(8, 12, 34, 0.95));
+        border: 1px solid var(--border);
+        cursor: pointer;
+        user-select: none;
+        transition: box-shadow 0.15s, border-color 0.15s, transform 0.08s;
+        overflow: hidden;
+    }
+    .zone:active { transform: scale(0.985); }
+    .zone.pass { grid-column: 1 / -1; border-color: rgba(34, 211, 238, 0.45); }
+    .zone.mega { grid-column: 1 / -1; border-color: rgba(168, 85, 247, 0.5); cursor: default; }
+    .zone.field { border-color: rgba(168, 85, 247, 0.55); }
+    .zone.any7 { border-color: rgba(255, 224, 102, 0.5); }
+    .zone.sel { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan), 0 0 18px rgba(34, 211, 238, 0.45); }
+    .zone.locked { border-style: dashed; }
+    .zone.flash-win { animation: zoneWin 0.65s ease-out; }
+    .zone.flash-lose { animation: zoneLose 0.45s ease-out; }
+    @keyframes zoneWin {
+        0% { box-shadow: 0 0 0 0 rgba(94, 234, 212, 0.9), 0 0 30px rgba(255, 224, 102, 0.8); }
+        100% { box-shadow: 0 0 0 0 rgba(94, 234, 212, 0); }
+    }
+    @keyframes zoneLose {
+        0% { transform: translateX(-3px); } 30% { transform: translateX(3px); }
+        60% { transform: translateX(-2px); } 100% { transform: translateX(0); }
+    }
+    .zone-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; row-gap: 2px; gap: 4px 6px; }
+    .zone-name { font-size: 0.72rem; font-weight: 900; letter-spacing: 0.5px; white-space: nowrap; }
+    .zone-mult {
+        font-size: 0.62rem;
+        font-weight: 900;
+        color: var(--gold);
+        background: rgba(255, 224, 102, 0.10);
+        border: 1px solid var(--gold-border);
+        border-radius: 6px;
+        padding: 1px 5px;
+        white-space: nowrap;
+    }
+    .zone-sub { margin-top: 2px; font-size: 0.54rem; line-height: 1.35; color: var(--sub); min-height: 15px; }
+    .zone-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 3px; gap: 4px; }
+    .zone-bet-label { font-size: 0.5rem; font-weight: 800; color: var(--sub); letter-spacing: 0.5px; }
+    .zone-bet { font-size: 0.86rem; font-weight: 900; color: var(--gold); }
+    .zone-last { margin-top: 2px; min-height: 12px; font-size: 0.56rem; font-weight: 800; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .zone-last.win { color: #5eead4; }
+    .zone-last.lose { color: #fb7185; }
+    .zone-last.info { color: var(--cyan2); }
+
+    .mega-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 6px; }
+    .mega-pad {
+        position: relative;
+        border-radius: 10px;
+        padding: 3px 2px 2px;
+        background: rgba(8, 15, 40, 0.92);
+        border: 1px solid rgba(168, 85, 247, 0.38);
+        text-align: center;
+        cursor: pointer;
+        user-select: none;
+        transition: all 0.15s;
+        min-width: 0;
+    }
+    .mega-pad:active { transform: scale(0.97); }
+    .mega-pad .mp-num { display: block; font-size: 0.98rem; font-weight: 900; color: #e9d5ff; line-height: 1.05; }
+    .mega-pad .mp-mult { display: block; font-size: 0.5rem; font-weight: 800; color: var(--gold); line-height: 1.2; }
+    .mega-pad .mp-bet { display: block; font-size: 0.62rem; font-weight: 900; color: var(--gold); min-height: 12px; line-height: 1.15; }
+    .mega-pad.sel { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan), 0 0 12px rgba(34, 211, 238, 0.5); }
+    .mega-pad.lit { border-color: var(--gold); box-shadow: 0 0 12px rgba(255, 224, 102, 0.65); }
+    .mega-pad.win { background: rgba(255, 224, 102, 0.20); border-color: var(--gold); animation: padWin 0.65s ease-out; }
+    @keyframes padWin {
+        0% { transform: scale(1.12); } 55% { transform: scale(0.96); } 100% { transform: scale(1); }
+    }
+    .mega-pad .mp-lit {
+        display: none;
+        position: absolute;
+        top: -6px; right: -3px;
+        padding: 0 4px;
+        border-radius: 5px;
+        background: var(--gold);
+        color: #1e1b4b;
+        font-size: 0.44rem;
+        font-weight: 900;
+        white-space: nowrap;
+    }
+    .mega-pad.lit .mp-lit { display: block; }
+
+    /* ---------- Panels / controls ---------- */
+    .panel {
+        padding: 9px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        background: linear-gradient(160deg, rgba(13, 22, 58, 0.92), rgba(9, 13, 38, 0.92));
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        min-width: 0;
+    }
+    .panel-title { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-bottom: 6px; }
+    .panel-title > span:first-child { font-size: 0.72rem; font-weight: 900; letter-spacing: 0.3px; }
+    .panel-title .sub { font-size: 0.52rem; color: var(--sub); white-space: nowrap; }
+
+    .chips-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .chip {
+        border-radius: 10px;
+        padding: 9px 0;
+        font-size: 0.74rem;
+        font-weight: 900;
+        color: #dbeafe;
+        background: linear-gradient(180deg, rgba(30, 41, 80, 0.95), rgba(15, 20, 50, 0.95));
+        border: 1px solid rgba(103, 232, 249, 0.3);
+        cursor: pointer;
+    }
+    .chip.active {
+        border-color: var(--gold);
+        color: #1e1b4b;
+        background: linear-gradient(180deg, #fde68a, #f59e0b);
+        box-shadow: 0 0 14px rgba(251, 191, 36, 0.55);
+    }
+    .quick-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 5px; }
+    .adjust {
+        border-radius: 9px;
+        padding: 8px 0;
+        font-size: 0.64rem;
+        font-weight: 900;
+        color: #cfe3ff;
+        background: rgba(20, 30, 70, 0.9);
+        border: 1px solid rgba(103, 232, 249, 0.22);
+        cursor: pointer;
+        white-space: nowrap;
+        min-width: 0;
+    }
+    .adjust.gold { color: #1e1b4b; background: linear-gradient(180deg, #fde68a, #f59e0b); border-color: transparent; }
+    .sel-hint { margin-top: 6px; font-size: 0.56rem; font-weight: 700; color: var(--sub); text-align: center; }
+    .sel-hint b { color: var(--cyan2); }
+
+    .action-row { display: flex; gap: 7px; margin-top: 6px; }
+    .auto-btn {
+        flex: 0 0 92px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        border: 1px solid rgba(103, 232, 249, 0.3);
+        background: rgba(15, 23, 55, 0.92);
+        color: #dbeafe;
+        font-size: 0.78rem;
+        font-weight: 900;
+        cursor: pointer;
+        line-height: 1.15;
+        padding: 6px 2px;
+    }
+    .auto-btn span.auto-sub { font-size: 0.48rem; opacity: 0.8; font-weight: 800; }
+    .auto-btn.active {
+        border-color: var(--pink);
+        color: #fbcfe8;
+        box-shadow: 0 0 14px rgba(244, 114, 182, 0.5);
+        background: rgba(244, 114, 182, 0.12);
+    }
+    .roll-btn {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 9px 6px;
+        border-radius: 14px;
+        border: none;
+        font-size: 0.98rem;
+        font-weight: 900;
+        color: #040617;
+        background: linear-gradient(90deg, #67e8f9, #a855f7 55%, #ffe066);
+        cursor: pointer;
+        box-shadow: 0 0 20px rgba(103, 232, 249, 0.42), inset 0 -3px 0 rgba(4, 6, 23, 0.25);
+        letter-spacing: 0.3px;
+        line-height: 1.15;
+    }
+    .roll-btn .roll-sub { font-size: 0.5rem; font-weight: 800; opacity: 0.82; }
+    .roll-btn:disabled { filter: grayscale(0.65) brightness(0.68); box-shadow: none; cursor: default; }
+
+    /* ---------- Stats ---------- */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .stat {
+        padding: 5px 2px;
+        border-radius: 9px;
+        background: rgba(8, 15, 40, 0.78);
+        border: 1px solid rgba(103, 232, 249, 0.12);
+        text-align: center;
+        min-width: 0;
+    }
+    .stat .stat-label { display: block; font-size: 0.48rem; font-weight: 700; color: var(--sub); white-space: nowrap; }
+    .stat .stat-val { display: block; font-size: 0.72rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat .stat-val.gold { color: var(--gold); }
+    .stat .stat-val.up { color: #5eead4; }
+    .stat .stat-val.down { color: #fb7185; }
+
+    .history-tape { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; margin-top: 7px; }
+    .hist {
+        height: 24px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.58rem;
+        font-weight: 900;
+        background: rgba(15, 23, 55, 0.9);
+        color: #64748b;
+        border: 1px solid rgba(103, 232, 249, 0.10);
+    }
+    .hist.h-win { color: #052e16; background: linear-gradient(180deg, #86efac, #4ade80); border-color: transparent; }
+    .hist.h-lit { color: #1e1b4b; background: linear-gradient(180deg, #fde68a, #fbbf24); border-color: transparent; box-shadow: 0 0 8px rgba(251, 191, 36, 0.6); }
+    .hist.h-out { color: #fecdd3; background: rgba(159, 18, 57, 0.55); border-color: rgba(251, 113, 133, 0.4); }
+    .hist.h-point { color: #a5f3fc; border-color: rgba(103, 232, 249, 0.45); }
+
+    /* ---------- Paytable ---------- */
+    .pay-list { display: flex; flex-direction: column; gap: 4px; }
+    .pay-row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 7px;
+        border-radius: 9px;
+        background: rgba(8, 15, 40, 0.72);
+        border: 1px solid rgba(103, 232, 249, 0.1);
+        font-size: 0.6rem;
+    }
+    .pay-row .pr-name { flex: 1 1 auto; min-width: 0; font-weight: 900; color: #dbeafe; }
+    .pay-row .pr-name small { display: block; font-size: 0.5rem; font-weight: 600; color: var(--sub); }
+    .pay-row .pr-val { flex: 0 0 auto; font-weight: 900; color: var(--gold); white-space: nowrap; }
+    .pay-row .pr-rtp { flex: 0 0 46px; text-align: right; font-weight: 800; color: #5eead4; white-space: nowrap; }
+    .pay-note { margin-top: 6px; font-size: 0.56rem; line-height: 1.5; color: var(--sub); }
+    .pay-note b { color: var(--gold); }
+    .game-foot { text-align: center; font-size: 0.54rem; color: #5a6aa0; padding: 2px 0 4px; }
+
+    /* ---------- Overlays ---------- */
+    #screenFlash {
+        position: fixed; inset: 0;
+        pointer-events: none;
+        opacity: 0;
+        z-index: 70;
+        background: radial-gradient(circle at 50% 42%, rgba(190, 245, 255, 0.9), rgba(140, 80, 255, 0.28) 42%, transparent 72%);
+    }
+    #screenFlash.show { animation: flash 0.45s ease-out; }
+    @keyframes flash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+    #confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 95; }
+
+    .win-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 88;
+        background: radial-gradient(circle at 50% 50%, rgba(4, 6, 23, 0.6) 0%, rgba(4, 6, 23, 0.28) 42%, transparent 72%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        pointer-events: none;
+        opacity: 0;
+        transform: scale(0.78);
+        transition: opacity 0.24s, transform 0.24s;
+        padding: 16px;
+    }
+    .win-overlay.show { opacity: 1; transform: scale(1); }
+    .win-overlay .wo-title {
+        font-size: 2.15rem;
+        font-weight: 900;
+        letter-spacing: 1px;
+        line-height: 1.05;
+        text-shadow: 0 0 24px rgba(255, 224, 102, 0.9), 0 4px 0 rgba(4, 6, 23, 0.6);
+    }
+    .win-overlay.big .wo-title { color: #5eead4; text-shadow: 0 0 22px rgba(94, 234, 212, 0.9), 0 4px 0 rgba(4, 6, 23, 0.65); }
+    .win-overlay.mega .wo-title { color: var(--gold); text-shadow: 0 0 26px rgba(255, 224, 102, 1), 0 4px 0 rgba(4, 6, 23, 0.65); }
+    .win-overlay.jack .wo-title {
+        color: #ffffff;
+        text-shadow: 0 0 18px #ffe066, 0 0 40px #a855f7, 0 0 70px #22d3ee;
+        animation: jackPulse 0.5s ease-in-out infinite alternate;
+    }
+    @keyframes jackPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+    .win-overlay .wo-amount { margin-top: 6px; font-size: 2.5rem; font-weight: 900; color: #ffffff; text-shadow: 0 0 18px rgba(34, 211, 238, 0.9), 0 3px 0 rgba(4, 6, 23, 0.7); }
+    .win-overlay .wo-mult { margin-top: 2px; font-size: 0.95rem; font-weight: 900; color: var(--gold); text-shadow: 0 2px 0 rgba(4, 6, 23, 0.7); }
+
+    .overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(2, 6, 23, 0.78);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.2s, visibility 0.2s;
+    }
+    .overlay.show { opacity: 1; visibility: visible; }
+    .modal {
+        width: 100%;
+        max-width: 420px;
+        max-height: 86vh;
+        overflow-y: auto;
+        padding: 16px 14px;
+        border-radius: 18px;
+        border: 1px solid rgba(103, 232, 249, 0.4);
+        background: linear-gradient(160deg, #0e1a46, #0a0d2c);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(34, 211, 238, 0.18);
+        text-align: center;
+    }
+    .modal h3 { font-size: 1rem; font-weight: 900; margin-bottom: 6px; }
+    .modal p { font-size: 0.68rem; line-height: 1.5; color: var(--sub); }
+    .modal .big-num {
+        margin: 8px 0;
+        font-size: 1.45rem;
+        font-weight: 900;
+        color: var(--gold);
+        text-shadow: 0 0 16px rgba(251, 191, 36, 0.6);
+    }
+    .modal ul { text-align: left; margin: 6px 0 10px; padding-left: 16px; }
+    .modal li { font-size: 0.62rem; line-height: 1.55; color: #cbd9f7; margin-bottom: 4px; }
+    .modal li b { color: var(--gold); }
+    .modal-btn {
+        width: 100%;
+        margin-top: 8px;
+        padding: 11px;
+        border-radius: 12px;
+        border: none;
+        font-size: 0.8rem;
+        font-weight: 900;
+        color: #040617;
+        background: linear-gradient(90deg, #67e8f9, #a855f7);
+        cursor: pointer;
+    }
+    .modal-btn.ghost {
+        color: #dbeafe;
+        background: rgba(15, 23, 55, 0.9);
+        border: 1px solid rgba(103, 232, 249, 0.3);
+    }
+    .ad-track { height: 7px; border-radius: 5px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-top: 4px; }
+    .ad-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22d3ee, #ffe066); border-radius: 5px; }
+
+    .pay-tag {
+        position: absolute;
+        top: 6px;
+        right: 8px;
+        font-size: 0.8rem;
+        font-weight: 900;
+        color: var(--gold);
+        opacity: 0;
+        pointer-events: none;
+    }
+    .pay-tag.show { animation: payTag 1.1s ease-out; }
+    @keyframes payTag { 0% { opacity: 0; transform: translateY(8px) scale(0.9); } 20% { opacity: 1; transform: translateY(0) scale(1.08); } 100% { opacity: 0; transform: translateY(-16px) scale(1); } }
+
+    @media (max-width: 400px) {
+        .brand-main { font-size: 0.9rem; }
+        .brand-sub { font-size: 0.48rem; letter-spacing: 1.2px; }
+        .dice-stage { height: 146px; }
+        .die { width: 62px; height: 62px; }
+        .lc { height: 37px; }
+        .roll-btn { font-size: 0.9rem; }
+    }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="screenFlash"></div>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <a href="../index.html" class="lobby-btn">🏠 로비</a>
+        <div class="brand">
+            <div class="brand-main">QUANTUM CRAPS</div>
+            <div class="brand-sub">⚡ MEGA LIGHTNING</div>
+        </div>
+        <div class="h-right">
+            <button class="icon-btn" id="soundBtn" title="사운드">🔊</button>
+            <div class="wallet" id="walletBadge"><span>🪙</span><span id="balanceText">10,000</span></div>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <button class="free-btn" id="freeBtn">📺 무료 칩 +5,000</button>
+        <button class="toggle-btn" id="turboBtn">⏩ 터보</button>
+        <button class="toggle-btn" id="rulesBtn">❔ 규칙·배당표</button>
+    </div>
+
+    <!-- Quantum Arena -->
+    <div class="arena">
+        <div class="pay-tag" id="payTag">+0</div>
+        <div class="arena-top">
+            <div class="phase-puck off" id="pointPuck">
+                <span class="puck-small">POINT</span>
+                <span class="puck-big" id="pointText">OFF</span>
+            </div>
+            <div class="phase-desc" id="phaseDesc">COME-OUT · 7·11 승 / 2·3·12 패</div>
+        </div>
+        <div class="lightning-strip" id="lightRail"></div>
+        <div class="dice-stage" id="diceStage">
+            <div class="wave-ring r1"></div>
+            <div class="wave-ring r2"></div>
+            <div class="wave-ring r3"></div>
+            <div class="die" id="die1"></div>
+            <div class="die" id="die2"></div>
+            <div class="sum-badge" id="sumBadge"><span>SUM</span><b id="sumValue">–</b></div>
+        </div>
+        <div class="status-line" id="statusText">칩을 고르고 베팅 존을 누른 뒤 ROLL 하세요</div>
+    </div>
+
+    <!-- Betting zones -->
+    <div class="zones">
+        <div class="zone pass sel" id="zonePass" data-zone="pass">
+            <div class="zone-head">
+                <span class="zone-name">🎯 PASS LINE</span>
+                <span class="zone-mult">×1.61</span>
+            </div>
+            <div class="zone-sub" id="passSub">컴아웃 7·11 승 · 2·3·12 패 · 4~10 포인트</div>
+            <div class="zone-foot">
+                <span class="zone-bet-label">베팅</span>
+                <span class="zone-bet" id="betPass">0</span>
+            </div>
+            <div class="zone-last" id="lastPass"></div>
+        </div>
+
+        <div class="zone field" id="zoneField" data-zone="field">
+            <div class="zone-head">
+                <span class="zone-name">🌌 QUANTUM FIELD</span>
+                <span class="zone-mult">×1.62 / ×3.00</span>
+            </div>
+            <div class="zone-sub">3·4·9·10·11 ×1.62 · 2·12 ×3.00<br>5·6·7·8 패</div>
+            <div class="zone-foot">
+                <span class="zone-bet-label">베팅</span>
+                <span class="zone-bet" id="betField">0</span>
+            </div>
+            <div class="zone-last" id="lastField"></div>
+        </div>
+
+        <div class="zone any7" id="zoneAny7" data-zone="any7">
+            <div class="zone-head">
+                <span class="zone-name">⚡ ANY 7</span>
+                <span class="zone-mult">×4.78</span>
+            </div>
+            <div class="zone-sub">단일 롤 합계 7 직격<br>그 외 패</div>
+            <div class="zone-foot">
+                <span class="zone-bet-label">베팅</span>
+                <span class="zone-bet" id="betAny7">0</span>
+            </div>
+            <div class="zone-last" id="lastAny7"></div>
+        </div>
+
+        <div class="zone mega" id="zoneMega">
+            <div class="zone-head">
+                <span class="zone-name">💠 MEGA POINT</span>
+                <span class="zone-mult">단일 롤 직격</span>
+            </div>
+            <div class="zone-sub">4·5·6·8·9·10 중 원하는 합계를 선택 — 그 롤에서 해당 합계가 나오면 당첨(미적중 시 몰수)</div>
+            <div class="mega-grid" id="megaGrid"></div>
+            <div class="zone-last" id="lastMega"></div>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="panel">
+        <div class="chips-row" id="chipRow">
+            <button class="chip active" data-chip="100">100</button>
+            <button class="chip" data-chip="500">500</button>
+            <button class="chip" data-chip="1000">1K</button>
+            <button class="chip" data-chip="5000">5K</button>
+            <button class="chip" data-chip="10000">10K</button>
+        </div>
+        <div class="quick-row">
+            <button class="adjust" data-adj="half">½</button>
+            <button class="adjust" data-adj="double">2X</button>
+            <button class="adjust" data-adj="max">MAX</button>
+            <button class="adjust gold" data-adj="allin">ALL IN</button>
+            <button class="adjust" data-adj="rebet">↩재베팅</button>
+            <button class="adjust" data-adj="clear">↺초기화</button>
+        </div>
+        <div class="sel-hint" id="selHint">선택 존 <b>PASS LINE</b> · 칩 <b>100</b> · 누적 베팅 <b>0</b></div>
+        <div class="action-row">
+            <button class="auto-btn" id="autoBtn"><span id="autoLabel">AUTO</span><span class="auto-sub" id="autoSub">10 ROLLS</span></button>
+            <button class="roll-btn" id="rollBtn" disabled><span id="rollMain">🎲 ROLL</span><span class="roll-sub" id="rollSub">이번 롤 베팅 0</span></button>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="panel">
+        <div class="panel-title">
+            <span>📊 실시간 전적</span>
+            <span class="sub">최근 12롤 localStorage 저장</span>
+        </div>
+        <div class="stats-grid">
+            <div class="stat"><span class="stat-label">라운드</span><span class="stat-val" id="statRounds">0</span></div>
+            <div class="stat"><span class="stat-label">적중</span><span class="stat-val gold" id="statWins">0</span></div>
+            <div class="stat"><span class="stat-label">승률</span><span class="stat-val" id="statRate">0.0%</span></div>
+            <div class="stat"><span class="stat-label">순손익</span><span class="stat-val" id="statNet">0</span></div>
+            <div class="stat"><span class="stat-label">최고 배수</span><span class="stat-val gold" id="statMaxMult">0x</span></div>
+            <div class="stat"><span class="stat-label">최대 당첨</span><span class="stat-val gold" id="statMaxWin">0</span></div>
+            <div class="stat"><span class="stat-label">⚡번개 적중</span><span class="stat-val gold" id="statLightning">0</span></div>
+            <div class="stat"><span class="stat-label">POINT 승리</span><span class="stat-val" id="statPointWin">0</span></div>
+        </div>
+        <div class="history-tape" id="historyTape"></div>
+    </div>
+
+    <!-- Paytable -->
+    <div class="panel">
+        <div class="panel-title">
+            <span>📖 배당표 · 이론 RTP</span>
+            <span class="sub">⚡ 번개 시 배당 × 배수</span>
+        </div>
+        <div class="pay-list" id="payList"></div>
+        <div class="pay-note">
+            ⚡ <b>메가 번개 낙뢰</b>: 매 롤 베팅 확정 직후 합계 2~12 중 <b>1개(76%)·2개(20%)·3개(4%)</b>에 낙뢰가 떨어지고
+            <b>2X(68%)·3X(21%)·5X(8%)·10X(2.4%)·25X(0.5%)·50X(0.1%)</b> 배수가 부여됩니다.
+            확정된 합계가 번개에 맞은 상태에서 그 존이 당첨되면 <b>배당(원금 포함) × 번개 배수</b>.
+            단일 롤 최대 배당 <b>5,000배</b> 캡(상한 안전장치).
+            베팅 크기·읽기 속도·터보·AUTO 등 어떤 선택도 확률과 기대값을 바꾸지 않으며 모든 존의 이론 RTP는 <b>96.03~96.47%</b>입니다.
+        </div>
+    </div>
+
+    <div class="game-foot">⚡ RTP 96.03~96.47% · 모든 미니게임과 칩 연동 (casino_chips) · 최대 5,000배 캡</div>
+</div>
+
+<!-- Win overlay -->
+<div class="win-overlay" id="winOverlay">
+    <div class="wo-title" id="woTitle">BIG WIN</div>
+    <div class="wo-amount" id="woAmount">+0</div>
+    <div class="wo-mult" id="woMult">0.00x</div>
+</div>
+
+<!-- Ad modal -->
+<div class="overlay" id="adOverlay">
+    <div class="modal">
+        <h3>📺 보상형 광고 시청</h3>
+        <p>광고를 끝까지 시청하고 무료 칩을 충전하세요!</p>
+        <div style="font-size:2.4rem">🎁</div>
+        <div class="big-num">+5,000 CHIPS</div>
+        <div class="ad-track"><div class="ad-fill" id="adFill"></div></div>
+        <div id="adTime" style="font-size:0.72rem;color:var(--gold);font-weight:800;margin-top:4px">5초 후 충전 완료...</div>
+    </div>
+</div>
+
+<!-- Relief modal -->
+<div class="overlay" id="reliefOverlay">
+    <div class="modal">
+        <h3 style="color:#fb7185">⚡ 양자 비상 구호금</h3>
+        <p>칩이 부족하군요. 퀀텀 아레나가 복귀 자금을 지급합니다.</p>
+        <div style="font-size:2.2rem">🌀</div>
+        <div class="big-num">+2,000 CHIPS</div>
+        <button class="modal-btn" id="reliefBtn">구호금 받고 계속하기</button>
+        <button class="modal-btn ghost" id="reliefAdBtn">📺 광고 보고 +5,000 더 받기</button>
+    </div>
+</div>
+
+<!-- Rules modal -->
+<div class="overlay" id="rulesOverlay">
+    <div class="modal" style="text-align:left">
+        <h3 style="text-align:center">🎲 퀀텀 크랩스 ⚡ 메가 번개</h3>
+        <ul>
+            <li><b>양자 중첩 &amp; 파동 붕괴</b>: 주사위 2개가 굴러가는 동안 양자 중첩(눈이 일렁이는 파동) 상태로 있다가, 결과 확정 순간 ⚡ 파동 붕괴 섬광과 함께 정확한 눈이 고정됩니다.</li>
+            <li><b>🎯 PASS LINE ×1.61</b>: 컴아웃에서 7·11 즉시 승, 2·3·12 즉시 패, 4·5·6·8·9·10은 포인트 설정 → 같은 포인트가 7보다 먼저 나오면 승리, 7(세븐 아웃)이면 패배. 포인트가 걸리면 패스라인 베팅은 해소될 때까지 잠깁니다(추가 베팅 불가, 사이드 존은 계속 베팅 가능).</li>
+            <li><b>🌌 QUANTUM FIELD</b>: 3·4·9·10·11 적중 ×1.62 · 2·12 적중 ×3.00 · 5·6·7·8은 패.</li>
+            <li><b>💠 MEGA POINT</b>: 4·5·6·8·9·10 중 선택한 합계가 그 롤에서 나오면 당첨(4·10 ×9.56 · 5·9 ×7.17 · 6·8 ×5.74), 미적중 시 몰수. 여러 숫자에 동시 베팅할 수 있습니다.</li>
+            <li><b>⚡ ANY 7 ×4.78</b>: 그 롤에서 합계 7이 나오면 당첨, 그 외 패.</li>
+            <li><b>⚡ 메가 번개 낙뢰</b>: 매 롤 베팅 확정 직후 합계 2~12 중 <b>1~3개</b>에 번개가 떨어지고 <b>2X·3X·5X·10X·25X·50X</b> 배수가 부여됩니다. 그 합계가 확정되었을 때 해당 존에 베팅해 있고 당첨이면 <b>배당 × 번개 배수</b>로 폭발 지급!</li>
+            <li><b>최대 배당</b>: 단일 롤 5,000배 캡 · <b>BIG WIN(15x)·MEGA WIN(50x)·JACKPOT(200x)</b> 오버레이·컨페티.</li>
+            <li><b>이론 RTP 96.03~96.47%</b>: 모든 베팅 존이 95.5~96.8% 범위 안에 들어가며 100% 초과 구간이 없습니다. 베팅 존·칩·터보·AUTO 선택은 확률과 기대값을 바꾸지 않습니다.</li>
+            <li>칩 <b>100·500·1K·5K·10K</b> + <b>½·2X·MAX·ALL IN·↩재베팅·↺초기화</b>, <b>AUTO 10회</b>(중단 가능), <b>⏩ 터보</b>, <b>Space/Enter</b> 단축키(모달 열림 시 동작하지 않음).</li>
+            <li>파산 시 <b>+2,000칩 구호금</b>, 무료 칩 버튼으로 5초 광고 시청 후 <b>+5,000칩</b>을 받을 수 있습니다.</li>
+        </ul>
+        <button class="modal-btn" id="rulesClose">닫기</button>
+    </div>
+</div>
+
+<script src="../shared/wallet.js"></script>
+<script>
+/* ============================================================
+   QC CORE — 2d6 주사위 + 메가 번개 + 베팅 존 해석 (순수 로직)
+   ※ 이 구간은 downloads/quantum-craps/js_crosscheck.py 가
+     그대로 추출해 Python 구현과 1:1 교차 검증한다.
+   ============================================================ */
+/* ===== QC CORE START ===== */
+var QC = (function () {
+    'use strict';
+    var SUMS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+    var MEGA_SUMS = [4, 5, 6, 8, 9, 10];
+    var K_WEIGHTS = [[1, 76], [2, 20], [3, 4]];
+    var MULT_WEIGHTS = [[2, 68], [3, 21], [5, 8], [10, 2.4], [25, 0.5], [50, 0.1]];
+    var PAY = {
+        pass: 1.61,
+        fieldLow: 1.62,
+        fieldHigh: 3.00,
+        any7: 4.78,
+        mega: { 4: 9.56, 5: 7.17, 6: 5.74, 8: 5.74, 9: 7.17, 10: 9.56 }
+    };
+    var FIELD_LOW = [3, 4, 9, 10, 11];
+    var FIELD_HIGH = [2, 12];
+    var MAX_PAYOUT_MULT = 5000;
+
+    function weighted(rng, pairs) {
+        var tot = 0, i;
+        for (i = 0; i < pairs.length; i++) tot += pairs[i][1];
+        var r = rng() * tot;
+        for (i = 0; i < pairs.length; i++) {
+            r -= pairs[i][1];
+            if (r < 0) return pairs[i][0];
+        }
+        return pairs[pairs.length - 1][0];
+    }
+
+    /* 번개: 합계 2~12 중 K개(1~3)를 균등 추첨하고 각각에 배수 부여 */
+    function rollLightning(rng) {
+        var k = weighted(rng, K_WEIGHTS);
+        var pool = SUMS.slice();
+        var lit = {};
+        for (var i = 0; i < k; i++) {
+            var idx = Math.floor(rng() * pool.length);
+            var s = pool.splice(idx, 1)[0];
+            lit[s] = weighted(rng, MULT_WEIGHTS);
+        }
+        return lit;
+    }
+
+    /* 2d6: 36가지 결과 균등 */
+    function rollDice(rng) {
+        var v = Math.floor(rng() * 36);
+        var d1 = Math.floor(v / 6) + 1;
+        var d2 = (v % 6) + 1;
+        return { d1: d1, d2: d2, sum: d1 + d2 };
+    }
+
+    /* 한 롤 해석: point=0 이면 컴아웃, pointBet 은 포인트 진행 중 잠긴 패스라인 베팅 */
+    function resolve(rng, point, pointBet, bets) {
+        var lit = rollLightning(rng);
+        var dice = rollDice(rng);
+        var s = dice.sum;
+        var lm = lit[s] || 0;
+        var lines = [];
+        var cashStake = 0;
+        var basis = 0;
+        var totalReturn = 0;
+        var lightningHit = false;
+        var newPoint = point;
+        var newPointBet = pointBet;
+        var passLine = null;
+        var i, n, amt, pay;
+
+        /* PASS LINE */
+        if (point === 0) {
+            var pAmt = (bets && bets.pass) || 0;
+            if (pAmt > 0) {
+                cashStake += pAmt;
+                basis += pAmt;
+                if (s === 7 || s === 11) {
+                    pay = Math.round(pAmt * PAY.pass * (lm || 1));
+                    passLine = { zone: 'pass', result: 'win', stake: pAmt, base: PAY.pass, lit: lm, payout: pay, sum: s, pointWin: false, sevenOut: false };
+                    totalReturn += pay;
+                    if (lm) lightningHit = true;
+                } else if (s === 2 || s === 3 || s === 12) {
+                    passLine = { zone: 'pass', result: 'lose', stake: pAmt, lit: 0, payout: 0, sum: s, pointWin: false, sevenOut: false };
+                } else {
+                    newPoint = s;
+                    newPointBet = pAmt;
+                    passLine = { zone: 'pass', result: 'point', stake: pAmt, point: s, lit: 0, payout: 0, sum: s, pointWin: false, sevenOut: false };
+                }
+            }
+        } else if (pointBet > 0) {
+            basis += pointBet;
+            if (s === point) {
+                pay = Math.round(pointBet * PAY.pass * (lm || 1));
+                passLine = { zone: 'pass', result: 'win', stake: pointBet, base: PAY.pass, lit: lm, payout: pay, sum: s, pointWin: true, sevenOut: false };
+                totalReturn += pay;
+                if (lm) lightningHit = true;
+                newPoint = 0;
+                newPointBet = 0;
+            } else if (s === 7) {
+                passLine = { zone: 'pass', result: 'lose', stake: pointBet, lit: 0, payout: 0, sum: s, pointWin: false, sevenOut: true };
+                newPoint = 0;
+                newPointBet = 0;
+            } else {
+                passLine = { zone: 'pass', result: 'stay', stake: pointBet, point: point, lit: 0, payout: 0, sum: s, pointWin: false, sevenOut: false };
+            }
+        }
+
+        /* QUANTUM FIELD */
+        if (bets && bets.field > 0) {
+            amt = bets.field;
+            cashStake += amt;
+            basis += amt;
+            if (FIELD_LOW.indexOf(s) >= 0) {
+                pay = Math.round(amt * PAY.fieldLow * (lm || 1));
+                lines.push({ zone: 'field', result: 'win', stake: amt, base: PAY.fieldLow, lit: lm, payout: pay });
+                totalReturn += pay;
+                if (lm) lightningHit = true;
+            } else if (FIELD_HIGH.indexOf(s) >= 0) {
+                pay = Math.round(amt * PAY.fieldHigh * (lm || 1));
+                lines.push({ zone: 'field', result: 'win', stake: amt, base: PAY.fieldHigh, lit: lm, payout: pay });
+                totalReturn += pay;
+                if (lm) lightningHit = true;
+            } else {
+                lines.push({ zone: 'field', result: 'lose', stake: amt, lit: 0, payout: 0 });
+            }
+        }
+
+        /* ANY 7 */
+        if (bets && bets.any7 > 0) {
+            amt = bets.any7;
+            cashStake += amt;
+            basis += amt;
+            if (s === 7) {
+                pay = Math.round(amt * PAY.any7 * (lm || 1));
+                lines.push({ zone: 'any7', result: 'win', stake: amt, base: PAY.any7, lit: lm, payout: pay });
+                totalReturn += pay;
+                if (lm) lightningHit = true;
+            } else {
+                lines.push({ zone: 'any7', result: 'lose', stake: amt, lit: 0, payout: 0 });
+            }
+        }
+
+        /* MEGA POINT */
+        var megaBets = (bets && bets.mega) || {};
+        for (i = 0; i < MEGA_SUMS.length; i++) {
+            n = MEGA_SUMS[i];
+            amt = megaBets[n] || 0;
+            if (amt > 0) {
+                cashStake += amt;
+                basis += amt;
+                if (s === n) {
+                    pay = Math.round(amt * PAY.mega[n] * (lm || 1));
+                    lines.push({ zone: 'mega', num: n, result: 'win', stake: amt, base: PAY.mega[n], lit: lm, payout: pay });
+                    totalReturn += pay;
+                    if (lm) lightningHit = true;
+                } else {
+                    lines.push({ zone: 'mega', num: n, result: 'lose', stake: amt, lit: 0, payout: 0 });
+                }
+            }
+        }
+
+        /* 단일 롤 최대 배당 캡 (상한 안전장치) */
+        var capped = false;
+        var capAmount = Math.round(basis * MAX_PAYOUT_MULT);
+        if (totalReturn > capAmount) {
+            totalReturn = capAmount;
+            capped = true;
+        }
+
+        return {
+            lit: lit,
+            d1: dice.d1,
+            d2: dice.d2,
+            sum: s,
+            litMult: lm,
+            pointBefore: point,
+            pointAfter: newPoint,
+            pointBetAfter: newPointBet,
+            passLine: passLine,
+            lines: lines,
+            cashStake: cashStake,
+            basis: basis,
+            totalReturn: totalReturn,
+            net: totalReturn - cashStake,
+            mult: basis > 0 ? totalReturn / basis : 0,
+            lightningHit: lightningHit,
+            capped: capped
+        };
+    }
+
+    return {
+        SUMS: SUMS,
+        MEGA_SUMS: MEGA_SUMS,
+        K_WEIGHTS: K_WEIGHTS,
+        MULT_WEIGHTS: MULT_WEIGHTS,
+        PAY: PAY,
+        FIELD_LOW: FIELD_LOW,
+        FIELD_HIGH: FIELD_HIGH,
+        MAX_PAYOUT_MULT: MAX_PAYOUT_MULT,
+        weighted: weighted,
+        rollLightning: rollLightning,
+        rollDice: rollDice,
+        resolve: resolve
+    };
+})();
+/* ===== QC CORE END ===== */
+
+/* ============================================================
+   유틸 · FX 랜덤(시각 전용 — 코어 RNG 와 분리)
+   ============================================================ */
+var $ = function (id) { return document.getElementById(id); };
+function fmt(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+var _fxSeed = (Date.now() ^ 0x9e3779b9) >>> 0;
+function fxRand() {
+    _fxSeed = (_fxSeed * 1664525 + 1013904223) >>> 0;
+    return _fxSeed / 4294967296;
+}
+
+/* ============================================================
+   Web Audio 합성음
+   ============================================================ */
+var Sound = (function () {
+    var actx = null;
+    var muted = false;
+    try { muted = localStorage.getItem('qc_sound_v1') === 'muted'; } catch (e) {}
+
+    function ensure() {
+        if (!actx) {
+            try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; }
+        }
+        if (actx && actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+    }
+    function tone(freq, dur, type, gain, delay) {
+        if (muted || !actx) return;
+        try {
+            var t = actx.currentTime + (delay || 0);
+            var o = actx.createOscillator();
+            var g = actx.createGain();
+            o.type = type || 'sine';
+            o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(gain || 0.05, t + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            o.connect(g).connect(actx.destination);
+            o.start(t);
+            o.stop(t + dur + 0.03);
+        } catch (e) {}
+    }
+    function sweep(f0, f1, dur, type, gain, delay) {
+        if (muted || !actx) return;
+        try {
+            var t = actx.currentTime + (delay || 0);
+            var o = actx.createOscillator();
+            var g = actx.createGain();
+            o.type = type || 'sine';
+            o.frequency.setValueAtTime(f0, t);
+            o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(gain || 0.05, t + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            o.connect(g).connect(actx.destination);
+            o.start(t);
+            o.stop(t + dur + 0.03);
+        } catch (e) {}
+    }
+    function noise(dur, gain, delay, hp) {
+        if (muted || !actx) return;
+        try {
+            var t = actx.currentTime + (delay || 0);
+            var len = Math.max(1, Math.floor(actx.sampleRate * dur));
+            var buf = actx.createBuffer(1, len, actx.sampleRate);
+            var data = buf.getChannelData(0);
+            for (var i = 0; i < len; i++) data[i] = (fxRand() * 2 - 1) * (1 - i / len);
+            var src = actx.createBufferSource();
+            src.buffer = buf;
+            var g = actx.createGain();
+            g.gain.setValueAtTime(gain || 0.08, t);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            if (hp) {
+                var f = actx.createBiquadFilter();
+                f.type = 'highpass';
+                f.frequency.setValueAtTime(hp, t);
+                src.connect(f).connect(g).connect(actx.destination);
+            } else {
+                src.connect(g).connect(actx.destination);
+            }
+            src.start(t);
+            src.stop(t + dur + 0.02);
+        } catch (e) {}
+    }
+
+    return {
+        ensure: ensure,
+        isMuted: function () { return muted; },
+        toggle: function () {
+            muted = !muted;
+            try { localStorage.setItem('qc_sound_v1', muted ? 'muted' : 'on'); } catch (e) {}
+            return muted;
+        },
+        click: function () { tone(620, 0.05, 'square', 0.025); },
+        chip: function () { tone(880, 0.06, 'triangle', 0.05); tone(1320, 0.08, 'triangle', 0.04, 0.05); },
+        deny: function () { tone(170, 0.14, 'sawtooth', 0.04); },
+        tick: function () { tone(440, 0.06, 'sine', 0.035); },
+        /* 양자 중첩 험 (지속 저음 + 맥동) */
+        hum: function (dur) {
+            if (muted || !actx) return;
+            sweep(82, 196, dur, 'sine', 0.045, 0);
+            sweep(123, 294, dur, 'triangle', 0.032, 0);
+            sweep(247, 587, dur, 'sine', 0.018, dur * 0.25);
+            for (var i = 0; i < 4; i++) tone(330 + i * 80, 0.12, 'sine', 0.02, (dur / 4) * i);
+        },
+        /* 낙뢰 */
+        thunder: function () {
+            noise(0.36, 0.11, 0, 500);
+            sweep(150, 42, 0.42, 'sawtooth', 0.07, 0.02);
+            tone(1568, 0.1, 'square', 0.035, 0.02);
+            tone(2093, 0.12, 'square', 0.03, 0.1);
+        },
+        /* 파동 붕괴 */
+        collapse: function () {
+            sweep(1400, 160, 0.34, 'triangle', 0.075, 0);
+            noise(0.14, 0.07, 0, 900);
+            tone(1760, 0.12, 'sine', 0.05, 0.03);
+            tone(880, 0.16, 'sine', 0.045, 0.09);
+        },
+        win: function () {
+            [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, 0.16, 'triangle', 0.06, i * 0.08); });
+            tone(1568, 0.22, 'sine', 0.045, 0.32);
+        },
+        lightningWin: function () {
+            [659.25, 987.77, 1318.5, 1975.5, 2637].forEach(function (f, i) { tone(f, 0.16, 'sine', 0.055, i * 0.07); });
+            noise(0.22, 0.05, 0.05, 2000);
+            sweep(500, 1800, 0.3, 'triangle', 0.04, 0.1);
+        },
+        bigwin: function () {
+            [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568, 2093].forEach(function (f, i) { tone(f, 0.2, 'square', 0.045, i * 0.085); });
+            tone(1046.5, 0.5, 'triangle', 0.06, 0.62);
+            noise(0.3, 0.05, 0.62, 1200);
+        },
+        jackpot: function () {
+            [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568, 2093, 2637].forEach(function (f, i) { tone(f, 0.22, 'square', 0.05, i * 0.08); });
+            [261.63, 392, 523.25].forEach(function (f) { tone(f, 0.9, 'triangle', 0.05, 0.66); });
+            noise(0.5, 0.06, 0.62, 1400);
+            sweep(400, 2400, 0.5, 'sawtooth', 0.035, 0.1);
+        },
+        lose: function () { sweep(240, 110, 0.26, 'sawtooth', 0.045); },
+        pointSet: function () { [392, 523.25, 659.25].forEach(function (f, i) { tone(f, 0.16, 'triangle', 0.055, i * 0.09); }); },
+        bad: function () { sweep(170, 55, 0.55, 'sawtooth', 0.06); noise(0.3, 0.05, 0, 300); },
+        reward: function () { [659.25, 880, 1174.7].forEach(function (f, i) { tone(f, 0.18, 'sine', 0.055, i * 0.07); }); },
+        cash: function () { tone(1568, 0.07, 'triangle', 0.045); tone(2093, 0.09, 'triangle', 0.035, 0.05); }
+    };
+})();
+
+/* ============================================================
+   컨페티
+   ============================================================ */
+var cvs = $('confetti');
+var cctx = cvs.getContext('2d');
+var particles = [];
+var confettiRunning = false;
+var CONF_COLORS = ['#22d3ee', '#a855f7', '#ffe066', '#f472b6', '#5eead4', '#ffffff'];
+function sizeConfetti() {
+    cvs.width = window.innerWidth;
+    cvs.height = window.innerHeight;
+}
+sizeConfetti();
+window.addEventListener('resize', sizeConfetti);
+function confettiBurst(n) {
+    for (var i = 0; i < n; i++) {
+        particles.push({
+            x: cvs.width / 2 + (fxRand() - 0.5) * cvs.width * 0.5,
+            y: cvs.height * (0.32 + fxRand() * 0.12),
+            vx: (fxRand() - 0.5) * 9,
+            vy: -4 - fxRand() * 9,
+            g: 0.24 + fxRand() * 0.12,
+            size: 4 + fxRand() * 6,
+            rot: fxRand() * Math.PI * 2,
+            vr: (fxRand() - 0.5) * 0.3,
+            color: CONF_COLORS[Math.floor(fxRand() * CONF_COLORS.length)],
+            life: 80 + Math.floor(fxRand() * 60)
+        });
+    }
+    if (!confettiRunning) { confettiRunning = true; requestAnimationFrame(confettiFrame); }
+}
+function confettiFrame() {
+    cctx.clearRect(0, 0, cvs.width, cvs.height);
+    for (var i = particles.length - 1; i >= 0; i--) {
+        var p = particles[i];
+        p.vy += p.g;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        p.life -= 1;
+        if (p.life <= 0 || p.y > cvs.height + 30) { particles.splice(i, 1); continue; }
+        cctx.save();
+        cctx.translate(p.x, p.y);
+        cctx.rotate(p.rot);
+        cctx.fillStyle = p.color;
+        cctx.globalAlpha = Math.min(1, p.life / 30);
+        cctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.55);
+        cctx.restore();
+    }
+    if (particles.length > 0) requestAnimationFrame(confettiFrame);
+    else { confettiRunning = false; cctx.clearRect(0, 0, cvs.width, cvs.height); }
+}
+function screenFlash(color) {
+    var el = $('screenFlash');
+    if (color) el.style.background = 'radial-gradient(circle at 50% 42%, ' + color + ', transparent 72%)';
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+}
+
+/* ============================================================
+   상태 · 저장
+   ============================================================ */
+var STORE_STATS = 'qc_stats_v1';
+var STORE_HISTORY = 'qc_history_v1';
+var STORE_BETS = 'qc_last_bets_v1';
+var STORE_POINT = 'qc_point_v1';
+var HISTORY_MAX = 12;
+var CHIPS = [100, 500, 1000, 5000, 10000];
+var MEGA_ORDER = [4, 5, 6, 8, 9, 10];
+
+function emptyBets() {
+    return { pass: 0, field: 0, any7: 0, mega: { 4: 0, 5: 0, 6: 0, 8: 0, 9: 0, 10: 0 } };
+}
+function cloneBets(b) {
+    return {
+        pass: b.pass || 0,
+        field: b.field || 0,
+        any7: b.any7 || 0,
+        mega: {
+            4: (b.mega && b.mega[4]) || 0,
+            5: (b.mega && b.mega[5]) || 0,
+            6: (b.mega && b.mega[6]) || 0,
+            8: (b.mega && b.mega[8]) || 0,
+            9: (b.mega && b.mega[9]) || 0,
+            10: (b.mega && b.mega[10]) || 0
+        }
+    };
+}
+function betsTotal(b) {
+    var t = (b.pass || 0) + (b.field || 0) + (b.any7 || 0);
+    MEGA_ORDER.forEach(function (n) { t += (b.mega && b.mega[n]) || 0; });
+    return t;
+}
+
+var balance = 0;
+var chip = 100;
+var point = 0;        /* 0 = POINT OFF(컴아웃), 4/5/6/8/9/10 = POINT ON */
+var pointBet = 0;     /* 포인트 진행 중 잠긴 패스라인 베팅 */
+var bets = emptyBets();
+var selected = { zone: 'pass', num: null };
+var lastBets = null;
+var turbo = false;
+var busy = false;
+var autoRunning = false;
+var stopAuto = false;
+var autoLeft = 0;
+var stats = { rounds: 0, wins: 0, net: 0, maxMult: 0, maxWin: 0, lightningHits: 0, bestLightning: 0, pointWins: 0, sevenOuts: 0 };
+var roundLog = [];
+
+/* 요소 참조 */
+var balanceText = $('balanceText');
+var walletBadge = $('walletBadge');
+var rollBtn = $('rollBtn');
+var rollMain = $('rollMain');
+var rollSub = $('rollSub');
+var autoBtn = $('autoBtn');
+var autoLabel = $('autoLabel');
+var autoSub = $('autoSub');
+var statusText = $('statusText');
+var pointPuck = $('pointPuck');
+var pointText = $('pointText');
+var phaseDesc = $('phaseDesc');
+var passSub = $('passSub');
+var lightRail = $('lightRail');
+var diceStage = $('diceStage');
+var die1 = $('die1');
+var die2 = $('die2');
+var sumValue = $('sumValue');
+var sumBadge = $('sumBadge');
+var megaGrid = $('megaGrid');
+var winOverlay = $('winOverlay');
+var winOverlayTimer = null;
+
+/* ============================================================
+   지갑
+   ============================================================ */
+function loadBalance() { return Wallet.getBalance(); }
+function saveBalance() { Wallet.setBalance(Math.round(balance)); }
+function renderBalance(pop) {
+    balanceText.textContent = fmt(balance);
+    if (pop) {
+        walletBadge.classList.remove('pop');
+        void walletBadge.offsetWidth;
+        walletBadge.classList.add('pop');
+    }
+}
+function addChips(n) {
+    balance += Math.round(n);
+    saveBalance();
+    renderBalance(true);
+    renderBets();
+}
+
+/* ============================================================
+   저장/불러오기
+   ============================================================ */
+function loadState() {
+    try {
+        var s = JSON.parse(localStorage.getItem(STORE_STATS) || 'null');
+        if (s && typeof s === 'object') {
+            stats.rounds = +s.rounds || 0;
+            stats.wins = +s.wins || 0;
+            stats.net = +s.net || 0;
+            stats.maxMult = +s.maxMult || 0;
+            stats.maxWin = +s.maxWin || 0;
+            stats.lightningHits = +s.lightningHits || 0;
+            stats.bestLightning = +s.bestLightning || 0;
+            stats.pointWins = +s.pointWins || 0;
+            stats.sevenOuts = +s.sevenOuts || 0;
+        }
+        var h = JSON.parse(localStorage.getItem(STORE_HISTORY) || 'null');
+        if (Array.isArray(h)) roundLog = h.slice(-HISTORY_MAX);
+        var lb = JSON.parse(localStorage.getItem(STORE_BETS) || 'null');
+        if (lb && typeof lb === 'object') lastBets = cloneBets(lb);
+        var pt = JSON.parse(localStorage.getItem(STORE_POINT) || 'null');
+        if (pt && typeof pt === 'object' && pt.point >= 4 && pt.point <= 10 && pt.point !== 7 && pt.pointBet > 0) {
+            point = +pt.point;
+            pointBet = Math.round(+pt.pointBet);
+        }
+    } catch (e) {}
+}
+function saveStats() {
+    try {
+        localStorage.setItem(STORE_STATS, JSON.stringify(stats));
+        localStorage.setItem(STORE_HISTORY, JSON.stringify(roundLog.slice(-HISTORY_MAX)));
+    } catch (e) {}
+}
+function saveLastBets() {
+    try {
+        if (lastBets) localStorage.setItem(STORE_BETS, JSON.stringify(lastBets));
+    } catch (e) {}
+}
+function savePointState() {
+    try {
+        if (point > 0 && pointBet > 0) localStorage.setItem(STORE_POINT, JSON.stringify({ point: point, pointBet: pointBet }));
+        else localStorage.removeItem(STORE_POINT);
+    } catch (e) {}
+}
+
+/* ============================================================
+   렌더링
+   ============================================================ */
+function pendingTotal() { return betsTotal(bets); }
+function available() { return Math.max(0, balance - pendingTotal()); }
+
+function setStatus(text, cls) {
+    statusText.textContent = text;
+    statusText.className = 'status-line' + (cls === true || cls === 'good' ? ' good' : cls === 'gold' ? ' gold' : '');
+}
+
+function renderLightRail(lit, winSum) {
+    Array.prototype.forEach.call(lightRail.children, function (c) {
+        var s = +c.dataset.sum;
+        var m = lit ? lit[s] : 0;
+        c.classList.toggle('lit', !!m);
+        c.classList.toggle('hit', !!winSum && s === winSum);
+        c.querySelector('.lc-m').textContent = m ? ('⚡' + m + 'X') : '';
+    });
+}
+
+var PIP_MAP = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+function buildDie(el) {
+    el.innerHTML = '';
+    for (var i = 1; i <= 9; i++) {
+        var p = document.createElement('span');
+        p.className = 'pip';
+        el.appendChild(p);
+    }
+}
+function setDie(el, v) {
+    var pips = el.children;
+    var on = PIP_MAP[v] || [];
+    for (var i = 0; i < pips.length; i++) {
+        pips[i].classList.toggle('off', on.indexOf(i + 1) < 0);
+    }
+    el.dataset.face = String(v);
+}
+
+function renderPoint() {
+    var on = point > 0;
+    pointPuck.classList.toggle('on', on);
+    pointPuck.classList.toggle('off', !on);
+    pointText.textContent = on ? String(point) : 'OFF';
+    phaseDesc.textContent = on
+        ? ('POINT ' + point + ' ON · ' + point + ' 먼저 승 / 7 패')
+        : 'COME-OUT · 7·11 승 / 2·3·12 패';
+    $('zonePass').classList.toggle('locked', on);
+    passSub.textContent = on
+        ? ('🔒 POINT ' + point + ' 진행 중 · 패스라인 베팅 잠김')
+        : '컴아웃 7·11 승 · 2·3·12 패 · 4~10 포인트';
+}
+
+function renderBets() {
+    $('betPass').textContent = fmt(point > 0 ? pointBet : bets.pass);
+    $('betField').textContent = fmt(bets.field);
+    $('betAny7').textContent = fmt(bets.any7);
+    MEGA_ORDER.forEach(function (n) {
+        var pad = megaGrid.querySelector('.mega-pad[data-num="' + n + '"]');
+        if (pad) pad.querySelector('.mp-bet').textContent = bets.mega[n] > 0 ? fmt(bets.mega[n]) : '0';
+    });
+    /* 선택 표시 */
+    $('zonePass').classList.toggle('sel', selected.zone === 'pass');
+    $('zoneField').classList.toggle('sel', selected.zone === 'field');
+    $('zoneAny7').classList.toggle('sel', selected.zone === 'any7');
+    MEGA_ORDER.forEach(function (n) {
+        var pad = megaGrid.querySelector('.mega-pad[data-num="' + n + '"]');
+        if (pad) pad.classList.toggle('sel', selected.zone === 'mega' && selected.num === n);
+    });
+    /* 칩 표시 */
+    Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (btn) {
+        btn.classList.toggle('active', +btn.dataset.chip === chip);
+    });
+    /* 선택 힌트 */
+    var selName = selected.zone === 'mega' ? ('MEGA POINT ' + selected.num) : (selected.zone === 'pass' ? 'PASS LINE' : (selected.zone === 'field' ? 'QUANTUM FIELD' : 'ANY 7'));
+    $('selHint').innerHTML = '선택 존 <b>' + selName + '</b> · 칩 <b>' + fmt(chip) + '</b> · 누적 베팅 <b>' + fmt(pendingTotal()) + '</b> · 보유 <b>' + fmt(balance) + '</b>';
+    renderRollBtn();
+}
+
+function canRollNow() {
+    if (busy) return false;
+    if (pendingTotal() > 0) return true;
+    if (point > 0 && pointBet > 0) return true;
+    return false;
+}
+function renderRollBtn() {
+    rollBtn.disabled = !canRollNow();
+    if (busy) {
+        rollMain.textContent = '🌊 양자 붕괴 중...';
+        rollSub.textContent = '파동이 수렴하고 있습니다';
+        return;
+    }
+    if (point > 0 && pendingTotal() === 0) {
+        rollMain.textContent = '⚡ 포인트 롤';
+        rollSub.textContent = 'POINT ' + point + ' · 7이면 세븐 아웃';
+        return;
+    }
+    rollMain.textContent = '🎲 ROLL';
+    rollSub.textContent = '이번 롤 베팅 ' + fmt(pendingTotal());
+}
+
+function clearZoneLast() {
+    ['lastPass', 'lastField', 'lastAny7', 'lastMega'].forEach(function (id) {
+        var el = $(id);
+        el.textContent = '';
+        el.className = 'zone-last';
+    });
+    ['zonePass', 'zoneField', 'zoneAny7'].forEach(function (id) {
+        $(id).classList.remove('flash-win', 'flash-lose');
+    });
+    Array.prototype.forEach.call(megaGrid.querySelectorAll('.mega-pad'), function (pad) {
+        pad.classList.remove('win', 'lit');
+        var litEl = pad.querySelector('.mp-lit');
+        if (litEl) litEl.textContent = '';
+    });
+}
+function setLast(id, text, cls) {
+    var el = $(id);
+    el.textContent = text;
+    el.className = 'zone-last' + (cls ? ' ' + cls : '');
+}
+
+function renderStats() {
+    $('statRounds').textContent = fmt(stats.rounds);
+    $('statWins').textContent = fmt(stats.wins);
+    $('statRate').textContent = stats.rounds > 0 ? ((stats.wins / stats.rounds) * 100).toFixed(1) + '%' : '0.0%';
+    var netEl = $('statNet');
+    netEl.textContent = (stats.net > 0 ? '+' : stats.net < 0 ? '−' : '') + fmt(Math.abs(stats.net));
+    netEl.className = 'stat-val' + (stats.net > 0 ? ' up' : stats.net < 0 ? ' down' : '');
+    $('statMaxMult').textContent = stats.maxMult > 0 ? stats.maxMult.toFixed(2) + 'x' : '0x';
+    $('statMaxWin').textContent = fmt(stats.maxWin);
+    $('statLightning').textContent = stats.lightningHits > 0
+        ? (fmt(stats.lightningHits) + (stats.bestLightning ? ' · ' + stats.bestLightning + 'X' : ''))
+        : '0';
+    $('statPointWin').textContent = fmt(stats.pointWins);
+}
+
+function renderHistory() {
+    var tape = $('historyTape');
+    tape.innerHTML = '';
+    roundLog.slice(-HISTORY_MAX).forEach(function (h) {
+        var d = document.createElement('div');
+        var cls = 'hist';
+        if (h.lightning && h.win > 0) cls += ' h-lit';
+        else if (h.win > 0) cls += ' h-win';
+        else if (h.out) cls += ' h-out';
+        else if (h.pointSet) cls += ' h-point';
+        d.className = cls;
+        d.textContent = String(h.sum);
+        d.dataset.sum = String(h.sum);
+        d.dataset.win = String(Math.round(h.win || 0));
+        d.dataset.lit = String(h.lit || 0);
+        d.dataset.net = String(Math.round(h.net || 0));
+        var parts = ['🎲 ' + h.d1 + '+' + h.d2 + ' = ' + h.sum];
+        if (h.win > 0) parts.push('+' + fmt(h.win) + (h.mult ? ' (' + h.mult.toFixed(2) + 'x)' : ''));
+        else parts.push('꽝');
+        if (h.lit) parts.push('⚡' + h.lit + 'X');
+        if (h.out) parts.push('세븐 아웃');
+        if (h.pointSet) parts.push('POINT ' + h.pointSet + ' 확립');
+        if (h.pointWin) parts.push('POINT 승리');
+        d.title = parts.join(' · ');
+        tape.appendChild(d);
+    });
+}
+
+function buildLightRail() {
+    lightRail.innerHTML = '';
+    QC.SUMS.forEach(function (s) {
+        var c = document.createElement('div');
+        c.className = 'lc';
+        c.dataset.sum = String(s);
+        c.innerHTML = '<span class="lc-s">' + s + '</span><span class="lc-m"></span>';
+        lightRail.appendChild(c);
+    });
+}
+
+function buildMegaGrid() {
+    megaGrid.innerHTML = '';
+    MEGA_ORDER.forEach(function (n) {
+        var pad = document.createElement('div');
+        pad.className = 'mega-pad';
+        pad.dataset.num = String(n);
+        pad.innerHTML =
+            '<span class="mp-lit"></span>' +
+            '<span class="mp-num">' + n + '</span>' +
+            '<span class="mp-mult">×' + QC.PAY.mega[n].toFixed(2) + '</span>' +
+            '<span class="mp-bet">0</span>';
+        megaGrid.appendChild(pad);
+    });
+}
+
+function buildPaytable() {
+    var list = $('payList');
+    var rows = [
+        { name: '🎯 PASS LINE', sub: '컴아웃 7·11 승 · 2·3·12 패 · 포인트 4~10 먼저 승', val: '×' + QC.PAY.pass.toFixed(2), rtp: '96.03%' },
+        { name: '🌌 QUANTUM FIELD', sub: '3·4·9·10·11 적중 / 2·12 고배당 / 5·6·7·8 패', val: '×' + QC.PAY.fieldLow.toFixed(2) + ' · ×' + QC.PAY.fieldHigh.toFixed(2), rtp: '96.40%' },
+        { name: '⚡ ANY 7', sub: '단일 롤 합계 7 직격', val: '×' + QC.PAY.any7.toFixed(2), rtp: '96.40%' },
+        { name: '💠 MEGA POINT 4 · 10', sub: '단일 롤 합계 직격 (미적중 몰수)', val: '×' + QC.PAY.mega[4].toFixed(2), rtp: '96.40%' },
+        { name: '💠 MEGA POINT 5 · 9', sub: '단일 롤 합계 직격 (미적중 몰수)', val: '×' + QC.PAY.mega[5].toFixed(2), rtp: '96.40%' },
+        { name: '💠 MEGA POINT 6 · 8', sub: '단일 롤 합계 직격 (미적중 몰수)', val: '×' + QC.PAY.mega[6].toFixed(2), rtp: '96.47%' }
+    ];
+    list.innerHTML = '';
+    rows.forEach(function (r) {
+        var row = document.createElement('div');
+        row.className = 'pay-row';
+        row.innerHTML = '<div class="pr-name">' + r.name + '<small>' + r.sub + '</small></div>' +
+            '<div class="pr-val">' + r.val + '</div>' +
+            '<div class="pr-rtp">' + r.rtp + '</div>';
+        list.appendChild(row);
+    });
+}
+
+/* ============================================================
+   베팅 조작
+   ============================================================ */
+function clearPending() {
+    bets = emptyBets();
+}
+function addBet(zone, num) {
+    if (busy) return;
+    if (zone === 'pass') {
+        selected = { zone: 'pass', num: null };
+        if (point > 0) {
+            Sound.deny();
+            setStatus('🔒 POINT ' + point + ' 진행 중 — 패스라인은 해소될 때까지 잠깁니다');
+            renderBets();
+            return;
+        }
+    } else if (zone === 'mega') {
+        selected = { zone: 'mega', num: num };
+    } else {
+        selected = { zone: zone, num: null };
+    }
+    if (available() < chip) {
+        Sound.deny();
+        setStatus('칩이 부족합니다 — 보유 ' + fmt(balance) + ' · 베팅 ' + fmt(pendingTotal()));
+        renderBets();
+        return;
+    }
+    if (zone === 'mega') bets.mega[num] += chip;
+    else bets[zone] += chip;
+    Sound.chip();
+    renderBets();
+    var selName = zone === 'mega' ? ('MEGA POINT ' + num) : (zone === 'pass' ? 'PASS LINE' : (zone === 'field' ? 'QUANTUM FIELD' : 'ANY 7'));
+    setStatus('🪙 ' + selName + ' +' + fmt(chip) + ' → 베팅 ' + fmt(zone === 'mega' ? bets.mega[num] : bets[zone]));
+}
+
+function getSelectedBet() {
+    if (selected.zone === 'pass') return point > 0 ? 0 : bets.pass;
+    if (selected.zone === 'field') return bets.field;
+    if (selected.zone === 'any7') return bets.any7;
+    if (selected.zone === 'mega') return bets.mega[selected.num] || 0;
+    return 0;
+}
+function setSelectedBet(v) {
+    v = Math.max(0, Math.round(v));
+    if (selected.zone === 'pass') {
+        if (point > 0) { Sound.deny(); setStatus('🔒 POINT ' + point + ' 진행 중 — 패스라인은 잠겼습니다'); return; }
+        bets.pass = v;
+    } else if (selected.zone === 'field') bets.field = v;
+    else if (selected.zone === 'any7') bets.any7 = v;
+    else if (selected.zone === 'mega') bets.mega[selected.num] = v;
+}
+function applyAdjust(adj) {
+    if (busy) return;
+    if (adj === 'clear') {
+        clearPending();
+        Sound.click();
+        setStatus('↺ 베팅을 모두 초기화했습니다');
+        renderBets();
+        return;
+    }
+    if (adj === 'rebet') {
+        if (applyTemplate(lastBets, false)) { Sound.chip(); setStatus('↩ 이전 롤의 베팅을 다시 걸었습니다'); renderBets(); }
+        return;
+    }
+    if (point > 0 && selected.zone === 'pass') {
+        Sound.deny();
+        setStatus('🔒 POINT ' + point + ' 진행 중 — 다른 존을 선택하세요');
+        return;
+    }
+    var cur = getSelectedBet();
+    var others = pendingTotal() - cur;
+    var avail = Math.max(0, balance - others);
+    if (adj === 'half') {
+        if (cur <= 0) return;
+        setSelectedBet(Math.floor(cur / 2));
+        Sound.click();
+    } else if (adj === 'double') {
+        if (avail <= cur) { Sound.deny(); setStatus('추가로 걸 칩이 부족합니다'); return; }
+        setSelectedBet(Math.min(avail, cur === 0 ? chip : cur * 2));
+        Sound.chip();
+    } else if (adj === 'max') {
+        var best = 0;
+        for (var i = 0; i < CHIPS.length; i++) if (CHIPS[i] <= avail) best = CHIPS[i];
+        if (best === 0) { Sound.deny(); setStatus('칩이 부족합니다'); return; }
+        setSelectedBet(best);
+        Sound.chip();
+    } else if (adj === 'allin') {
+        if (avail <= 0) { Sound.deny(); setStatus('걸 칩이 없습니다'); return; }
+        setSelectedBet(avail);
+        Sound.chip();
+    }
+    renderBets();
+}
+
+function applyTemplate(t, silent) {
+    if (!t) {
+        if (!silent) { Sound.deny(); setStatus('↩ 재베팅할 이전 베팅이 없습니다'); }
+        return false;
+    }
+    var nb = cloneBets(t);
+    if (point > 0) nb.pass = 0;
+    var total = betsTotal(nb);
+    if (total <= 0) {
+        if (point > 0 && pointBet > 0) { clearPending(); renderBets(); return true; }
+        if (!silent) { Sound.deny(); setStatus('↩ 재베팅할 베팅이 없습니다'); }
+        return false;
+    }
+    if (total > balance) {
+        if (!silent) { Sound.deny(); setStatus('칩이 부족해 이전 베팅(' + fmt(total) + ')을 다시 걸 수 없습니다'); }
+        return false;
+    }
+    bets = nb;
+    renderBets();
+    return true;
+}
+
+/* ============================================================
+   비주얼 연출
+   ============================================================ */
+var flickerTimer = null;
+function startFlicker() {
+    stopFlicker();
+    flickerTimer = setInterval(function () {
+        setDie(die1, 1 + Math.floor(fxRand() * 6));
+        setDie(die2, 1 + Math.floor(fxRand() * 6));
+    }, turbo ? 35 : 60);
+}
+function stopFlicker() {
+    if (flickerTimer) { clearInterval(flickerTimer); flickerTimer = null; }
+}
+
+function flashPayTag(text) {
+    var el = $('payTag');
+    el.textContent = text;
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+}
+
+function showWinOverlay(tier, amount, mult) {
+    var titles = { big: '🌩️ BIG WIN', mega: '💥 MEGA WIN', jack: '⚡ JACKPOT' };
+    winOverlay.className = 'win-overlay show ' + tier;
+    $('woTitle').textContent = titles[tier];
+    $('woAmount').textContent = '+' + fmt(amount);
+    $('woMult').textContent = mult.toFixed(2) + 'x';
+    if (tier === 'jack') { Sound.jackpot(); confettiBurst(170); }
+    else if (tier === 'mega') { Sound.bigwin(); confettiBurst(120); }
+    else { Sound.bigwin(); confettiBurst(70); }
+    clearTimeout(winOverlayTimer);
+    winOverlayTimer = setTimeout(function () { winOverlay.classList.remove('show'); }, tier === 'big' ? 1500 : 2300);
+}
+
+/* ============================================================
+   한 롤 진행
+   ============================================================ */
+function buildLitText(lit) {
+    var keys = Object.keys(lit);
+    if (!keys.length) return '';
+    return keys.map(function (s) { return s + '→' + lit[s] + 'X'; }).join(' · ');
+}
+
+async function rollOnce() {
+    if (busy) return;
+    if (!canRollNow()) return;
+    busy = true;
+    Sound.ensure();
+    var T = function (ms) { return sleep(turbo ? Math.max(35, ms * 0.32) : ms); };
+
+    var template = cloneBets(bets);
+    var cashStake = pendingTotal();
+    if (cashStake > balance) {
+        busy = false;
+        clearPending();
+        renderBets();
+        Sound.deny();
+        setStatus('보유 칩보다 베팅이 커서 진행할 수 없습니다 — 베팅을 다시 확인하세요');
+        return;
+    }
+    /* 베팅 확정 */
+    if (cashStake > 0) {
+        balance -= cashStake;
+        saveBalance();
+        renderBalance(true);
+    }
+    lastBets = template;
+    saveLastBets();
+    clearPending();
+
+    /* 코어: 번개 → 주사위 (Math.random 직접 사용) */
+    var result = QC.resolve(Math.random, point, pointBet, template);
+
+    clearZoneLast();
+    sumValue.textContent = '–';
+    sumBadge.classList.remove('lit');
+    renderLightRail(null, null);
+    renderBets();
+
+    /* 1) 양자 중첩 */
+    diceStage.classList.remove('collapse');
+    diceStage.classList.add('super');
+    startFlicker();
+    Sound.hum(turbo ? 0.35 : 1.05);
+    setStatus('🌀 양자 중첩 — 주사위가 확률의 파동으로 퍼져 있습니다...');
+    await T(460);
+
+    /* 2) 메가 번개 낙뢰 */
+    renderLightRail(result.lit, null);
+    Sound.thunder();
+    screenFlash('rgba(255, 224, 102, 0.85)');
+    setStatus('⚡ 메가 번개 낙뢰! ' + buildLitText(result.lit), 'gold');
+    await T(660);
+
+    /* 3) 파동 붕괴 */
+    stopFlicker();
+    setDie(die1, result.d1);
+    setDie(die2, result.d2);
+    diceStage.classList.remove('super');
+    diceStage.classList.add('collapse');
+    sumValue.textContent = String(result.sum);
+    sumBadge.classList.toggle('lit', !!result.lit[result.sum]);
+    renderLightRail(result.lit, result.sum);
+    Sound.collapse();
+    screenFlash('rgba(103, 232, 249, 0.85)');
+    setStatus('🌊 파동 붕괴! 합계 ' + result.d1 + ' + ' + result.d2 + ' = ' + result.sum);
+    await T(520);
+    diceStage.classList.remove('collapse');
+
+    /* 4) 정산 */
+    await settle(result);
+    busy = false;
+    renderPoint();
+    renderBets();
+    if (autoRunning === false) updateAutoUI();
+}
+
+async function settle(result) {
+    var pl = result.passLine;
+    var payout = result.totalReturn;
+
+    /* 잔액 지급 */
+    if (payout > 0) {
+        balance += payout;
+        saveBalance();
+        renderBalance(true);
+    }
+    /* 포인트 상태 */
+    point = result.pointAfter;
+    pointBet = result.pointBetAfter;
+    savePointState();
+
+    /* 전적 */
+    stats.rounds += 1;
+    if (payout > 0) stats.wins += 1;
+    stats.net += result.net;
+    if (payout > 0) {
+        if (result.mult > stats.maxMult) stats.maxMult = result.mult;
+        if (payout > stats.maxWin) stats.maxWin = payout;
+    }
+    if (result.lightningHit) {
+        stats.lightningHits += 1;
+        if (result.litMult > stats.bestLightning) stats.bestLightning = result.litMult;
+    }
+    if (pl && pl.result === 'win' && pl.pointWin) stats.pointWins += 1;
+    if (pl && pl.result === 'lose' && pl.sevenOut) stats.sevenOuts += 1;
+    roundLog.push({
+        sum: result.sum, d1: result.d1, d2: result.d2,
+        win: payout, net: result.net, mult: Math.round(result.mult * 100) / 100,
+        lit: result.litMult || 0, lightning: result.lightningHit ? 1 : 0,
+        pointWin: (pl && pl.result === 'win' && pl.pointWin) ? 1 : 0,
+        out: (pl && pl.result === 'lose' && pl.sevenOut) ? 1 : 0,
+        pointSet: (pl && pl.result === 'point') ? result.sum : 0
+    });
+    if (roundLog.length > HISTORY_MAX) roundLog = roundLog.slice(-HISTORY_MAX);
+    saveStats();
+
+    /* 존별 결과 표시 */
+    $('zonePass').classList.remove('flash-win', 'flash-lose');
+    $('zoneField').classList.remove('flash-win', 'flash-lose');
+    $('zoneAny7').classList.remove('flash-win', 'flash-lose');
+    if (pl) {
+        if (pl.result === 'win') {
+            setLast('lastPass', '승 +' + fmt(pl.payout) + (pl.lit ? ' ⚡' + pl.lit + 'X' : ''), 'win');
+            $('zonePass').classList.add('flash-win');
+        } else if (pl.result === 'lose') {
+            setLast('lastPass', pl.sevenOut ? '세븐 아웃 · 패' : '패', 'lose');
+            $('zonePass').classList.add('flash-lose');
+        } else if (pl.result === 'point') {
+            setLast('lastPass', 'POINT ' + result.sum + ' 확립 🔒', 'info');
+        } else {
+            setLast('lastPass', 'POINT ' + pl.point + ' 유지', 'info');
+        }
+    } else {
+        setLast('lastPass', point > 0 ? 'POINT ' + point + ' 유지' : '', 'info');
+    }
+
+    var fieldLine = null, any7Line = null;
+    var megaLines = [];
+    result.lines.forEach(function (l) {
+        if (l.zone === 'field') fieldLine = l;
+        else if (l.zone === 'any7') any7Line = l;
+        else if (l.zone === 'mega') {
+            megaLines.push(l);
+            if (l.result === 'win') {
+                var pad = megaGrid.querySelector('.mega-pad[data-num="' + l.num + '"]');
+                if (pad) pad.classList.add('win');
+            }
+        }
+    });
+    if (fieldLine) {
+        setLast('lastField', fieldLine.result === 'win' ? ('승 +' + fmt(fieldLine.payout) + (fieldLine.lit ? ' ⚡' + fieldLine.lit + 'X' : '')) : '패', fieldLine.result === 'win' ? 'win' : 'lose');
+        $('zoneField').classList.add(fieldLine.result === 'win' ? 'flash-win' : 'flash-lose');
+    }
+    if (any7Line) {
+        setLast('lastAny7', any7Line.result === 'win' ? ('승 +' + fmt(any7Line.payout) + (any7Line.lit ? ' ⚡' + any7Line.lit + 'X' : '')) : '패', any7Line.result === 'win' ? 'win' : 'lose');
+        $('zoneAny7').classList.add(any7Line.result === 'win' ? 'flash-win' : 'flash-lose');
+    }
+    if (megaLines.length) {
+        var wins = megaLines.filter(function (l) { return l.result === 'win'; });
+        if (wins.length) {
+            setLast('lastMega', wins.map(function (l) { return ('MEGA ' + l.num + ' 승 +' + fmt(l.payout) + (l.lit ? ' ⚡' + l.lit + 'X' : '')); }).join(' · '), 'win');
+        } else {
+            setLast('lastMega', 'MEGA ' + megaLines.map(function (l) { return l.num; }).join('·') + ' 패', 'lose');
+        }
+    }
+    MEGA_ORDER.forEach(function (n) {
+        var m = result.lit[n];
+        var pad = megaGrid.querySelector('.mega-pad[data-num="' + n + '"]');
+        if (pad && m) {
+            pad.classList.add('lit');
+            var el = pad.querySelector('.mp-lit');
+            if (el) el.textContent = '⚡' + m + 'X';
+        }
+    });
+
+    renderStats();
+    renderHistory();
+
+    /* 상태 메시지 · 사운드 · 오버레이 */
+    var litText = buildLitText(result.lit);
+    if (payout > 0) {
+        if (result.lightningHit) Sound.lightningWin(); else Sound.win();
+        flashPayTag('+' + fmt(payout));
+        setStatus('⚡ ' + result.d1 + '+' + result.d2 + ' = ' + result.sum + ' · 당첨 +' + fmt(payout) + ' (' + result.mult.toFixed(2) + 'x)' + (result.lightningHit ? ' · 번개 적중!' : ''), 'good');
+        var tier = '';
+        if (result.mult >= 200) tier = 'jack';
+        else if (result.mult >= 50) tier = 'mega';
+        else if (result.mult >= 15) tier = 'big';
+        if (tier) showWinOverlay(tier, payout, result.mult);
+        else if (result.lightningHit) confettiBurst(45);
+    } else {
+        if (pl && pl.result === 'point') {
+            Sound.pointSet();
+            setStatus('🎲 ' + result.d1 + '+' + result.d2 + ' = ' + result.sum + ' · POINT ' + result.sum + ' 확립! 이제 ' + result.sum + '가 먼저 나오면 승리 (다음 롤부터 패스라인 잠김)', 'gold');
+        } else if (pl && pl.sevenOut) {
+            Sound.lose();
+            setStatus('💀 7 · 세븐 아웃! 패스라인 패배' + (litText ? ' · ⚡' + litText : ''), false);
+        } else if (pl && pl.result === 'stay') {
+            Sound.tick();
+            setStatus('🎲 ' + result.d1 + '+' + result.d2 + ' = ' + result.sum + ' · POINT ' + pl.point + ' 유지' + (litText ? ' · ⚡' + litText : ''), false);
+        } else if (result.cashStake > 0) {
+            Sound.lose();
+            setStatus('🎲 ' + result.d1 + '+' + result.d2 + ' = ' + result.sum + ' · 아쉽게 빗나갔습니다' + (litText ? ' · ⚡' + litText : ''), false);
+        } else {
+            Sound.tick();
+            setStatus('🎲 ' + result.d1 + '+' + result.d2 + ' = ' + result.sum, false);
+        }
+    }
+
+    /* 파산 → 구호금 */
+    if (balance < 100) {
+        if (autoRunning) stopAuto = true;
+        Sound.bad();
+        setTimeout(showRelief, 520);
+    }
+}
+
+/* ============================================================
+   AUTO · 터보
+   ============================================================ */
+function updateAutoUI() {
+    autoBtn.classList.toggle('active', autoRunning);
+    autoLabel.textContent = autoRunning ? 'STOP' : 'AUTO';
+    autoSub.textContent = autoRunning ? (autoLeft + ' LEFT') : '10 ROLLS';
+}
+
+async function autoLoop() {
+    if (autoRunning) {
+        stopAuto = true;
+        autoRunning = false;
+        updateAutoUI();
+        setStatus('🔁 AUTO를 중단합니다');
+        return;
+    }
+    if (busy) return;
+    if (!lastBets) {
+        Sound.deny();
+        setStatus('🔁 AUTO 전에 먼저 한 롤을 플레이하세요 (이전 베팅 반복)');
+        return;
+    }
+    Sound.ensure();
+    autoRunning = true;
+    stopAuto = false;
+    autoLeft = 10;
+    updateAutoUI();
+    while (autoLeft > 0 && !stopAuto) {
+        if (busy) { await sleep(80); continue; }
+        if (!applyTemplate(lastBets, true)) {
+            autoRunning = false;
+            stopAuto = false;
+            updateAutoUI();
+            if (balance < 100 && point === 0) showRelief();
+            else setStatus('🔁 칩이 부족해 AUTO를 멈췄습니다');
+            return;
+        }
+        autoLeft--;
+        updateAutoUI();
+        await rollOnce();
+        await sleep(turbo ? 90 : 260);
+    }
+    autoRunning = false;
+    stopAuto = false;
+    updateAutoUI();
+}
+
+/* ============================================================
+   광고 · 구호금
+   ============================================================ */
+var adRunning = false;
+function openAd() {
+    if (adRunning) return;
+    adRunning = true;
+    if (autoRunning) { stopAuto = true; autoRunning = false; updateAutoUI(); }
+    Sound.ensure();
+    var fill = $('adFill');
+    var timeEl = $('adTime');
+    fill.style.width = '0%';
+    timeEl.textContent = '5초 후 충전 완료...';
+    $('adOverlay').classList.add('show');
+    var t0 = performance.now();
+    var tick = function () {
+        var el = performance.now() - t0;
+        var p = Math.min(el / 5000, 1);
+        fill.style.width = (p * 100).toFixed(1) + '%';
+        var left = Math.ceil((5000 - el) / 1000);
+        timeEl.textContent = left > 0 ? left + '초 후 충전 완료...' : '충전 중...';
+        if (p < 1) { setTimeout(tick, 100); return; }
+        adRunning = false;
+        $('adOverlay').classList.remove('show');
+        addChips(5000);
+        Sound.reward();
+        confettiBurst(40);
+        setStatus('📺 광고 시청 완료! 무료 칩 +5,000 충전', 'good');
+    };
+    setTimeout(tick, 120);
+}
+function showRelief() {
+    if (Math.floor(balance) >= 100) return;
+    if (autoRunning) stopAuto = true;
+    $('reliefOverlay').classList.add('show');
+}
+function claimRelief() {
+    addChips(2000);
+    $('reliefOverlay').classList.remove('show');
+    Sound.reward();
+    confettiBurst(45);
+    setStatus('🚨 긴급 구호금 +2,000칩 지급 완료', 'good');
+}
+
+/* ============================================================
+   이벤트 연결
+   ============================================================ */
+$('zonePass').addEventListener('click', function () { Sound.ensure(); addBet('pass'); });
+$('zoneField').addEventListener('click', function () { Sound.ensure(); addBet('field'); });
+$('zoneAny7').addEventListener('click', function () { Sound.ensure(); addBet('any7'); });
+megaGrid.addEventListener('click', function (e) {
+    var pad = e.target.closest ? e.target.closest('.mega-pad') : null;
+    if (!pad) return;
+    Sound.ensure();
+    addBet('mega', +pad.dataset.num);
+});
+Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (btn) {
+    btn.addEventListener('click', function () {
+        Sound.ensure();
+        chip = +btn.dataset.chip;
+        Sound.click();
+        renderBets();
+    });
+});
+Array.prototype.forEach.call(document.querySelectorAll('.adjust'), function (btn) {
+    btn.addEventListener('click', function () { Sound.ensure(); applyAdjust(btn.dataset.adj); });
+});
+rollBtn.addEventListener('click', function () { Sound.ensure(); rollOnce(); });
+autoBtn.addEventListener('click', function () { autoLoop(); });
+$('turboBtn').addEventListener('click', function () {
+    Sound.ensure();
+    turbo = !turbo;
+    $('turboBtn').classList.toggle('on', turbo);
+    Sound.click();
+    setStatus(turbo ? '⏩ 터보 모드 ON — 양자 붕괴가 빨라집니다' : '⏩ 터보 모드 OFF');
+});
+$('soundBtn').addEventListener('click', function () {
+    var m = Sound.toggle();
+    $('soundBtn').textContent = m ? '🔇' : '🔊';
+    if (!m) Sound.ensure();
+});
+$('rulesBtn').addEventListener('click', function () { Sound.ensure(); $('rulesOverlay').classList.add('show'); });
+$('rulesClose').addEventListener('click', function () { $('rulesOverlay').classList.remove('show'); });
+$('freeBtn').addEventListener('click', function () { openAd(); });
+$('reliefBtn').addEventListener('click', function () { claimRelief(); });
+$('reliefAdBtn').addEventListener('click', function () {
+    $('reliefOverlay').classList.remove('show');
+    openAd();
+});
+['adOverlay', 'reliefOverlay', 'rulesOverlay'].forEach(function (id) {
+    var ov = $(id);
+    ov.addEventListener('click', function (e) {
+        if (e.target === ov && id !== 'adOverlay') ov.classList.remove('show');
+    });
+});
+
+document.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' || e.code === 'Enter') {
+        if (document.querySelector('.overlay.show')) return;   /* 모달 가드 */
+        e.preventDefault();
+        if (e.repeat) return;
+        Sound.ensure();
+        if (busy || autoRunning) return;
+        rollOnce();
+    } else if (e.code === 'Escape') {
+        ['rulesOverlay', 'reliefOverlay'].forEach(function (id) { $(id).classList.remove('show'); });
+    } else if (e.code === 'KeyT') {
+        if (document.querySelector('.overlay.show')) return;
+        $('turboBtn').click();
+    }
+});
+
+/* 다른 탭·게임·뒤로가기로 바뀐 공용 지갑 반영 */
+Wallet.subscribe(function (shared) {
+    if (busy) return;
+    if (shared === balance) return;
+    balance = shared;
+    renderBalance();
+    renderBets();
+});
+
+/* ============================================================
+   초기화
+   ============================================================ */
+buildLightRail();
+buildMegaGrid();
+buildDie(die1);
+buildDie(die2);
+setDie(die1, 3);
+setDie(die2, 4);
+buildPaytable();
+
+balance = loadBalance();
+loadState();
+renderBalance();
+renderPoint();
+renderBets();
+renderStats();
+renderHistory();
+renderLightRail(null, null);
+if (Sound.isMuted()) $('soundBtn').textContent = '🔇';
+if (balance < 100) setTimeout(showRelief, 400);
+</script>
+</body>
+</html>
