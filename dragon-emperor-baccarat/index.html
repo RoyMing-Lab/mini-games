@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🐲 드래곤 엠퍼러 바카라 - Dragon Emperor Baccarat</title>
+<style>
+    :root {
+        --bg: #0a0508;
+        --panel: #170a0e;
+        --panel2: #241016;
+        --table: #1b070c;
+        --table2: #3a0d18;
+        --gold: #ffd447;
+        --gold2: #fff3b0;
+        --gold3: #b8860b;
+        --crimson: #e11d48;
+        --crimson2: #ff5d7a;
+        --emerald: #22e3a0;
+        --emerald2: #7ef7cf;
+        --blue: #38bdf8;
+        --text: #f8edd8;
+        --sub: #b89a86;
+        --border: #5b3a1f;
+        --win: #ffe066;
+        --danger: #fb7185;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        background: #0a0508;
+        background-image:
+            radial-gradient(ellipse at 50% -10%, #5c0f1a 0%, #2a0910 34%, #0a0508 72%),
+            radial-gradient(ellipse at 95% 108%, rgba(34, 227, 160, 0.13) 0%, rgba(10, 5, 8, 0) 52%),
+            radial-gradient(ellipse at 2% 92%, rgba(255, 212, 71, 0.10) 0%, rgba(10, 5, 8, 0) 48%);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 8px 7px 26px;
+        overflow-x: hidden;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 520px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    /* ---------- Header ---------- */
+    .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        background: linear-gradient(135deg, #3a0d18 0%, #150709 100%);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 7px 8px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 212, 71, 0.18);
+    }
+    .h-left, .h-right { display: flex; align-items: center; gap: 5px; }
+
+    .lobby-btn {
+        text-decoration: none;
+        color: var(--gold2);
+        background: rgba(255, 212, 71, 0.12);
+        border: 1px solid rgba(255, 212, 71, 0.45);
+        border-radius: 9px;
+        padding: 6px 9px;
+        font-size: 0.74rem;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+    .lobby-btn:active { transform: scale(0.95); }
+
+    .brand { text-align: center; line-height: 1.05; min-width: 0; }
+    .brand-main {
+        font-size: clamp(0.58rem, 2.8vw, 0.84rem);
+        font-weight: 900;
+        letter-spacing: 0.3px;
+        background: linear-gradient(135deg, #fff3b0 0%, var(--gold) 42%, var(--emerald) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        white-space: nowrap;
+    }
+    .brand-sub {
+        font-size: clamp(0.32rem, 1.7vw, 0.48rem);
+        letter-spacing: clamp(0.2px, 0.3vw, 1px);
+        color: var(--sub);
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .wallet {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        background: rgba(0, 0, 0, 0.55);
+        border: 1px solid rgba(255, 212, 71, 0.45);
+        border-radius: 20px;
+        padding: 5px 10px;
+        font-weight: 900;
+        font-size: 0.85rem;
+        color: var(--gold);
+        font-variant-numeric: tabular-nums;
+        box-shadow: 0 0 10px rgba(255, 200, 60, 0.18);
+    }
+    .wallet.pop { animation: walletPop 0.45s ease; }
+    @keyframes walletPop {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.12); color: #fffbe6; }
+        100% { transform: scale(1); }
+    }
+
+    .icon-btn {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        color: var(--text);
+        font-size: 0.85rem;
+        padding: 5px 7px;
+        cursor: pointer;
+    }
+
+    /* ---------- Toolbar ---------- */
+    .toolbar { display: flex; gap: 6px; }
+    .free-btn {
+        flex: 1.3;
+        background: linear-gradient(135deg, #0f6b4e 0%, #0a3d2c 100%);
+        border: 1px solid rgba(34, 227, 160, 0.55);
+        color: var(--emerald2);
+        font-weight: 900;
+        font-size: 0.74rem;
+        border-radius: 11px;
+        padding: 8px 6px;
+        cursor: pointer;
+    }
+    .toggle-btn {
+        flex: 1;
+        background: rgba(255, 212, 71, 0.08);
+        border: 1px solid rgba(255, 212, 71, 0.35);
+        color: var(--gold2);
+        font-weight: 800;
+        font-size: 0.74rem;
+        border-radius: 11px;
+        padding: 8px 6px;
+        cursor: pointer;
+    }
+
+    /* ---------- Table ---------- */
+    .table-panel {
+        position: relative;
+        background: linear-gradient(160deg, #2a0a12 0%, #150609 55%, #1d0810 100%);
+        border: 1px solid rgba(255, 212, 71, 0.42);
+        border-radius: 16px;
+        padding: 8px 8px 10px;
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6), inset 0 0 40px rgba(225, 29, 72, 0.12);
+        overflow: hidden;
+    }
+    .table-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.68rem;
+        color: var(--sub);
+        font-weight: 800;
+        margin-bottom: 4px;
+    }
+    .table-top b { color: var(--gold2); }
+    .shoe-chip, .round-chip {
+        background: rgba(0, 0, 0, 0.45);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 3px 8px;
+    }
+
+    .dragon-row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px dashed rgba(255, 212, 71, 0.35);
+        border-radius: 11px;
+        padding: 5px 7px;
+        margin-bottom: 6px;
+    }
+    .dragon-head {
+        font-size: 0.65rem;
+        font-weight: 900;
+        color: var(--gold2);
+        line-height: 1.15;
+        width: 56px;
+        flex: none;
+    }
+    .dragon-cards { display: flex; gap: 5px; flex: 1; justify-content: flex-start; }
+    .dragon-card {
+        position: relative;
+        width: 46px;
+        height: 62px;
+        perspective: 500px;
+        flex: none;
+        opacity: 0.35;
+    }
+    .dragon-card.empty { opacity: 0.12; }
+    .dragon-card.ready, .dragon-card.flipped { opacity: 1; }
+    .dc-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transform-style: preserve-3d;
+        transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.4, 1);
+    }
+    .dragon-card.flipped .dc-inner { transform: rotateY(180deg); }
+    .dc-back, .dc-face {
+        position: absolute;
+        inset: 0;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        border-radius: 7px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+    .dc-back {
+        background: linear-gradient(135deg, #3b0a13 0%, #1a0508 100%);
+        border: 1px solid rgba(255, 212, 71, 0.6);
+        color: var(--gold);
+        font-size: 1.2rem;
+        box-shadow: inset 0 0 12px rgba(255, 212, 71, 0.18);
+    }
+    .dc-face {
+        transform: rotateY(180deg);
+        background: linear-gradient(150deg, #ffefb0 0%, #ffd447 38%, #c98d0d 100%);
+        border: 1px solid #fff3b0;
+        color: #2a0a0e;
+        box-shadow: 0 0 14px rgba(255, 212, 71, 0.55);
+    }
+    .dc-rank { font-size: 1.05rem; font-weight: 900; line-height: 1; }
+    .dc-mult {
+        font-size: 0.62rem;
+        font-weight: 900;
+        background: #2a0a0e;
+        color: var(--gold);
+        border-radius: 6px;
+        padding: 1px 4px;
+        margin-top: 2px;
+    }
+    .dragon-card.hit .dc-face {
+        animation: dcHit 0.55s ease 2;
+    }
+    @keyframes dcHit {
+        0%, 100% { box-shadow: 0 0 14px rgba(255, 212, 71, 0.55); }
+        50% { box-shadow: 0 0 26px 6px rgba(34, 227, 160, 0.95), 0 0 46px rgba(255, 212, 71, 0.85); transform: rotateY(180deg) scale(1.08); }
+    }
+    .dragon-card.crack .dc-face::after {
+        content: '⚡';
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        font-size: 1.05rem;
+        filter: drop-shadow(0 0 6px #ffe066);
+    }
+
+    .hands {
+        display: flex;
+        align-items: stretch;
+        gap: 5px;
+        margin-bottom: 6px;
+    }
+    .hand {
+        flex: 1;
+        min-width: 0;
+        background: linear-gradient(165deg, rgba(58, 13, 24, 0.95) 0%, rgba(18, 5, 8, 0.95) 100%);
+        border: 1px solid rgba(255, 212, 71, 0.22);
+        border-radius: 12px;
+        padding: 5px 5px 7px;
+        transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .hand.player { border-color: rgba(56, 189, 248, 0.35); }
+    .hand.banker { border-color: rgba(225, 29, 72, 0.4); }
+    .hand.winner {
+        box-shadow: 0 0 18px rgba(255, 212, 71, 0.45);
+        border-color: var(--gold);
+    }
+    .hand-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.66rem;
+        font-weight: 900;
+        letter-spacing: 0.4px;
+        color: var(--text);
+        margin-bottom: 4px;
+    }
+    .hand.player .hand-title { color: #8fdcff; }
+    .hand.banker .hand-title { color: #ff97ab; }
+    .total-badge {
+        min-width: 24px;
+        text-align: center;
+        background: rgba(0, 0, 0, 0.55);
+        border: 1px solid var(--gold3);
+        color: var(--gold);
+        border-radius: 8px;
+        padding: 1px 5px;
+        font-size: 0.82rem;
+        font-variant-numeric: tabular-nums;
+    }
+    .total-badge.natural { background: var(--gold); color: #2a0a0e; border-color: #fff3b0; }
+    .cards { display: flex; gap: 4px; align-items: center; min-height: 64px; }
+
+    .card {
+        width: 44px;
+        height: 62px;
+        perspective: 500px;
+        flex: none;
+        opacity: 0;
+        animation: cardIn 0.22s ease forwards;
+    }
+    @keyframes cardIn {
+        from { opacity: 0; transform: translateY(-10px) rotate(-3deg); }
+        to { opacity: 1; transform: translateY(0) rotate(0); }
+    }
+    .card-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transform-style: preserve-3d;
+        transition: transform 0.4s cubic-bezier(0.3, 0.7, 0.4, 1);
+    }
+    .card.flipped .card-inner { transform: rotateY(180deg); }
+    .card-face, .card-back {
+        position: absolute;
+        inset: 0;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        border-radius: 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+    .card-back {
+        background: repeating-linear-gradient(45deg, #5c101d 0 5px, #3a0a13 5px 10px);
+        border: 1px solid var(--gold3);
+        color: var(--gold);
+        font-size: 1rem;
+    }
+    .card-face {
+        transform: rotateY(180deg);
+        background: linear-gradient(160deg, #fffdf4 0%, #f3e6c8 100%);
+        border: 1px solid #d9b45a;
+        color: #1c1207;
+    }
+    .card-face.red { color: #c81e3a; }
+    .card-rank { font-size: 0.95rem; font-weight: 900; line-height: 1; }
+    .card-suit { font-size: 0.92rem; line-height: 1.05; }
+    .card-val { font-size: 0.5rem; color: #7a5a2c; font-weight: 800; }
+    .card.win-glow .card-face { box-shadow: 0 0 12px 2px rgba(255, 212, 71, 0.9); }
+    .card.third { animation-delay: 0s; }
+
+    .vs {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.62rem;
+        font-weight: 900;
+        color: var(--gold3);
+        width: 16px;
+        flex: none;
+    }
+
+    .table-status {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        background: rgba(0, 0, 0, 0.45);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 6px 8px;
+        min-height: 34px;
+    }
+    .status-text { font-size: 0.72rem; font-weight: 700; color: var(--text); line-height: 1.25; }
+    .status-text.gold { color: var(--gold); }
+    .paytag {
+        font-size: 0.86rem;
+        font-weight: 900;
+        color: var(--gold);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    .paytag.flash { animation: payFlash 0.5s ease; }
+    @keyframes payFlash {
+        0% { transform: scale(1); }
+        45% { transform: scale(1.25); color: #fffbe6; }
+        100% { transform: scale(1); }
+    }
+    .float-win {
+        position: absolute;
+        left: 50%;
+        top: 57%;
+        transform: translate(-50%, -50%) scale(0.8);
+        font-size: 1.5rem;
+        font-weight: 900;
+        color: var(--gold);
+        text-shadow: 0 0 18px rgba(255, 212, 71, 0.85), 0 2px 0 #2a0a0e;
+        opacity: 0;
+        pointer-events: none;
+        text-align: center;
+        white-space: nowrap;
+        z-index: 5;
+    }
+    .float-win small { display: block; font-size: 0.62rem; color: var(--emerald2); letter-spacing: 0.4px; }
+    .float-win.show { animation: floatWin 1.05s ease forwards; }
+    @keyframes floatWin {
+        0% { opacity: 0; transform: translate(-50%, -30%) scale(0.7); }
+        18% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+        70% { opacity: 1; transform: translate(-50%, -55%) scale(1); }
+        100% { opacity: 0; transform: translate(-50%, -78%) scale(0.95); }
+    }
+
+    .result-banner {
+        position: absolute;
+        left: 50%;
+        top: 33%;
+        transform: translate(-50%, -50%) scale(0.6);
+        padding: 6px 16px;
+        border-radius: 12px;
+        font-size: 1.05rem;
+        font-weight: 900;
+        letter-spacing: 1px;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 6;
+        border: 1px solid var(--gold);
+        background: rgba(10, 5, 8, 0.85);
+        color: var(--gold);
+        box-shadow: 0 0 24px rgba(255, 212, 71, 0.55);
+    }
+    .result-banner.show { animation: bannerPop 1.1s ease forwards; }
+    .result-banner.p { color: #8fdcff; border-color: #38bdf8; box-shadow: 0 0 24px rgba(56, 189, 248, 0.5); }
+    .result-banner.b { color: #ff97ab; border-color: #e11d48; box-shadow: 0 0 24px rgba(225, 29, 72, 0.5); }
+    .result-banner.t { color: var(--emerald); border-color: var(--emerald); box-shadow: 0 0 24px rgba(34, 227, 160, 0.5); }
+    @keyframes bannerPop {
+        0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+        20% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+        75% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        100% { opacity: 0; transform: translate(-50%, -62%) scale(1); }
+    }
+
+    /* ---------- Bet zones ---------- */
+    .bet-zones {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+    }
+    .zone {
+        position: relative;
+        border-radius: 12px;
+        padding: 6px 5px 5px;
+        background: linear-gradient(165deg, #1c0a10 0%, #100508 100%);
+        border: 1px solid var(--border);
+        color: var(--text);
+        cursor: pointer;
+        text-align: center;
+        overflow: hidden;
+        min-height: 58px;
+        transition: border-color 0.2s, transform 0.1s, box-shadow 0.2s;
+        font-family: inherit;
+    }
+    .zone:active { transform: scale(0.97); }
+    .zone.player { border-color: rgba(56, 189, 248, 0.45); }
+    .zone.banker { border-color: rgba(225, 29, 72, 0.5); }
+    .zone.tie { border-color: rgba(34, 227, 160, 0.45); }
+    .zone.selected { box-shadow: 0 0 0 2px var(--gold) inset, 0 0 14px rgba(255, 212, 71, 0.35); }
+    .zone.has-bet { background: linear-gradient(165deg, #2a1016 0%, #17090c 100%); }
+    .zone.win { animation: zoneWin 0.8s ease; }
+    .zone.lose { opacity: 0.55; }
+    @keyframes zoneWin {
+        0% { box-shadow: 0 0 0 0 rgba(255, 212, 71, 0); }
+        35% { box-shadow: 0 0 22px 4px rgba(255, 212, 71, 0.85), 0 0 0 2px var(--gold) inset; }
+        100% { box-shadow: 0 0 0 0 rgba(255, 212, 71, 0); }
+    }
+    .z-name { font-size: 0.72rem; font-weight: 900; letter-spacing: 0.4px; line-height: 1.1; }
+    .zone.player .z-name { color: #8fdcff; }
+    .zone.banker .z-name { color: #ff97ab; }
+    .zone.tie .z-name { color: var(--emerald2); }
+    .zone.empire6 .z-name { color: var(--gold); }
+    .z-pay { font-size: 0.66rem; font-weight: 800; color: var(--sub); margin-top: 1px; }
+    .z-pay b { color: var(--gold); }
+    .z-bet {
+        margin-top: 2px;
+        font-size: 0.74rem;
+        font-weight: 900;
+        color: var(--gold2);
+        font-variant-numeric: tabular-nums;
+        min-height: 15px;
+    }
+    .z-bet.zero { color: rgba(184, 154, 134, 0.35); font-weight: 700; }
+    .z-mult {
+        position: absolute;
+        top: 2px;
+        right: 3px;
+        font-size: 0.56rem;
+        font-weight: 900;
+        background: var(--gold);
+        color: #2a0a0e;
+        border-radius: 5px;
+        padding: 0 4px;
+        display: none;
+    }
+    .z-mult.show { display: block; animation: multPop 0.5s ease; }
+    @keyframes multPop {
+        0% { transform: scale(0.4); }
+        55% { transform: scale(1.25); }
+        100% { transform: scale(1); }
+    }
+    .z-clear {
+        position: absolute;
+        top: 1px;
+        left: 2px;
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(251, 113, 133, 0.5);
+        color: var(--danger);
+        font-size: 0.5rem;
+        line-height: 1;
+        border-radius: 4px;
+        padding: 1px 3px;
+        display: none;
+        cursor: pointer;
+    }
+    .zone.has-bet .z-clear { display: block; }
+
+    /* ---------- Bet panel ---------- */
+    .bet-panel {
+        background: linear-gradient(165deg, #1b0a0f 0%, #100508 100%);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .bet-head {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: var(--sub);
+    }
+    .bet-head b { color: var(--gold); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+    .preset-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .preset {
+        background: rgba(255, 212, 71, 0.08);
+        border: 1px solid rgba(255, 212, 71, 0.3);
+        color: var(--gold2);
+        font-weight: 900;
+        font-size: 0.74rem;
+        padding: 7px 2px;
+        border-radius: 9px;
+        cursor: pointer;
+        font-family: inherit;
+    }
+    .preset.active { background: linear-gradient(160deg, #ffd447 0%, #c98d0d 100%); color: #2a0a0e; border-color: #fff3b0; }
+    .adjust-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+    .adjust {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-weight: 900;
+        font-size: 0.68rem;
+        padding: 7px 1px;
+        border-radius: 9px;
+        cursor: pointer;
+        font-family: inherit;
+        white-space: nowrap;
+    }
+    .adjust.gold { background: rgba(255, 212, 71, 0.16); border-color: rgba(255, 212, 71, 0.55); color: var(--gold); }
+    .action-row { display: flex; gap: 6px; }
+    .deal-btn {
+        flex: 1;
+        padding: 13px 10px;
+        border-radius: 12px;
+        border: 1px solid #fff3b0;
+        background: linear-gradient(160deg, #ffd447 0%, #e0a51c 45%, #a86d08 100%);
+        color: #2a0a0e;
+        font-size: 1.02rem;
+        font-weight: 900;
+        letter-spacing: 2px;
+        cursor: pointer;
+        box-shadow: 0 5px 16px rgba(255, 200, 60, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+        font-family: inherit;
+    }
+    .deal-btn:disabled { opacity: 0.55; cursor: default; }
+    .deal-btn:active:not(:disabled) { transform: scale(0.985); }
+
+    /* ---------- Panels ---------- */
+    .panel {
+        background: linear-gradient(165deg, #160a0d 0%, #0e0507 100%);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 8px 9px;
+    }
+    .panel-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.72rem;
+        font-weight: 900;
+        color: var(--gold2);
+        margin-bottom: 6px;
+    }
+    .panel-title .sub { font-size: 0.58rem; color: var(--sub); font-weight: 700; }
+
+    /* Bead plate */
+    .bead-wrap {
+        display: flex;
+        justify-content: center;
+        padding: 4px 0 2px;
+    }
+    .bead-grid {
+        display: grid;
+        grid-template-rows: repeat(6, 22px);
+        grid-auto-flow: column;
+        grid-auto-columns: 22px;
+        gap: 3px;
+        min-height: 22px;
+    }
+    .bead {
+        position: relative;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.56rem;
+        font-weight: 900;
+        color: #fff;
+    }
+    .bead.p { background: radial-gradient(circle at 35% 30%, #7dd3fc, #0284c7 70%); box-shadow: 0 0 6px rgba(56, 189, 248, 0.45); }
+    .bead.b { background: radial-gradient(circle at 35% 30%, #fb7185, #be123c 70%); box-shadow: 0 0 6px rgba(225, 29, 72, 0.45); }
+    .bead.t { background: radial-gradient(circle at 35% 30%, #6ee7b7, #059669 70%); box-shadow: 0 0 6px rgba(34, 227, 160, 0.45); }
+    .bead .dot {
+        position: absolute;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        top: -2px;
+        border: 1px solid #0a0508;
+    }
+    .bead .dot.pp { left: -1px; background: #38bdf8; }
+    .bead .dot.bp { right: -1px; background: #e11d48; }
+    .bead-legend {
+        text-align: center;
+        font-size: 0.56rem;
+        color: var(--sub);
+        margin-top: 5px;
+        font-weight: 700;
+    }
+
+    /* Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .stat {
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(91, 58, 31, 0.7);
+        border-radius: 9px;
+        padding: 5px 4px;
+        text-align: center;
+        min-width: 0;
+    }
+    .stat-label { display: block; font-size: 0.52rem; color: var(--sub); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-val { display: block; font-size: 0.76rem; font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums; margin-top: 1px; }
+    .stat-val.gold { color: var(--gold); }
+    .stat-val.up { color: var(--emerald); }
+    .stat-val.down { color: var(--danger); }
+
+    .history-tape { display: flex; gap: 4px; margin-top: 6px; overflow: hidden; }
+    .hist {
+        flex: 1;
+        min-width: 0;
+        text-align: center;
+        font-size: 0.5rem;
+        font-weight: 900;
+        padding: 4px 1px;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(91, 58, 31, 0.6);
+        color: var(--sub);
+        white-space: nowrap;
+        overflow: hidden;
+    }
+    .hist.w { color: var(--emerald2); border-color: rgba(34, 227, 160, 0.45); }
+    .hist.big { color: var(--gold); border-color: rgba(255, 212, 71, 0.7); background: rgba(255, 212, 71, 0.12); }
+    .hist.bad { color: var(--danger); border-color: rgba(225, 29, 72, 0.45); }
+
+    /* Paytable */
+    .pay-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 0;
+        border-bottom: 1px dashed rgba(91, 58, 31, 0.55);
+        font-size: 0.68rem;
+    }
+    .pay-row:last-child { border-bottom: none; }
+    .pay-name { flex: 1.4; font-weight: 900; }
+    .pay-name small { display: block; color: var(--sub); font-weight: 700; font-size: 0.54rem; }
+    .pay-pay { flex: 1; text-align: right; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
+    .pay-rtp { flex: 1; text-align: right; font-weight: 800; color: var(--emerald2); font-variant-numeric: tabular-nums; }
+    .pay-note {
+        font-size: 0.62rem;
+        color: var(--sub);
+        line-height: 1.45;
+        margin-top: 6px;
+    }
+    .pay-note b { color: var(--gold2); }
+    .pay-head { font-size: 0.54rem; color: var(--sub); font-weight: 800; display: flex; gap: 8px; padding-bottom: 2px; }
+    .pay-head span:nth-child(1) { flex: 1.4; }
+    .pay-head span:nth-child(2) { flex: 1; text-align: right; }
+    .pay-head span:nth-child(3) { flex: 1; text-align: right; }
+
+    .game-foot {
+        text-align: center;
+        font-size: 0.58rem;
+        color: var(--sub);
+        padding: 2px 0 6px;
+        line-height: 1.5;
+    }
+
+    /* ---------- Overlays ---------- */
+    .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(5, 2, 3, 0.82);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 60;
+        backdrop-filter: blur(3px);
+    }
+    .overlay.show { display: flex; }
+    .modal {
+        width: 100%;
+        max-width: 430px;
+        max-height: 88vh;
+        overflow-y: auto;
+        background: linear-gradient(165deg, #200b11 0%, #100508 100%);
+        border: 1px solid rgba(255, 212, 71, 0.55);
+        border-radius: 18px;
+        padding: 16px 14px;
+        text-align: center;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75), 0 0 30px rgba(255, 212, 71, 0.15);
+    }
+    .modal h3 { font-size: 1rem; font-weight: 900; color: var(--gold); margin-bottom: 6px; }
+    .modal p { font-size: 0.76rem; color: var(--sub); line-height: 1.5; margin-bottom: 8px; }
+    .modal ul { text-align: left; font-size: 0.72rem; line-height: 1.55; color: var(--text); padding-left: 14px; display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .modal ul b { color: var(--gold2); }
+    .big-num { font-size: 1.4rem; font-weight: 900; color: var(--gold); letter-spacing: 0.5px; margin: 4px 0 8px; }
+    .modal-btn {
+        display: block;
+        width: 100%;
+        margin-top: 7px;
+        padding: 11px;
+        border-radius: 11px;
+        border: 1px solid #fff3b0;
+        background: linear-gradient(160deg, #ffd447 0%, #c98d0d 100%);
+        color: #2a0a0e;
+        font-weight: 900;
+        font-size: 0.84rem;
+        cursor: pointer;
+        font-family: inherit;
+    }
+    .modal-btn.ghost {
+        background: rgba(255, 212, 71, 0.07);
+        border: 1px solid rgba(255, 212, 71, 0.4);
+        color: var(--gold2);
+    }
+    .ad-track {
+        width: 100%;
+        height: 9px;
+        background: rgba(0, 0, 0, 0.55);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+        margin: 8px 0 4px;
+    }
+    .ad-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22e3a0, #ffd447); transition: width 0.1s linear; }
+
+    /* Win overlay */
+    .win-overlay {
+        position: fixed;
+        left: 50%;
+        top: 34%;
+        transform: translate(-50%, -50%) scale(0.6);
+        z-index: 70;
+        pointer-events: none;
+        opacity: 0;
+        text-align: center;
+        padding: 14px 28px;
+        border-radius: 18px;
+        background: radial-gradient(ellipse at 50% 40%, rgba(255, 212, 71, 0.32) 0%, rgba(20, 6, 10, 0.92) 70%);
+        border: 2px solid var(--gold);
+        box-shadow: 0 0 40px rgba(255, 212, 71, 0.55);
+        width: max-content;
+        max-width: 92vw;
+    }
+    .win-overlay.show { animation: winPop 2.2s ease forwards; }
+    .win-overlay.big { border-color: var(--gold); }
+    .win-overlay.mega { border-color: var(--emerald); box-shadow: 0 0 46px rgba(34, 227, 160, 0.6); }
+    .win-overlay.jack { border-color: #ff5d7a; box-shadow: 0 0 54px rgba(225, 29, 72, 0.7); }
+    @keyframes winPop {
+        0% { opacity: 0; transform: translate(-50%, -50%) scale(0.55) rotate(-3deg); }
+        12% { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(1deg); }
+        22% { transform: translate(-50%, -50%) scale(1) rotate(0); }
+        82% { opacity: 1; }
+        100% { opacity: 0; transform: translate(-50%, -58%) scale(0.96); }
+    }
+    .wo-title { font-size: 1.5rem; font-weight: 900; letter-spacing: 2px; color: var(--gold); text-shadow: 0 0 18px rgba(255, 212, 71, 0.8); }
+    .win-overlay.mega .wo-title { color: var(--emerald); text-shadow: 0 0 18px rgba(34, 227, 160, 0.8); }
+    .win-overlay.jack .wo-title { color: #ff8fa3; text-shadow: 0 0 18px rgba(225, 29, 72, 0.85); }
+    .wo-amount { font-size: 1.55rem; font-weight: 900; color: #fffbe6; font-variant-numeric: tabular-nums; }
+    .wo-mult { font-size: 0.72rem; color: var(--emerald2); font-weight: 800; letter-spacing: 0.5px; }
+
+    #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 80; }
+    #screenFlash { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 45%, rgba(255, 240, 180, 0.85), rgba(255, 212, 71, 0) 60%); opacity: 0; z-index: 55; }
+    #screenFlash.on { animation: flash 0.45s ease; }
+    @keyframes flash { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+
+    @media (max-width: 420px) {
+        .brand-main { font-size: 0.58rem; letter-spacing: 0; }
+        .brand-sub { font-size: 0.29rem; letter-spacing: 0; }
+        .lobby-btn { padding: 5px 7px; font-size: 0.68rem; }
+        .icon-btn { padding: 4px 5px; font-size: 0.78rem; }
+        .wallet { padding: 4px 7px; font-size: 0.78rem; }
+        .card { width: 40px; height: 57px; }
+        .cards { min-height: 59px; }
+        .card-rank { font-size: 0.86rem; }
+        .card-suit { font-size: 0.82rem; }
+        .dragon-card { width: 42px; height: 57px; }
+        .dragon-head { width: 48px; font-size: 0.58rem; }
+        .z-name { font-size: 0.66rem; }
+        .z-pay { font-size: 0.6rem; }
+        .stat-val { font-size: 0.68rem; }
+        .stat-label { font-size: 0.48rem; }
+        .adjust { font-size: 0.62rem; }
+    }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="screenFlash"></div>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <div class="h-left">
+            <a href="../index.html" class="lobby-btn">🏠 로비</a>
+        </div>
+        <div class="brand">
+            <div class="brand-main">DRAGON EMPEROR BACCARAT</div>
+            <div class="brand-sub">8-DECK · 🐲 DRAGON MULTIPLIER · EMPEROR FEE 20%</div>
+        </div>
+        <div class="h-right">
+            <button class="icon-btn" id="soundBtn" title="사운드">🔊</button>
+            <div class="wallet"><span>🪙</span><span id="balanceText">10,000</span></div>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <button class="free-btn" id="freeBtn">📺 무료 칩 +5,000</button>
+        <button class="toggle-btn" id="rulesBtn">❔ 배당표·규칙</button>
+    </div>
+
+    <!-- VIP Table -->
+    <div class="table-panel">
+        <div class="table-top">
+            <div class="shoe-chip">🂠 슈 <b id="shoeLeft">416</b>/416 · 8덱</div>
+            <div class="round-chip">ROUND <b id="roundNo">1</b></div>
+        </div>
+
+        <div class="dragon-row">
+            <div class="dragon-head">🐲 황제의<br>용 카드</div>
+            <div class="dragon-cards" id="dragonCards"></div>
+        </div>
+
+        <div class="hands">
+            <div class="hand player" id="playerHand">
+                <div class="hand-title"><span>🔵 PLAYER</span><span class="total-badge" id="pTotal">-</span></div>
+                <div class="cards" id="pCards"></div>
+            </div>
+            <div class="vs">VS</div>
+            <div class="hand banker" id="bankerHand">
+                <div class="hand-title"><span>🔴 BANKER</span><span class="total-badge" id="bTotal">-</span></div>
+                <div class="cards" id="bCards"></div>
+            </div>
+        </div>
+
+        <div class="table-status">
+            <div class="status-text" id="statusText">베팅 존에 칩을 올리고 DEAL을 누르세요</div>
+            <div class="paytag" id="payTag">0</div>
+        </div>
+
+        <div class="float-win" id="floatWin"></div>
+        <div class="result-banner" id="resultBanner"></div>
+    </div>
+
+    <!-- Betting zones -->
+    <div class="bet-zones" id="betZones">
+        <button class="zone player" data-zone="player">
+            <span class="z-clear" data-clear="player">✕</span>
+            <span class="z-mult" id="mult-player"></span>
+            <div class="z-name">PLAYER</div>
+            <div class="z-pay">×<b>1.55</b> · 기본 1:1</div>
+            <div class="z-bet zero" id="bet-player">0</div>
+        </button>
+        <button class="zone banker" data-zone="banker">
+            <span class="z-clear" data-clear="banker">✕</span>
+            <span class="z-mult" id="mult-banker"></span>
+            <div class="z-name">BANKER</div>
+            <div class="z-pay">×<b>1.52</b> · 기본 0.95:1</div>
+            <div class="z-bet zero" id="bet-banker">0</div>
+        </button>
+        <button class="zone tie" data-zone="tie">
+            <span class="z-clear" data-clear="tie">✕</span>
+            <span class="z-mult" id="mult-tie"></span>
+            <div class="z-name">TIE</div>
+            <div class="z-pay">×<b>6.90</b> · 기본 8:1</div>
+            <div class="z-bet zero" id="bet-tie">0</div>
+        </button>
+        <button class="zone ppair" data-zone="ppair">
+            <span class="z-clear" data-clear="ppair">✕</span>
+            <span class="z-mult" id="mult-ppair"></span>
+            <div class="z-name">P PAIR</div>
+            <div class="z-pay">×<b>11.63</b> · 기본 11:1</div>
+            <div class="z-bet zero" id="bet-ppair">0</div>
+        </button>
+        <button class="zone bpair" data-zone="bpair">
+            <span class="z-clear" data-clear="bpair">✕</span>
+            <span class="z-mult" id="mult-bpair"></span>
+            <div class="z-name">B PAIR</div>
+            <div class="z-pay">×<b>11.63</b> · 기본 11:1</div>
+            <div class="z-bet zero" id="bet-bpair">0</div>
+        </button>
+        <button class="zone empire6" data-zone="empire6">
+            <span class="z-clear" data-clear="empire6">✕</span>
+            <span class="z-mult" id="mult-empire6"></span>
+            <div class="z-name">EMPEROR 6</div>
+            <div class="z-pay">×<b>14.49</b> · 뱅커 6 승</div>
+            <div class="z-bet zero" id="bet-empire6">0</div>
+        </button>
+    </div>
+
+    <!-- Bet controls -->
+    <div class="bet-panel">
+        <div class="bet-head">
+            <div>총 베팅 <b id="totalBetText">0</b></div>
+            <div>선택 칩 <b id="chipText">100</b></div>
+        </div>
+        <div class="preset-row">
+            <button class="preset" data-chip="100">100</button>
+            <button class="preset" data-chip="500">500</button>
+            <button class="preset" data-chip="1000">1K</button>
+            <button class="preset" data-chip="5000">5K</button>
+            <button class="preset" data-chip="10000">10K</button>
+        </div>
+        <div class="adjust-row">
+            <button class="adjust" data-adj="half">½</button>
+            <button class="adjust" data-adj="double">2X</button>
+            <button class="adjust" data-adj="max">MAX</button>
+            <button class="adjust gold" data-adj="allin">ALL IN</button>
+            <button class="adjust" data-adj="rebet">재베팅</button>
+            <button class="adjust" data-adj="clear">초기화</button>
+        </div>
+        <div class="action-row">
+            <button class="deal-btn" id="dealBtn">DEAL</button>
+        </div>
+    </div>
+
+    <!-- Bead plate -->
+    <div class="panel">
+        <div class="panel-title">
+            <span>📋 출목표 (BEAD PLATE)</span>
+            <span class="sub">최근 36라운드 자동 저장</span>
+        </div>
+        <div class="bead-wrap"><div class="bead-grid" id="beadGrid"></div></div>
+        <div class="bead-legend">🔵 PLAYER · 🔴 BANKER · 🟢 TIE · 좌상단 점 = P PAIR · 우상단 점 = B PAIR</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="panel">
+        <div class="panel-title">
+            <span>📊 실시간 전적</span>
+            <span class="sub">최근 12라운드 자동 저장</span>
+        </div>
+        <div class="stats-grid">
+            <div class="stat"><span class="stat-label">총 라운드</span><span class="stat-val" id="statRounds">0</span></div>
+            <div class="stat"><span class="stat-label">당첨 라운드</span><span class="stat-val gold" id="statWins">0</span></div>
+            <div class="stat"><span class="stat-label">승률</span><span class="stat-val" id="statRate">0.0%</span></div>
+            <div class="stat"><span class="stat-label">순손익</span><span class="stat-val" id="statNet">0</span></div>
+            <div class="stat"><span class="stat-label">최고 배수</span><span class="stat-val gold" id="statMaxMult">0x</span></div>
+            <div class="stat"><span class="stat-label">최대 당첨</span><span class="stat-val gold" id="statMaxWin">0</span></div>
+            <div class="stat"><span class="stat-label">🐲 드래곤 적중</span><span class="stat-val gold" id="statDragon">0</span></div>
+            <div class="stat"><span class="stat-label">최고 라운드 배수</span><span class="stat-val gold" id="statMaxRound">0x</span></div>
+        </div>
+        <div class="history-tape" id="historyTape"></div>
+    </div>
+
+    <!-- Paytable -->
+    <div class="panel">
+        <div class="panel-title">
+            <span>📖 배당표 · 이론 RTP</span>
+            <span class="sub">8덱 416장 정확 전수 계산 검증</span>
+        </div>
+        <div class="pay-head"><span>베팅 존</span><span>지급 배수(원금 포함)</span><span>이론 RTP</span></div>
+        <div id="payList"></div>
+        <div class="pay-note">
+            🐲 <b>드래곤 엠퍼러 멀티플라이어</b>: 매 라운드 <b>베팅 마감 직후</b> 1~3장의 황금 용 카드가 공개됩니다(1장 86% · 2장 11% · 3장 3% · 13개 랭크 중 서로 다른 랭크 균등). 각 카드의 배수는 <b>2X(92%) · 3X(5%) · 5X(2%) · 8X(1%)</b>. <b>승리한 쪽의 핸드</b>(타이는 테이블 전체 카드 · 페어는 페어 랭크 · EMPEROR 6은 뱅커 핸드)에 용 카드와 같은 랭크의 카드가 있으면 <b>겹친 카드들의 배수를 곱연산</b>합니다(상한 <b>16X</b>).<br>
+            👑 <b>엠퍼러 피 20% · 배당 재조정</b>: 정통 바카라 배당(PLAYER 1:1 · BANKER 0.95:1 · TIE 8:1 · PAIR 11:1)에서 엠퍼러 피 20%를 거두고 드래곤 멀티플라이어의 기대 지급을 반영해 각 존의 배당을 재조정했습니다. 모든 존의 이론 RTP는 <b>95.84% ~ 96.21%</b>로 100% 초과 착취 구간이 없습니다.
+        </div>
+    </div>
+
+    <div class="game-foot">이론 RTP 96.0% (전 존 95.5~97.5%) · 8덱 416장 · 모든 미니게임과 칩 연동 (casino_chips)</div>
+</div>
+
+<!-- Win overlay -->
+<div class="win-overlay" id="winOverlay">
+    <div class="wo-title" id="woTitle">BIG WIN</div>
+    <div class="wo-amount" id="woAmount">+0</div>
+    <div class="wo-mult" id="woMult">0.00x</div>
+</div>
+
+<!-- Ad modal -->
+<div class="overlay" id="adOverlay">
+    <div class="modal">
+        <h3>📺 보상형 광고 시청</h3>
+        <p>광고를 끝까지 시청하고 무료 칩을 충전하세요!</p>
+        <div style="font-size:2.4rem">🎁</div>
+        <div class="big-num">+5,000 CHIPS</div>
+        <div class="ad-track"><div class="ad-fill" id="adFill"></div></div>
+        <div id="adTime" style="font-size:0.74rem;color:var(--gold2);font-weight:800">5초 후 충전 완료...</div>
+    </div>
+</div>
+
+<!-- Relief modal -->
+<div class="overlay" id="reliefOverlay">
+    <div class="modal">
+        <h3 style="color:#fb7185">🐲 황제의 긴급 구호금</h3>
+        <p>칩이 부족하군요. 황성 금고에서 복귀 자금을 지급합니다.</p>
+        <div style="font-size:2.2rem">🐲</div>
+        <div class="big-num">+2,000 CHIPS</div>
+        <button class="modal-btn" id="reliefBtn">구호금 받고 계속하기</button>
+        <button class="modal-btn ghost" id="reliefAdBtn">📺 광고 보고 +5,000 더 받기</button>
+    </div>
+</div>
+
+<!-- Rules modal -->
+<div class="overlay" id="rulesOverlay">
+    <div class="modal" style="text-align:left">
+        <h3 style="text-align:center">🐲 드래곤 엠퍼러 바카라</h3>
+        <ul>
+            <li><b>정통 8덱(416장) 바카라</b>: PLAYER·BANKER에 각 2장을 나눠 합계의 일의 자리(9에 가까울수록 강함)로 승부합니다. <b>내추럴 8·9</b>는 즉시 종료, 아니라면 <b>PLAYER 0~5에서 3번째 카드</b>를 받고 <b>BANKER는 Tableau 룰</b>에 따라 3번째 카드를 받습니다. 합계가 같으면 <b>TIE</b>(PLAYER/BANKER 베팅은 원금 반환).</li>
+            <li><b>베팅 존</b>: <b>PLAYER ×1.55</b> · <b>BANKER ×1.52</b> · <b>TIE ×6.90</b> · <b>P PAIR ×11.63</b>(PLAYER 첫 두 장 같은 랭크) · <b>B PAIR ×11.63</b>(BANKER 첫 두 장 같은 랭크) · <b>EMPEROR 6 ×14.49</b>(BANKER가 합계 6으로 승리). 지급 배수는 원금을 포함한 총 지급 배수입니다.</li>
+            <li><b>🐲 드래곤 엠퍼러 멀티플라이어</b>: 베팅 마감 직후 황금 용 카드 <b>1~3장</b>(1장 86% · 2장 11% · 3장 3%)이 공개됩니다. 랭크는 A·2~9·10·J·Q·K 13종 중 서로 다른 랭크를 균등하게 뽑고, 배수는 <b>2X(92%) · 3X(5%) · 5X(2%) · 8X(1%)</b>입니다.</li>
+            <li><b>배수 적용</b>: <b>승리한 쪽의 카드</b>(PLAYER는 플레이어 핸드, BANKER·EMPEROR 6은 뱅커 핸드, TIE는 테이블의 모든 카드, P PAIR/B PAIR는 페어의 랭크)에 용 카드와 <b>같은 랭크</b>의 카드가 있으면 그 용 카드 배수를 <b>곱연산</b>합니다. 여러 장이 겹치면 곱으로 누적되고 <b>상한은 16X</b>입니다. 예) PLAYER 100칩 · 🐲 7(×3X) · 🐲 K(×2X) · 플레이어 핸드에 7과 K → 1.55 × 3 × 2 = <b>×9.30 → 930칩</b>.</li>
+            <li><b>엠퍼러 피 20% · 배당 재조정</b>: 정통 배당에서 엠퍼러 피 20%를 거두고 드래곤 배수의 기대 지급을 반영해 각 존 배당을 맞췄습니다. <b>모든 존 이론 RTP 95.84% ~ 96.21%</b>(8덱 랭크 전수 열거 + 드래곤 기대값 해석 계산, 400만 라운드 몬테카를로 검증). 어떤 베팅 조합도 100%를 넘지 않습니다.</li>
+            <li><b>최대 당첨</b>: EMPEROR 6 × 16X = <b>231.84×</b>. <b>BIG WIN(15×)</b> · <b>MEGA WIN(50×)</b> · <b>JACKPOT(200×)</b> 오버레이·컨페티.</li>
+            <li>칩 프리셋 100·500·1K·5K·10K + ½·2X·MAX·ALL IN·재베팅·초기화. <b>Space/Enter</b> DEAL · <b>R</b> 재베팅 · <b>C</b> 초기화 · <b>Esc</b> 모달 닫기(모달 열림 시 단축키 잠금).</li>
+            <li>파산 시 +2,000칩 구호금, 무료 칩 버튼으로 5초 광고 시청 후 +5,000칩을 받을 수 있습니다.</li>
+        </ul>
+        <button class="modal-btn" id="rulesClose">닫기</button>
+    </div>
+</div>
+
+<script src="../shared/wallet.js"></script>
+<script>
+/* ===== CORE_START ===== */
+'use strict';
+
+var DB = (function () {
+    var RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    var VALUES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 0, 0, 0];
+    var SUITS = ['♠', '♥', '♦', '♣'];
+    var NR = 13, DECKS = 8, COPIES = 32, TOTAL_CARDS = 416;
+
+    var DRAGON_COUNT = [[1, 86], [2, 11], [3, 3]];
+    var DRAGON_MULT = [[2, 92], [3, 5], [5, 2], [8, 1]];
+    var DRAGON_CAP = 16;
+
+    // 총 지급 배수(원금 포함). 엠퍼러 피 20% + 드래곤 멀티플라이어 기대값 반영 재조정.
+    var PAYOUT = { player: 1.55, banker: 1.52, tie: 6.90, ppair: 11.63, bpair: 11.63, empire6: 14.49 };
+    var ZONES = ['player', 'banker', 'tie', 'ppair', 'bpair', 'empire6'];
+
+    var rng = Math.random;
+    function setRng(fn) { rng = (typeof fn === 'function') ? fn : Math.random; }
+
+    function pickWeighted(table, total) {
+        var x = rng() * total;
+        for (var i = 0; i < table.length; i++) {
+            x -= table[i][1];
+            if (x < 0) return table[i][0];
+        }
+        return table[table.length - 1][0];
+    }
+
+    function cardFromId(cid) {
+        var m = cid % 52;
+        var rank = Math.floor(m / 4);
+        return { id: cid, rank: rank, suit: m % 4, value: VALUES[rank] };
+    }
+
+    function buildShoe() {
+        var a = [];
+        for (var i = 0; i < TOTAL_CARDS; i++) a.push(i);
+        return a;
+    }
+
+    function shuffleShoe(shoe) {
+        for (var i = shoe.length - 1; i > 0; i--) {
+            var j = Math.floor(rng() * (i + 1));
+            var t = shoe[i]; shoe[i] = shoe[j]; shoe[j] = t;
+        }
+        return shoe;
+    }
+
+    function newState() { return { shoe: null, pos: 0, shuffles: 0 }; }
+
+    function ensureShoe(state) {
+        if (!state.shoe || state.shoe.length - state.pos < 6) {
+            state.shoe = shuffleShoe(buildShoe());
+            state.pos = 0;
+            state.shuffles++;
+            return true;
+        }
+        return false;
+    }
+
+    function rollDragon() {
+        var k = pickWeighted(DRAGON_COUNT, 100);
+        var pool = [];
+        for (var i = 0; i < NR; i++) pool.push(i);
+        var ranks = [];
+        for (var t = 0; t < k; t++) {
+            var j = t + Math.floor(rng() * (NR - t));
+            var tmp = pool[t]; pool[t] = pool[j]; pool[j] = tmp;
+            ranks.push(pool[t]);
+        }
+        var out = [];
+        for (var m = 0; m < k; m++) out.push({ rank: ranks[m], mult: pickWeighted(DRAGON_MULT, 100) });
+        return out;
+    }
+
+    function dragonMultFor(ranks, dragon) {
+        var prod = 1, hits = 0;
+        for (var d = 0; d < dragon.length; d++) {
+            var r = dragon[d].rank;
+            if (ranks.indexOf(r) >= 0) { prod *= dragon[d].mult; hits++; }
+        }
+        if (prod > DRAGON_CAP) prod = DRAGON_CAP;
+        return { mult: prod, hits: hits };
+    }
+
+    function playRound(state) {
+        var reshuffled = ensureShoe(state);
+        var dragon = rollDragon();
+        var shoe = state.shoe, pos = state.pos;
+        var cards = [];
+        function pull() { var cid = shoe[pos]; pos++; cards.push(cid); return cardFromId(cid); }
+        var p1 = pull(), b1 = pull(), p2 = pull(), b2 = pull();
+        var pRanks = [p1.rank, p2.rank], bRanks = [b1.rank, b2.rank];
+        var pv = (p1.value + p2.value) % 10, bv = (b1.value + b2.value) % 10;
+        var pPair = p1.rank === p2.rank, bPair = b1.rank === b2.rank;
+        var natural = (pv >= 8) || (bv >= 8);
+        var pDrew = false, bDrew = false, p3 = null;
+        if (!natural) {
+            if (pv <= 5) { p3 = pull(); pRanks.push(p3.rank); pDrew = true; pv = (pv + p3.value) % 10; }
+            var bDraw;
+            if (!pDrew) bDraw = bv <= 5;
+            else {
+                var v3 = p3.value;
+                if (bv <= 2) bDraw = true;
+                else if (bv === 3) bDraw = (v3 !== 8);
+                else if (bv === 4) bDraw = (v3 >= 2 && v3 <= 7);
+                else if (bv === 5) bDraw = (v3 >= 4 && v3 <= 7);
+                else if (bv === 6) bDraw = (v3 === 6 || v3 === 7);
+                else bDraw = false;
+            }
+            if (bDraw) { var b3 = pull(); bRanks.push(b3.rank); bDrew = true; bv = (bv + b3.value) % 10; }
+        }
+        state.pos = pos;
+        var winner = pv > bv ? 'P' : (bv > pv ? 'B' : 'T');
+        var empire6 = (winner === 'B' && bv === 6);
+
+        var mP = dragonMultFor(pRanks, dragon);
+        var mB = dragonMultFor(bRanks, dragon);
+        var mT = dragonMultFor(pRanks.concat(bRanks), dragon);
+        var mPairP = dragonMultFor([p1.rank], dragon);
+        var mPairB = dragonMultFor([b1.rank], dragon);
+        var mult = { player: mP.mult, banker: mB.mult, tie: mT.mult, ppair: mPairP.mult, bpair: mPairB.mult, empire6: mB.mult };
+        var win = {
+            player: winner === 'P', banker: winner === 'B', tie: winner === 'T',
+            ppair: pPair, bpair: bPair, empire6: empire6
+        };
+        return {
+            reshuffled: reshuffled, dragon: dragon, cards: cards,
+            pRanks: pRanks, bRanks: bRanks, pTotal: pv, bTotal: bv,
+            natural: natural, pDrew: pDrew, bDrew: bDrew,
+            winner: winner, pPair: pPair, bPair: bPair, empire6: empire6,
+            mult: mult, win: win
+        };
+    }
+
+    function zonePayout(res, zone, bet) {
+        if (!res.win[zone]) return 0;
+        return Math.round(bet * PAYOUT[zone] * res.mult[zone]);
+    }
+
+    return {
+        RANKS: RANKS, VALUES: VALUES, SUITS: SUITS, NR: NR, DECKS: DECKS, TOTAL_CARDS: TOTAL_CARDS,
+        DRAGON_COUNT: DRAGON_COUNT, DRAGON_MULT: DRAGON_MULT, DRAGON_CAP: DRAGON_CAP,
+        PAYOUT: PAYOUT, ZONES: ZONES,
+        setRng: setRng, pickWeighted: pickWeighted, cardFromId: cardFromId,
+        buildShoe: buildShoe, shuffleShoe: shuffleShoe, newState: newState, ensureShoe: ensureShoe,
+        rollDragon: rollDragon, dragonMultFor: dragonMultFor, playRound: playRound, zonePayout: zonePayout
+    };
+})();
+/* ===== CORE_END ===== */
+
+/* =========================================================
+   UI / Game controller
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const STORE_STATS = 'dragon_baccarat_stats_v1';
+const STORE_HISTORY = 'dragon_baccarat_history_v1';
+const STORE_BEAD = 'dragon_baccarat_bead_v1';
+const STORE_CHIP = 'dragon_baccarat_chip_v1';
+const STORE_LASTBETS = 'dragon_baccarat_lastbets_v1';
+const STORE_SOUND = 'dragon_baccarat_sound_v1';
+const HISTORY_MAX = 12;
+const BEAD_MAX = 36;
+const START_CHIPS = 10000;
+const ZONE_LABELS = { player: 'PLAYER', banker: 'BANKER', tie: 'TIE', ppair: 'P PAIR', bpair: 'B PAIR', empire6: 'EMPEROR 6' };
+const RANK_CHARS = DB.RANKS;
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+
+let balance = START_CHIPS;
+let chip = 100;
+let bets = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, empire6: 0 };
+let lastBets = null;
+let selectedZone = 'player';
+let busy = false;
+let roundNo = 0;
+let state = DB.newState();
+let stats = { rounds: 0, wins: 0, net: 0, maxMult: 0, maxWin: 0, dragonHits: 0, maxRoundX: 0 };
+let history = [];
+let bead = [];
+
+const statusEl = $('statusText');
+const payTag = $('payTag');
+const floatWin = $('floatWin');
+const balanceText = $('balanceText');
+const walletEl = document.querySelector('.wallet');
+const totalBetText = $('totalBetText');
+const chipText = $('chipText');
+const dealBtn = $('dealBtn');
+const soundBtn = $('soundBtn');
+const dragonCardsEl = $('dragonCards');
+const pCardsEl = $('pCards');
+const bCardsEl = $('bCards');
+const pTotalEl = $('pTotal');
+const bTotalEl = $('bTotal');
+const playerHandEl = $('playerHand');
+const bankerHandEl = $('bankerHand');
+const resultBanner = $('resultBanner');
+const winOverlay = $('winOverlay');
+
+/* ---------------- Sound (Web Audio 합성) ---------------- */
+const SFX = (() => {
+    let ctx = null;
+    let muted = localStorage.getItem(STORE_SOUND) === 'off';
+
+    function ensure() {
+        if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            try { ctx = new AC(); } catch (e) { return null; }
+        }
+        if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+        return ctx;
+    }
+    function tone(freq, dur, type, gain, when, slideTo) {
+        if (muted) return;
+        const c = ensure(); if (!c) return;
+        try {
+            const t0 = c.currentTime + (when || 0);
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(Math.max(30, freq), t0);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t0 + dur);
+            const peak = gain === undefined ? 0.05 : gain;
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(peak, t0 + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(g); g.connect(c.destination);
+            osc.start(t0); osc.stop(t0 + dur + 0.02);
+        } catch (e) {}
+    }
+    function noise(dur, gain, when, from, to) {
+        if (muted) return;
+        const c = ensure(); if (!c) return;
+        try {
+            const t0 = c.currentTime + (when || 0);
+            const len = Math.max(1, Math.floor(c.sampleRate * dur));
+            const buf = c.createBuffer(1, len, c.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.0);
+            const src = c.createBufferSource(); src.buffer = buf;
+            const bp = c.createBiquadFilter(); bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(from || 900, t0);
+            if (to) bp.frequency.exponentialRampToValueAtTime(Math.max(60, to), t0 + dur);
+            bp.Q.value = 0.8;
+            const g = c.createGain(); g.gain.value = gain || 0.12;
+            src.connect(bp); bp.connect(g); g.connect(c.destination);
+            src.start(t0);
+        } catch (e) {}
+    }
+
+    return {
+        ensure,
+        click() { tone(760, 0.05, 'square', 0.025); },
+        chip() { tone(880, 0.05, 'triangle', 0.04, 0, 1320); noise(0.04, 0.03, 0, 2400, 900); },
+        wash() { noise(0.28, 0.06, 0, 500, 2600); tone(180, 0.2, 'sawtooth', 0.025, 0, 90); },
+        dragonReveal(i) {
+            const base = 523.25 * Math.pow(1.122, (i || 0) * 2);
+            tone(base, 0.18, 'triangle', 0.055, 0, base * 2);
+            tone(base * 1.5, 0.18, 'sine', 0.04, 0.05);
+            noise(0.12, 0.04, 0, 2200, 6200);
+        },
+        dragonStrike() { tone(120, 0.3, 'sawtooth', 0.05, 0, 55); noise(0.26, 0.09, 0, 600, 120); tone(1320, 0.1, 'square', 0.03, 0.03); },
+        cardSlide() { noise(0.09, 0.05, 0, 1800, 700); },
+        cardFlip() { tone(420, 0.07, 'triangle', 0.04, 0, 640); noise(0.05, 0.035, 0, 1400, 500); },
+        scoreTick() { tone(660, 0.05, 'sine', 0.03); },
+        win(n) {
+            const base = 523.25;
+            const seq = [1, 1.26, 1.5, 2, 2.52];
+            const cnt = Math.min(5, 2 + Math.floor((n || 1) / 2));
+            for (let i = 0; i < cnt; i++) tone(base * seq[i % 5], 0.16, 'triangle', 0.05, i * 0.07, base * seq[(i + 1) % 5]);
+        },
+        bigWin() { [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => tone(f, 0.3, 'triangle', 0.06, i * 0.1)); },
+        jackpot() {
+            [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568, 2093].forEach((f, i) => tone(f, 0.3, 'square', 0.045, i * 0.09));
+            [130.8, 196].forEach(f => tone(f, 0.8, 'sawtooth', 0.05));
+            noise(0.6, 0.08, 0, 400, 4200);
+        },
+        tie() { tone(392, 0.14, 'sine', 0.045); tone(523.25, 0.18, 'sine', 0.045, 0.1); },
+        lose() { tone(220, 0.28, 'sine', 0.04, 0, 110); },
+        reward() { [659.25, 880, 1174.7].forEach((f, i) => tone(f, 0.18, 'sine', 0.055, i * 0.07)); },
+        toggle() {
+            muted = !muted;
+            try { localStorage.setItem(STORE_SOUND, muted ? 'off' : 'on'); } catch (e) {}
+            if (!muted) tone(660, 0.08, 'sine', 0.05);
+            return muted;
+        },
+        get muted() { return muted; }
+    };
+})();
+
+/* ---------------- Wallet / Stats persistence ---------------- */
+function loadBalance() { return Wallet.getBalance(); }
+function saveBalance() { Wallet.setBalance(Math.round(balance)); }
+function renderBalance(pop) {
+    balanceText.textContent = fmt(balance);
+    if (pop) {
+        walletEl.classList.remove('pop');
+        void walletEl.offsetWidth;
+        walletEl.classList.add('pop');
+    }
+}
+function addChips(n) {
+    balance += Math.round(n);
+    saveBalance();
+    renderBalance(true);
+}
+
+function loadStats() {
+    try {
+        const s = JSON.parse(localStorage.getItem(STORE_STATS) || 'null');
+        if (s && typeof s === 'object') {
+            stats.rounds = +s.rounds || 0;
+            stats.wins = +s.wins || 0;
+            stats.net = +s.net || 0;
+            stats.maxMult = +s.maxMult || 0;
+            stats.maxWin = +s.maxWin || 0;
+            stats.dragonHits = +s.dragonHits || 0;
+            stats.maxRoundX = +s.maxRoundX || 0;
+        }
+        const h = JSON.parse(localStorage.getItem(STORE_HISTORY) || 'null');
+        if (Array.isArray(h)) h.slice(-HISTORY_MAX).forEach(item => history.push(item));
+        const b = JSON.parse(localStorage.getItem(STORE_BEAD) || 'null');
+        if (Array.isArray(b)) b.slice(-BEAD_MAX).forEach(item => bead.push(item));
+        const lb = JSON.parse(localStorage.getItem(STORE_LASTBETS) || 'null');
+        if (lb && typeof lb === 'object') lastBets = lb;
+    } catch (e) {}
+}
+function saveStats() {
+    try {
+        localStorage.setItem(STORE_STATS, JSON.stringify(stats));
+        localStorage.setItem(STORE_HISTORY, JSON.stringify(history.slice(-HISTORY_MAX)));
+        localStorage.setItem(STORE_BEAD, JSON.stringify(bead.slice(-BEAD_MAX)));
+    } catch (e) {}
+}
+
+function renderStats() {
+    $('statRounds').textContent = stats.rounds.toLocaleString('ko-KR');
+    $('statWins').textContent = stats.wins.toLocaleString('ko-KR');
+    const rate = stats.rounds > 0 ? (stats.wins / stats.rounds) * 100 : 0;
+    $('statRate').textContent = rate.toFixed(1) + '%';
+    const netEl = $('statNet');
+    netEl.textContent = (stats.net >= 0 ? '+' : '−') + fmt(Math.abs(stats.net));
+    netEl.className = 'stat-val ' + (stats.net > 0 ? 'up' : stats.net < 0 ? 'down' : '');
+    $('statMaxMult').textContent = stats.maxMult > 0 ? stats.maxMult + 'x' : '0x';
+    $('statMaxWin').textContent = fmt(stats.maxWin);
+    $('statDragon').textContent = stats.dragonHits.toLocaleString('ko-KR');
+    $('statMaxRound').textContent = stats.maxRoundX > 0 ? stats.maxRoundX.toFixed(2) + 'x' : '0x';
+}
+
+function renderHistoryTape() {
+    const tape = $('historyTape');
+    tape.innerHTML = '';
+    history.slice(-HISTORY_MAX).forEach(h => {
+        const d = document.createElement('div');
+        let cls = 'hist';
+        if (h.net > 0) cls += h.mult > 1 ? ' big' : ' w';
+        else if (h.net < 0) cls += ' bad';
+        d.className = cls;
+        d.dataset.result = h.r || '';
+        d.dataset.pay = String(Math.round(h.pay || 0));
+        d.dataset.bet = String(Math.round(h.bet || 0));
+        d.dataset.mult = String(h.mult || 1);
+        d.dataset.net = String(Math.round(h.net || 0));
+        d.textContent = (h.net > 0 ? '+' : (h.net < 0 ? '−' : '')) + fmt(Math.abs(h.net || 0));
+        d.title = h.r + ' · 배팅 ' + fmt(h.bet) + ' · 지급 ' + fmt(h.pay) + (h.mult > 1 ? ' · 🐲 ×' + h.mult : '');
+        tape.appendChild(d);
+    });
+}
+
+function renderBead() {
+    const grid = $('beadGrid');
+    grid.innerHTML = '';
+    bead.slice(-BEAD_MAX).forEach(b => {
+        const d = document.createElement('div');
+        d.className = 'bead ' + (b.r === 'P' ? 'p' : b.r === 'B' ? 'b' : 't');
+        d.dataset.result = b.r;
+        d.dataset.pp = b.pp ? '1' : '0';
+        d.dataset.bp = b.bp ? '1' : '0';
+        d.textContent = b.r;
+        if (b.pp) { const s = document.createElement('span'); s.className = 'dot pp'; d.appendChild(s); }
+        if (b.bp) { const s = document.createElement('span'); s.className = 'dot bp'; d.appendChild(s); }
+        grid.appendChild(d);
+    });
+}
+
+/* ---------------- Paytable ---------------- */
+function buildPaytable() {
+    const list = $('payList');
+    list.innerHTML = '';
+    const rows = [
+        { z: 'player', name: 'PLAYER', sub: '정통 1:1 · 플레이어 승리', base: '1:1', prob: '44.62%', rtp: '95.84%' },
+        { z: 'banker', name: 'BANKER', sub: '정통 0.95:1 · 뱅커 승리(5% 커미션)', base: '0.95:1', prob: '45.86%', rtp: '95.92%' },
+        { z: 'tie', name: 'TIE', sub: '정통 8:1 · 무승부(PLAYER/BANKER 푸시)', base: '8:1', prob: '9.52%', rtp: '96.21%' },
+        { z: 'ppair', name: 'P PAIR', sub: '정통 11:1 · 플레이어 첫 두 장 같은 랭크', base: '11:1', prob: '7.47%', rtp: '96.02%' },
+        { z: 'bpair', name: 'B PAIR', sub: '정통 11:1 · 뱅커 첫 두 장 같은 랭크', base: '11:1', prob: '7.47%', rtp: '96.02%' },
+        { z: 'empire6', name: 'EMPEROR 6', sub: '뱅커가 합계 6으로 승리 (사이드)', base: '12:1', prob: '5.39%', rtp: '96.03%' }
+    ];
+    rows.forEach(r => {
+        const d = document.createElement('div');
+        d.className = 'pay-row';
+        d.dataset.zone = r.z;
+        d.innerHTML =
+            '<div class="pay-name">' + r.name + '<small>' + r.sub + '</small></div>' +
+            '<div class="pay-pay">×' + DB.PAYOUT[r.z].toFixed(2) + '</div>' +
+            '<div class="pay-rtp">' + r.rtp + '</div>';
+        list.appendChild(d);
+    });
+}
+
+/* ---------------- Betting ---------------- */
+function totalBet() {
+    return DB.ZONES.reduce((s, z) => s + (bets[z] || 0), 0);
+}
+function renderBets() {
+    DB.ZONES.forEach(z => {
+        const el = $('bet-' + z);
+        el.textContent = fmt(bets[z] || 0);
+        el.classList.toggle('zero', !bets[z]);
+        const zoneEl = document.querySelector('.zone[data-zone="' + z + '"]');
+        zoneEl.classList.toggle('has-bet', !!bets[z]);
+        zoneEl.classList.toggle('selected', selectedZone === z);
+    });
+    totalBetText.textContent = fmt(totalBet());
+    document.querySelectorAll('.preset').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.chip, 10) === chip);
+    });
+    chipText.textContent = fmt(chip);
+}
+function clearZoneMult() {
+    DB.ZONES.forEach(z => {
+        const m = $('mult-' + z);
+        m.classList.remove('show');
+        m.textContent = '';
+    });
+}
+function placeBet(zone) {
+    if (busy) return;
+    selectedZone = zone;
+    if (totalBet() + chip > balance) {
+        SFX.lose();
+        setStatus('보유 칩이 부족합니다 — 칩을 낮추거나 초기화하세요');
+        renderBets();
+        if (Math.floor(balance) < 100) showRelief();
+        return;
+    }
+    bets[zone] = (bets[zone] || 0) + chip;
+    SFX.chip();
+    renderBets();
+}
+function setChip(v) {
+    chip = Math.max(10, Math.floor(v));
+    try { localStorage.setItem(STORE_CHIP, String(chip)); } catch (e) {}
+    renderBets();
+    SFX.click();
+}
+
+/* ---------------- UI helpers ---------------- */
+function setStatus(text, gold) {
+    statusEl.textContent = text;
+    statusEl.classList.toggle('gold', !!gold);
+}
+function flashPayTag(text) {
+    payTag.textContent = text;
+    payTag.classList.remove('flash');
+    void payTag.offsetWidth;
+    payTag.classList.add('flash');
+}
+function showFloat(main, sub) {
+    floatWin.innerHTML = main + (sub ? '<small>' + sub + '</small>' : '');
+    floatWin.classList.remove('show');
+    void floatWin.offsetWidth;
+    floatWin.classList.add('show');
+}
+function flashScreen() {
+    const f = $('screenFlash');
+    f.classList.remove('on');
+    void f.offsetWidth;
+    f.classList.add('on');
+}
+function showBanner(text, cls) {
+    resultBanner.textContent = text;
+    resultBanner.className = 'result-banner ' + (cls || '');
+    void resultBanner.offsetWidth;
+    resultBanner.classList.add('show');
+}
+
+/* ---------------- Confetti ---------------- */
+const cvs = $('confetti');
+const cctx = cvs.getContext('2d');
+let particles = [];
+let confettiRunning = false;
+function sizeCanvas() { cvs.width = window.innerWidth; cvs.height = window.innerHeight; }
+sizeCanvas();
+window.addEventListener('resize', sizeCanvas);
+const CONFETTI_COLORS = ['#ffd447', '#fff3b0', '#22e3a0', '#e11d48', '#ffffff', '#ff5d7a', '#38bdf8'];
+function confettiBurst(n) {
+    for (let i = 0; i < n; i++) {
+        particles.push({
+            x: window.innerWidth / 2 + (Math.random() - 0.5) * window.innerWidth * 0.62,
+            y: window.innerHeight * 0.32 + (Math.random() - 0.5) * 90,
+            vx: (Math.random() - 0.5) * 8,
+            vy: -Math.random() * 10 - 3,
+            size: 4 + Math.random() * 6,
+            rot: Math.random() * 360,
+            vr: (Math.random() - 0.5) * 14,
+            color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+            life: 1
+        });
+    }
+    if (!confettiRunning) { confettiRunning = true; requestAnimationFrame(confettiFrame); }
+}
+function confettiFrame() {
+    cctx.clearRect(0, 0, cvs.width, cvs.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy;
+        p.vy += 0.42;
+        p.vx *= 0.995;
+        p.rot += p.vr;
+        p.life -= 0.009;
+        if (p.life <= 0 || p.y > window.innerHeight + 40) { particles.splice(i, 1); continue; }
+        cctx.save();
+        cctx.translate(p.x, p.y);
+        cctx.rotate(p.rot * Math.PI / 180);
+        cctx.globalAlpha = Math.max(0, p.life);
+        cctx.fillStyle = p.color;
+        cctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * (0.5 + 0.5 * Math.abs(Math.cos(p.rot))));
+        cctx.restore();
+    }
+    if (particles.length > 0) requestAnimationFrame(confettiFrame);
+    else { confettiRunning = false; cctx.clearRect(0, 0, cvs.width, cvs.height); }
+}
+
+/* ---------------- Win overlay ---------------- */
+let winOverlayTimer = null;
+function showWinOverlay(payout, roundX) {
+    let title = '', tier = '';
+    if (roundX >= 200) { title = '🐲 JACKPOT'; tier = 'jack'; }
+    else if (roundX >= 50) { title = '💥 MEGA WIN'; tier = 'mega'; }
+    else if (roundX >= 15) { title = '👑 BIG WIN'; tier = 'big'; }
+    if (!title) return;
+    $('woTitle').textContent = title;
+    $('woAmount').textContent = '+' + fmt(payout);
+    $('woMult').textContent = roundX.toFixed(2) + 'x 라운드 수익';
+    winOverlay.className = 'win-overlay ' + tier;
+    void winOverlay.offsetWidth;
+    winOverlay.classList.add('show');
+    if (tier === 'jack') { SFX.jackpot(); confettiBurst(170); }
+    else if (tier === 'mega') { SFX.jackpot(); confettiBurst(120); }
+    else { SFX.bigWin(); confettiBurst(70); }
+    clearTimeout(winOverlayTimer);
+    winOverlayTimer = setTimeout(() => winOverlay.classList.remove('show'), tier === 'big' ? 1800 : 2500);
+}
+
+/* ---------------- Ad / relief ---------------- */
+let adRunning = false;
+function openAd() {
+    if (adRunning) return;
+    adRunning = true;
+    SFX.ensure();
+    const fill = $('adFill');
+    const timeEl = $('adTime');
+    fill.style.width = '0%';
+    timeEl.textContent = '5초 후 충전 완료...';
+    $('adOverlay').classList.add('show');
+    const t0 = performance.now();
+    const tick = () => {
+        const el = performance.now() - t0;
+        const p = Math.min(el / 5000, 1);
+        fill.style.width = (p * 100).toFixed(1) + '%';
+        const left = Math.ceil((5000 - el) / 1000);
+        timeEl.textContent = left > 0 ? left + '초 후 충전 완료...' : '충전 중...';
+        if (p < 1) { setTimeout(tick, 100); return; }
+        adRunning = false;
+        $('adOverlay').classList.remove('show');
+        addChips(5000);
+        SFX.reward();
+        confettiBurst(40);
+        if (busy) { pendingStatus = '📺 광고 시청 완료! 무료 칩 +5,000 충전'; }
+        else setStatus('📺 광고 시청 완료! 무료 칩 +5,000 충전', true);
+    };
+    setTimeout(tick, 120);
+}
+function showRelief() {
+    if (Math.floor(balance) >= 100) return;
+    $('reliefOverlay').classList.add('show');
+}
+function claimRelief() {
+    addChips(2000);
+    $('reliefOverlay').classList.remove('show');
+    SFX.reward();
+    confettiBurst(45);
+    setStatus('🚨 긴급 구호금 +2,000칩 지급 완료', true);
+}
+
+/* ---------------- Card / Dragon rendering ---------------- */
+const DRAGON_SLOTS = 3;
+function resetDragonSlots() {
+    dragonCardsEl.innerHTML = '';
+    for (let i = 0; i < DRAGON_SLOTS; i++) {
+        const d = document.createElement('div');
+        d.className = 'dragon-card';
+        d.dataset.i = i;
+        d.innerHTML = '<div class="dc-inner"><div class="dc-back">🐲</div><div class="dc-face"><span class="dc-rank">?</span><span class="dc-mult">×?</span></div></div>';
+        dragonCardsEl.appendChild(d);
+    }
+    // 초기: 뒷면 3슬롯 (아직 공개 전)
+    Array.from(dragonCardsEl.children).forEach(el => { el.classList.remove('flipped', 'ready', 'empty', 'hit', 'crack'); el.style.opacity = ''; });
+}
+function revealDragonCards(res) {
+    const cards = Array.from(dragonCardsEl.children);
+    return cards.map((el, i) => {
+        if (i < res.dragon.length) {
+            const dr = res.dragon[i];
+            el.classList.add('ready');
+            el.querySelector('.dc-rank').textContent = RANK_CHARS[dr.rank];
+            el.querySelector('.dc-mult').textContent = '×' + dr.mult + 'X';
+            el.dataset.rank = String(dr.rank);
+            el.dataset.mult = String(dr.mult);
+        } else {
+            el.classList.add('empty');
+            el.querySelector('.dc-rank').textContent = '—';
+            el.querySelector('.dc-mult').textContent = '';
+            el.dataset.rank = '';
+            el.dataset.mult = '';
+        }
+        return el;
+    });
+}
+function markDragonHits(res, roundBet) {
+    // 실제로 베팅해 승리한 존의 카드 랭크와 겹친 드래곤 카드에만 ⚡ 하이라이트
+    const hitRanks = {};
+    const sides = [];
+    const b = roundBet || {};
+    if ((res.win.player && b.player > 0) || (res.win.banker && b.banker > 0) || (res.win.empire6 && b.empire6 > 0)) {
+        if (res.winner === 'P') sides.push(res.pRanks);
+        else if (res.winner === 'B') sides.push(res.bRanks);
+    }
+    if (res.win.tie && b.tie > 0) sides.push(res.pRanks.concat(res.bRanks));
+    if (res.pPair && b.ppair > 0) sides.push([res.pRanks[0]]);
+    if (res.bPair && b.bpair > 0) sides.push([res.bRanks[0]]);
+    sides.forEach(list => list.forEach(r => { hitRanks[r] = true; }));
+    Array.from(dragonCardsEl.children).forEach(el => {
+        if (el.dataset.rank === '' || el.dataset.rank === undefined) return;
+        const r = parseInt(el.dataset.rank, 10);
+        if (hitRanks[r] && res.dragon.some(d => d.rank === r)) {
+            el.classList.add('hit', 'crack');
+        }
+    });
+}
+
+function buildCardEl(cid) {
+    const c = DB.cardFromId(cid);
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.dataset.cid = String(cid);
+    el.dataset.rank = String(c.rank);
+    el.dataset.suit = String(c.suit);
+    el.dataset.value = String(c.value);
+    const red = (c.suit === 1 || c.suit === 2);
+    el.innerHTML =
+        '<div class="card-inner">' +
+        '<div class="card-back">🐉</div>' +
+        '<div class="card-face' + (red ? ' red' : '') + '">' +
+        '<span class="card-rank">' + RANK_CHARS[c.rank] + '</span>' +
+        '<span class="card-suit">' + DB.SUITS[c.suit] + '</span>' +
+        '<span class="card-val">' + c.value + '</span>' +
+        '</div></div>';
+    return el;
+}
+
+function clearTable() {
+    pCardsEl.innerHTML = '';
+    bCardsEl.innerHTML = '';
+    pTotalEl.textContent = '-';
+    bTotalEl.textContent = '-';
+    pTotalEl.classList.remove('natural');
+    bTotalEl.classList.remove('natural');
+    playerHandEl.classList.remove('winner');
+    bankerHandEl.classList.remove('winner');
+    resetDragonSlots();
+    clearZoneMult();
+    DB.ZONES.forEach(z => {
+        const zoneEl = document.querySelector('.zone[data-zone="' + z + '"]');
+        zoneEl.classList.remove('win', 'lose');
+    });
+}
+
+/* ---------------- Round orchestrator ---------------- */
+let pendingStatus = null;
+
+function setBusyUI(b) {
+    dealBtn.disabled = b;
+    dealBtn.textContent = b ? '딜링...' : 'DEAL';
+    document.querySelectorAll('.zone').forEach(z => { z.style.pointerEvents = b ? 'none' : ''; });
+}
+
+async function deal() {
+    if (busy) return;
+    const total = totalBet();
+    if (total <= 0) {
+        SFX.lose();
+        setStatus('먼저 베팅 존에 칩을 올려주세요');
+        return;
+    }
+    if (total > balance) {
+        SFX.lose();
+        setStatus('보유 칩이 부족합니다 — 베팅을 줄여주세요');
+        if (Math.floor(balance) < 100) showRelief();
+        return;
+    }
+    SFX.ensure();
+    busy = true;
+    setBusyUI(true);
+    pendingStatus = null;
+
+    const roundBet = Object.assign({}, bets);
+    const betTotal = total;
+    const stakeSnapshot = balance;
+    balance -= betTotal;
+    saveBalance();
+    renderBalance(true);
+    payTag.textContent = '0';
+    clearTable();
+    roundNo++;
+    $('roundNo').textContent = String(roundNo);
+
+    let res = null;
+    let payoutTotal = 0;
+    let roundMultMax = 1;
+    let hitAny = false;
+    try {
+        res = DB.playRound(state);
+
+        // ---- 1) 드래곤 카드 공개 (베팅 마감 직후) ----
+        setStatus('🐲 베팅 마감 — 황제의 용 카드를 공개합니다...');
+        SFX.wash();
+        const els = revealDragonCards(res);
+        await sleep(260);
+        for (let i = 0; i < res.dragon.length; i++) {
+            els[i].classList.add('flipped');
+            SFX.dragonReveal(i);
+            await sleep(300);
+        }
+        setStatus('🐲 드래곤 카드 ' + res.dragon.length + '장 — ' + res.dragon.map(d => RANK_CHARS[d.rank] + '×' + d.mult + 'X').join(' · ') + ' · 딜링 시작!');
+        await sleep(260);
+
+        // ---- 2) 카드 딜링 & 3D 플립 ----
+        const cards = res.cards;
+        // 딜 순서: P1, B1, P2, B2, (P3), (B3)
+        const pCards = [];
+        const bCards = [];
+        const idx = { p: 0, b: 0 };
+        const dealOrder = [];
+        dealOrder.push(['p', 0, cards[0]]);
+        dealOrder.push(['b', 0, cards[1]]);
+        dealOrder.push(['p', 1, cards[2]]);
+        dealOrder.push(['b', 1, cards[3]]);
+        let ci = 4;
+        if (res.pDrew) dealOrder.push(['p', 2, cards[ci++]]);
+        if (res.bDrew) dealOrder.push(['b', 2, cards[ci++]]);
+
+        for (let i = 0; i < dealOrder.length; i++) {
+            const side = dealOrder[i][0];
+            const cid = dealOrder[i][2];
+            const el = buildCardEl(cid);
+            (side === 'p' ? pCardsEl : bCardsEl).appendChild(el);
+            if (side === 'p') pCards.push(cid); else bCards.push(cid);
+            SFX.cardSlide();
+            await sleep(120);
+            void el.offsetWidth;
+            el.classList.add('flipped');
+            SFX.cardFlip();
+            await sleep(260);
+            // 4장째 이후 + 3번째 카드마다 부분 점수 표시
+            if (i === 3) {
+                const pv0 = (DB.cardFromId(pCards[0]).value + DB.cardFromId(pCards[1]).value) % 10;
+                const bv0 = (DB.cardFromId(bCards[0]).value + DB.cardFromId(bCards[1]).value) % 10;
+                pTotalEl.textContent = String(pv0);
+                bTotalEl.textContent = String(bv0);
+                if (res.natural) {
+                    if (pv0 >= 8) pTotalEl.classList.add('natural');
+                    if (bv0 >= 8) bTotalEl.classList.add('natural');
+                    SFX.scoreTick();
+                    setStatus('NATURAL ' + (pv0 >= 8 ? 'PLAYER ' + pv0 : 'BANKER ' + bv0) + '! 즉시 승부!', true);
+                    await sleep(420);
+                }
+            } else if (i >= 4) {
+                if (side === 'p') pTotalEl.textContent = String(res.pTotal);
+                else bTotalEl.textContent = String(res.bTotal);
+                SFX.scoreTick();
+                await sleep(200);
+            }
+        }
+        pTotalEl.textContent = String(res.pTotal);
+        bTotalEl.textContent = String(res.bTotal);
+
+        // ---- 3) 승부 결과 ----
+        const winSide = res.winner;
+        if (winSide === 'P') { playerHandEl.classList.add('winner'); showBanner('🔵 PLAYER WIN', 'p'); }
+        else if (winSide === 'B') { bankerHandEl.classList.add('winner'); showBanner('🔴 BANKER WIN', 'b'); }
+        else { showBanner('🟢 TIE', 't'); }
+        if (winSide === 'T') SFX.tie();
+        markDragonHits(res, roundBet);
+        await sleep(420);
+
+        // ---- 4) 존별 정산 ----
+        const zoneResults = {};
+        DB.ZONES.forEach(z => {
+            const bet = roundBet[z] || 0;
+            if (bet <= 0) { zoneResults[z] = { bet: 0, win: false, payout: 0, mult: res.mult[z] }; return; }
+            const win = res.win[z];
+            const pay = DB.zonePayout(res, z, bet);
+            zoneResults[z] = { bet: bet, win: win, payout: pay, mult: res.mult[z] };
+            const zoneEl = document.querySelector('.zone[data-zone="' + z + '"]');
+            if (win) {
+                zoneEl.classList.add('win');
+                if (res.mult[z] > 1) {
+                    const mEl = $('mult-' + z);
+                    mEl.textContent = '🐲 ×' + res.mult[z];
+                    mEl.classList.add('show');
+                }
+                payoutTotal += pay;
+                if (res.mult[z] > roundMultMax) roundMultMax = res.mult[z];
+                if (res.mult[z] > 1) hitAny = true;
+            } else {
+                zoneEl.classList.add('lose');
+            }
+        });
+        if (payoutTotal > 0) {
+            addChips(payoutTotal);
+            payTag.textContent = fmt(payoutTotal);
+            flashPayTag(fmt(payoutTotal));
+            SFX.win(Object.keys(zoneResults).filter(z => zoneResults[z].win).length);
+            showFloat('+' + fmt(payoutTotal), roundMultMax > 1 ? ('🐲 드래곤 배수 ×' + roundMultMax) : (winSide === 'T' ? 'TIE' : ZONE_LABELS[Object.keys(zoneResults).find(z => zoneResults[z].win)] + ' WIN'));
+            const names = DB.ZONES.filter(z => zoneResults[z].win && zoneResults[z].bet > 0).map(z => ZONE_LABELS[z] + (res.mult[z] > 1 ? ' 🐲×' + res.mult[z] : '')).join(' + ');
+            setStatus('🎉 ' + names + ' 당첨! +' + fmt(payoutTotal) + '칩', true);
+        } else {
+            SFX.lose();
+            flashPayTag('0');
+            setStatus('아쉬워요 — 다음 라운드에 다시 도전!');
+        }
+        if (hitAny && res.dragon.length && payoutTotal > 0) {
+            flashScreen();
+            SFX.dragonStrike();
+        }
+        await sleep(220);
+
+        // ---- 5) 전적·출목표·기록 ----
+        const roundX = betTotal > 0 ? payoutTotal / betTotal : 0;
+        stats.rounds++;
+        stats.net += payoutTotal - betTotal;
+        if (payoutTotal > 0) {
+            if (payoutTotal > stakeSnapshot - 0) { /* noop */ }
+            if (payoutTotal > stats.maxWin) stats.maxWin = payoutTotal;
+            if (roundMultMax > stats.maxMult) stats.maxMult = roundMultMax;
+            if (roundX > stats.maxRoundX) stats.maxRoundX = roundX;
+            if (hitAny) stats.dragonHits++;
+            if (payoutTotal > betTotal) stats.wins++;
+        }
+        history.push({
+            r: winSide, bet: betTotal, pay: payoutTotal, net: payoutTotal - betTotal,
+            mult: roundMultMax, dt: Date.now()
+        });
+        if (history.length > HISTORY_MAX) history = history.slice(-HISTORY_MAX);
+        bead.push({ r: winSide, pp: res.pPair ? 1 : 0, bp: res.bPair ? 1 : 0 });
+        if (bead.length > BEAD_MAX) bead = bead.slice(-BEAD_MAX);
+        lastBets = Object.assign({}, roundBet);
+        try { localStorage.setItem(STORE_LASTBETS, JSON.stringify(lastBets)); } catch (e) {}
+        saveStats();
+        renderStats();
+        renderHistoryTape();
+        renderBead();
+
+        // ---- 6) 오버레이 ----
+        if (payoutTotal > 0 && roundX >= 15) showWinOverlay(payoutTotal, roundX);
+
+        // 베팅 비우기
+        DB.ZONES.forEach(z => { bets[z] = 0; });
+        renderBets();
+
+        if (balance < 100) { SFX.lose(); showRelief(); }
+    } catch (err) {
+        console.error(err);
+        setStatus('오류가 발생해 라운드를 중단했습니다');
+    } finally {
+        busy = false;
+        setBusyUI(false);
+        if (pendingStatus) { setStatus(pendingStatus, true); pendingStatus = null; }
+        else if (roundNo > 0 && payoutTotal === 0 && statusEl.textContent.indexOf('아쉬워요') === 0) {
+            // keep
+        }
+        $('shoeLeft').textContent = String(state.shoe ? Math.max(0, state.shoe.length - state.pos) : DB.TOTAL_CARDS);
+    }
+}
+
+/* ---------------- Controls ---------------- */
+document.querySelectorAll('.zone').forEach(btn => {
+    btn.addEventListener('click', e => {
+        const zone = btn.dataset.zone;
+        if (e.target && e.target.dataset && e.target.dataset.clear) {
+            bets[zone] = 0;
+            SFX.click();
+            renderBets();
+            return;
+        }
+        SFX.ensure();
+        placeBet(zone);
+    });
+});
+document.querySelectorAll('.preset').forEach(btn => {
+    btn.addEventListener('click', () => { SFX.ensure(); setChip(parseInt(btn.dataset.chip, 10)); });
+});
+document.querySelectorAll('.adjust').forEach(btn => {
+    btn.addEventListener('click', () => {
+        SFX.ensure();
+        const adj = btn.dataset.adj;
+        const total = totalBet();
+        if (adj === 'half') {
+            DB.ZONES.forEach(z => { bets[z] = Math.floor((bets[z] || 0) / 2); });
+            SFX.click();
+        } else if (adj === 'double') {
+            if (total * 2 <= balance) {
+                DB.ZONES.forEach(z => { bets[z] = (bets[z] || 0) * 2; });
+                SFX.chip();
+            } else {
+                SFX.lose();
+                setStatus('보유 칩이 부족해 2배할 수 없습니다');
+            }
+        } else if (adj === 'max') {
+            const others = total - (bets[selectedZone] || 0);
+            bets[selectedZone] = Math.max(0, balance - others);
+            SFX.chip();
+        } else if (adj === 'allin') {
+            DB.ZONES.forEach(z => { bets[z] = 0; });
+            bets[selectedZone] = balance;
+            SFX.chip();
+            setStatus('🔥 ALL IN — ' + ZONE_LABELS[selectedZone] + '에 ' + fmt(balance) + '칩!', true);
+        } else if (adj === 'rebet') {
+            if (!lastBets) {
+                SFX.lose();
+                setStatus('재베팅할 이전 베팅이 없습니다');
+            } else {
+                const sum = DB.ZONES.reduce((s, z) => s + (lastBets[z] || 0), 0);
+                if (sum > balance) {
+                    SFX.lose();
+                    setStatus('보유 칩이 부족해 재베팅할 수 없습니다');
+                } else {
+                    DB.ZONES.forEach(z => { bets[z] = lastBets[z] || 0; });
+                    SFX.chip();
+                    setStatus('↩ 이전 라운드 베팅을 불러왔습니다 (' + fmt(sum) + '칩)');
+                }
+            }
+        } else if (adj === 'clear') {
+            DB.ZONES.forEach(z => { bets[z] = 0; });
+            SFX.click();
+        }
+        renderBets();
+    });
+});
+dealBtn.addEventListener('click', () => { SFX.ensure(); deal(); });
+
+soundBtn.addEventListener('click', () => {
+    const m = SFX.toggle();
+    soundBtn.textContent = m ? '🔇' : '🔊';
+});
+$('rulesBtn').addEventListener('click', () => { SFX.ensure(); $('rulesOverlay').classList.add('show'); });
+$('rulesClose').addEventListener('click', () => $('rulesOverlay').classList.remove('show'));
+$('freeBtn').addEventListener('click', () => { if (busy) return; openAd(); });
+$('reliefBtn').addEventListener('click', () => claimRelief());
+$('reliefAdBtn').addEventListener('click', () => {
+    $('reliefOverlay').classList.remove('show');
+    openAd();
+});
+['adOverlay', 'reliefOverlay', 'rulesOverlay'].forEach(id => {
+    const ov = $(id);
+    ov.addEventListener('click', e => {
+        if (e.target === ov && id !== 'adOverlay') ov.classList.remove('show');
+    });
+});
+document.addEventListener('keydown', e => {
+    if (document.querySelector('.overlay.show')) {
+        if (e.code === 'Escape') {
+            ['rulesOverlay', 'reliefOverlay'].forEach(id => $(id).classList.remove('show'));
+        }
+        return;   // 모달 열림 가드: 딜/단축키 잠금
+    }
+    if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        if (busy) return;
+        if (e.repeat) return;
+        SFX.ensure();
+        deal();
+    } else if (e.code === 'KeyR') {
+        if (busy) return;
+        const rbtn = document.querySelector('.adjust[data-adj="rebet"]');
+        if (rbtn) rbtn.click();
+    } else if (e.code === 'KeyC') {
+        if (busy) return;
+        const cbtn = document.querySelector('.adjust[data-adj="clear"]');
+        if (cbtn) cbtn.click();
+    } else if (e.code === 'Escape') {
+        ['rulesOverlay', 'reliefOverlay'].forEach(id => $(id).classList.remove('show'));
+    }
+});
+
+/* ---------------- Wallet sync ---------------- */
+Wallet.subscribe(function (shared) {
+    if (busy) return;
+    if (shared === balance) return;
+    balance = shared;
+    renderBalance();
+    if (totalBet() > balance) {
+        DB.ZONES.forEach(z => { bets[z] = 0; });
+        renderBets();
+    }
+});
+
+/* ---------------- Init ---------------- */
+loadStats();
+balance = loadBalance();
+renderBalance();
+const savedChip = parseInt(localStorage.getItem(STORE_CHIP) || '', 10);
+let chipInit = isFinite(savedChip) && savedChip >= 10 ? savedChip : 100;
+if (chipInit > balance && balance >= 100) chipInit = 100;
+chip = chipInit;
+roundNo = stats.rounds;
+$('roundNo').textContent = String(roundNo + 1);
+$('shoeLeft').textContent = String(DB.TOTAL_CARDS);
+clearTable();
+buildPaytable();
+renderBets();
+renderStats();
+renderHistoryTape();
+renderBead();
+if (SFX.muted) soundBtn.textContent = '🔇';
+setStatus('베팅 존에 칩을 올리고 DEAL을 누르세요 · Space/Enter');
+</script>
+</body>
+</html>
