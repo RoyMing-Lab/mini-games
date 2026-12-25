@@ -1,0 +1,2691 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>♠️ 텍사스 홀덤 하이롤러 바운티 - Texas Hold'em High Roller Bounty</title>
+<style>
+    :root {
+        --bg: #04070a;
+        --panel: #0a1410;
+        --panel2: #101f19;
+        --felt: #0b3a2c;
+        --felt2: #06251c;
+        --emerald: #0e4a39;
+        --emerald2: #1c8a68;
+        --gold: #f6cf5c;
+        --gold2: #ffe9a3;
+        --gold3: #9c7620;
+        --crimson: #e0263e;
+        --crimson2: #ff4d63;
+        --neon: #ff2e63;
+        --text: #f2f7f4;
+        --sub: #8fa9a0;
+        --border: #1a3f35;
+        --win: #22c55e;
+        --lose: #ef4444;
+        --blue: #4da3ff;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body { overflow-x: hidden; }
+
+    body {
+        background: #04070a;
+        background-image:
+            radial-gradient(ellipse at 50% -12%, #0e3d30 0%, #071510 42%, #04070a 78%),
+            radial-gradient(ellipse at 95% 105%, rgba(224, 38, 62, 0.16) 0%, rgba(4, 7, 10, 0) 55%),
+            radial-gradient(ellipse at 2% 90%, rgba(246, 207, 92, 0.10) 0%, rgba(4, 7, 10, 0) 50%);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 8px 6px 26px;
+        user-select: none;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 520px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    /* ---------------- Header ---------------- */
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(135deg, #0b2a22, #05120e);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 6px 7px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+        gap: 5px;
+    }
+    .h-left, .h-right { display: flex; align-items: center; gap: 5px; }
+    .lobby-btn {
+        text-decoration: none;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 7px 8px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+    .lobby-btn:active { transform: scale(0.95); }
+    .brand { text-align: center; line-height: 1.05; }
+    .brand-main {
+        font-size: 0.95rem;
+        font-weight: 900;
+        letter-spacing: 1px;
+        background: linear-gradient(135deg, #fff0bb, #f6cf5c 55%, #b98a26);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .brand-sub { font-size: 0.56rem; color: var(--sub); font-weight: 700; letter-spacing: 0.5px; }
+    .wallet {
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid var(--gold);
+        border-radius: 20px;
+        padding: 4px 9px;
+        font-weight: 900;
+        font-size: 0.82rem;
+        color: var(--gold);
+        box-shadow: 0 0 10px rgba(246, 207, 92, 0.35), inset 0 0 8px rgba(246, 207, 92, 0.1);
+        white-space: nowrap;
+    }
+    .wallet.pop { animation: walletPop 0.4s ease; }
+    @keyframes walletPop { 0% { transform: scale(1); } 35% { transform: scale(1.16); } 100% { transform: scale(1); } }
+    .icon-btn {
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid var(--border);
+        color: var(--text);
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .icon-btn:active { transform: scale(0.93); }
+
+    /* ---------------- Toolbar ---------------- */
+    .toolbar { display: flex; gap: 6px; }
+    .free-btn {
+        flex: 1;
+        background: linear-gradient(135deg, #7c3aed, #4f46e5);
+        border: 1px solid #8b5cf6;
+        color: #fff;
+        border-radius: 10px;
+        padding: 8px 6px;
+        font-size: 0.75rem;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 0 10px rgba(124, 58, 237, 0.45);
+    }
+    .free-btn:active { transform: scale(0.97); }
+    .toggle-btn {
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 10px;
+        padding: 8px 10px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    .toggle-btn:active { transform: scale(0.97); }
+    .toggle-btn.on { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 8px rgba(246, 207, 92, 0.35); }
+
+    /* ---------------- Panels ---------------- */
+    .panel {
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 10px 11px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    }
+    .panel-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 0.84rem;
+        font-weight: 800;
+        margin-bottom: 8px;
+        gap: 6px;
+    }
+    .panel-title .sub { font-size: 0.64rem; color: var(--sub); font-weight: 600; text-align: right; }
+
+    /* ---------------- Lobby ---------------- */
+    .hidden { display: none !important; }
+    .lobby-hero {
+        text-align: center;
+        padding: 12px 8px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background:
+            radial-gradient(ellipse at 50% 0%, rgba(246, 207, 92, 0.16), rgba(6, 21, 16, 0.1) 60%),
+            linear-gradient(180deg, #0a231c, #06120e);
+    }
+    .lobby-hero .lh-title {
+        font-size: 1.15rem;
+        font-weight: 900;
+        color: var(--gold2);
+        letter-spacing: 0.5px;
+        text-shadow: 0 0 14px rgba(246, 207, 92, 0.35);
+    }
+    .lobby-hero .lh-sub { font-size: 0.7rem; color: var(--sub); margin-top: 4px; line-height: 1.35; }
+    .lobby-hero .lh-rtp { font-size: 0.62rem; color: var(--gold); margin-top: 3px; font-weight: 700; }
+
+    .preset-row { display: flex; gap: 5px; margin-bottom: 6px; }
+    .preset {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border);
+        color: var(--sub);
+        border-radius: 9px;
+        padding: 8px 2px;
+        font-size: 0.78rem;
+        font-weight: 800;
+        cursor: pointer;
+    }
+    .preset.active {
+        background: linear-gradient(135deg, rgba(246, 207, 92, 0.22), rgba(246, 207, 92, 0.06));
+        border-color: var(--gold);
+        color: var(--gold);
+        box-shadow: 0 0 10px rgba(246, 207, 92, 0.3);
+    }
+    .adjust-row { display: flex; gap: 5px; margin-bottom: 8px; }
+    .adjust {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 9px;
+        padding: 7px 2px;
+        font-size: 0.74rem;
+        font-weight: 800;
+        cursor: pointer;
+    }
+    .adjust.gold { border-color: rgba(246, 207, 92, 0.6); color: var(--gold); }
+    .adjust:active, .preset:active { transform: scale(0.96); }
+
+    .buyin-summary {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5px 8px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 8px 9px;
+        font-size: 0.7rem;
+        color: var(--sub);
+        margin-bottom: 8px;
+    }
+    .buyin-summary b { color: var(--gold); font-size: 0.8rem; }
+    .buyin-summary .wide { grid-column: span 2; }
+    .start-btn {
+        width: 100%;
+        background: linear-gradient(135deg, #f6cf5c, #d19a2a 70%, #a06f16);
+        border: 1px solid #ffe9a3;
+        color: #1a1305;
+        border-radius: 12px;
+        padding: 13px 8px;
+        font-size: 0.95rem;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 4px 18px rgba(246, 207, 92, 0.35);
+        letter-spacing: 0.3px;
+    }
+    .start-btn:active { transform: scale(0.985); }
+    .start-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .roster { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .r-item {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.035);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 5px 6px;
+    }
+    .r-item .r-ava { font-size: 1.1rem; }
+    .r-item .r-nm { font-size: 0.7rem; font-weight: 800; line-height: 1.15; }
+    .r-item .r-tg { font-size: 0.56rem; color: var(--sub); line-height: 1.15; }
+    .r-item.you { border-color: rgba(246, 207, 92, 0.6); }
+
+    .struct-table { width: 100%; border-collapse: collapse; font-size: 0.68rem; }
+    .struct-table th { color: var(--sub); font-weight: 700; text-align: left; padding: 3px 2px; border-bottom: 1px solid var(--border); }
+    .struct-table td { padding: 3px 2px; border-bottom: 1px solid rgba(26, 63, 53, 0.5); }
+    .struct-table td.gold { color: var(--gold); font-weight: 800; }
+    .struct-note { font-size: 0.64rem; color: var(--sub); line-height: 1.45; margin-top: 6px; }
+    .struct-note b { color: var(--gold); }
+
+    /* ---------------- Tournament HUD ---------------- */
+    .tour-hud {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 3px;
+        background: linear-gradient(180deg, #0c1a16, #07100d);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 5px 4px;
+    }
+    .th-item { text-align: center; line-height: 1.15; }
+    .th-item span { display: block; font-size: 0.52rem; color: var(--sub); font-weight: 700; }
+    .th-item b { font-size: 0.74rem; font-weight: 900; color: var(--text); }
+    .th-item.gold b { color: var(--gold); }
+
+    /* ---------------- Table ---------------- */
+    .table-wrap { display: flex; flex-direction: column; gap: 4px; }
+    .seats-row { display: flex; gap: 4px; align-items: stretch; justify-content: space-between; }
+    .seats-row.top { }
+    .seats-row.top .seat { flex: 1; min-width: 0; }
+    .seats-row.mid { align-items: stretch; }
+    .seats-row.mid .seat { width: 96px; flex: 0 0 96px; }
+    .felt {
+        flex: 1;
+        min-width: 0;
+        background:
+            radial-gradient(ellipse at 50% 35%, #12664e 0%, #0b3a2c 55%, #072019 100%);
+        border: 2px solid #1d5b48;
+        border-radius: 24px / 30px;
+        box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(246, 207, 92, 0.18), 0 4px 16px rgba(0, 0, 0, 0.5);
+        padding: 6px 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-height: 96px;
+    }
+    .pot-row { display: flex; align-items: center; gap: 5px; font-size: 0.62rem; color: var(--sub); font-weight: 700; }
+    .pot-row b { color: var(--gold); font-size: 0.82rem; font-weight: 900; }
+    .pot-row .street {
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 1px 5px;
+        font-size: 0.56rem;
+        color: var(--text);
+    }
+    .pot-row b.pulse { animation: potPulse 0.5s ease; }
+    @keyframes potPulse { 0% { transform: scale(1); } 40% { transform: scale(1.25); color: #fff; } 100% { transform: scale(1); } }
+    .board { display: flex; gap: 3px; align-items: center; justify-content: center; min-height: 42px; }
+    .bslot { width: 30px; height: 42px; border-radius: 5px; border: 1px dashed rgba(143, 169, 160, 0.25); }
+    .bslot.filled { border: none; }
+
+    /* Cards */
+    .card {
+        position: relative;
+        width: 30px;
+        height: 42px;
+        border-radius: 5px;
+        background: linear-gradient(160deg, #ffffff, #e8eef0);
+        color: #10181a;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        line-height: 1;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+        flex-shrink: 0;
+    }
+    .card .rk { font-size: 0.74rem; letter-spacing: -0.5px; }
+    .card .st { font-size: 0.72rem; margin-top: 1px; }
+    .card.red { color: #d31f38; }
+    .card.back {
+        background:
+            repeating-linear-gradient(45deg, #143a5c 0 4px, #0d2842 4px 8px);
+        border: 1px solid #2c6ea3;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+    }
+    .card.back::after {
+        content: '♠';
+        position: absolute;
+        color: rgba(255, 255, 255, 0.25);
+        font-size: 0.72rem;
+    }
+    .card.lg { width: 52px; height: 74px; border-radius: 7px; }
+    .card.lg .rk { font-size: 1.22rem; }
+    .card.lg .st { font-size: 1.1rem; }
+    .card.deal { animation: cardDeal 0.32s ease both; }
+    @keyframes cardDeal {
+        0% { transform: translateY(-18px) rotateY(90deg) scale(0.7); opacity: 0; }
+        100% { transform: translateY(0) rotateY(0) scale(1); opacity: 1; }
+    }
+    .card.flip { animation: cardFlip 0.34s ease both; }
+    @keyframes cardFlip {
+        0% { transform: rotateY(180deg); }
+        60% { transform: rotateY(20deg) scale(1.08); }
+        100% { transform: rotateY(0); }
+    }
+    .card.win { box-shadow: 0 0 0 2px var(--gold), 0 0 14px rgba(246, 207, 92, 0.8); }
+
+    /* Seats */
+    .seat {
+        position: relative;
+        background: linear-gradient(180deg, #0d1c17, #08120e);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 4px 4px 3px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-height: 66px;
+        transition: border-color 0.15s, box-shadow 0.15s, opacity 0.2s;
+    }
+    .s-head { display: flex; align-items: center; gap: 3px; min-width: 0; }
+    .s-ava { font-size: 0.82rem; line-height: 1; }
+    .s-name { font-size: 0.58rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+    .s-mid { display: flex; align-items: center; justify-content: space-between; gap: 2px; }
+    .s-cards { display: flex; gap: 1px; }
+    .mc {
+        width: 15px;
+        height: 21px;
+        border-radius: 3px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.5rem;
+        font-weight: 900;
+        line-height: 1;
+        background: linear-gradient(160deg, #ffffff, #e6edef);
+        color: #10181a;
+        flex-shrink: 0;
+    }
+    .mc.red { color: #d31f38; }
+    .mc.back { background: repeating-linear-gradient(45deg, #143a5c 0 3px, #0d2842 3px 6px); border: 1px solid #2c6ea3; }
+    .s-stack { font-size: 0.64rem; font-weight: 900; color: var(--gold); white-space: nowrap; }
+    .s-stack.short { color: var(--crimson2); }
+    .s-bet {
+        font-size: 0.58rem;
+        font-weight: 800;
+        color: var(--gold2);
+        min-height: 12px;
+        line-height: 12px;
+    }
+    .s-bet .chipdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); margin-right: 2px; vertical-align: 0; }
+    .seat.active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 14px rgba(246, 207, 92, 0.45); }
+    .seat.folded { opacity: 0.42; }
+    .seat.out { opacity: 0.3; filter: grayscale(0.8); }
+    .seat.winner { border-color: var(--win); box-shadow: 0 0 12px rgba(34, 197, 94, 0.6); }
+    .s-act {
+        position: absolute;
+        right: -2px;
+        top: -7px;
+        font-size: 0.5rem;
+        font-weight: 900;
+        padding: 1px 4px;
+        border-radius: 6px;
+        background: #17352c;
+        border: 1px solid var(--border);
+        color: var(--text);
+        white-space: nowrap;
+        display: none;
+        z-index: 3;
+    }
+    .s-act.show { display: block; }
+    .s-act.fold { color: var(--sub); }
+    .s-act.raise { color: var(--gold); border-color: var(--gold3); }
+    .s-act.allin { color: #fff; background: linear-gradient(135deg, #b3122c, #e0263e); border-color: #ff4d63; }
+    .s-act.call { color: #9fd8ff; }
+    .s-act.check { color: #cfe8dd; }
+    .s-act.win { color: #0a2019; background: var(--win); border-color: #86efac; }
+    .s-bubble {
+        position: absolute;
+        left: 50%;
+        bottom: -13px;
+        transform: translateX(-50%);
+        font-size: 0.48rem;
+        font-weight: 800;
+        padding: 1px 4px;
+        border-radius: 6px;
+        background: rgba(4, 10, 8, 0.92);
+        border: 1px solid var(--border);
+        color: var(--sub);
+        white-space: nowrap;
+        display: none;
+        z-index: 4;
+    }
+    .s-bubble.show { display: block; }
+    .s-bubble.bluff { color: var(--neon); border-color: rgba(255, 46, 99, 0.55); }
+    .s-dealer {
+        position: absolute;
+        left: -3px;
+        bottom: -4px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #fff6cf, #d4a62c 65%, #8a6512);
+        color: #201603;
+        font-size: 0.52rem;
+        font-weight: 900;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+        z-index: 4;
+    }
+    .s-dealer.show { display: flex; }
+    .s-blind {
+        position: absolute;
+        right: 2px;
+        bottom: -5px;
+        font-size: 0.46rem;
+        font-weight: 900;
+        padding: 0 3px;
+        border-radius: 4px;
+        background: #1c3a5c;
+        border: 1px solid #3f79b8;
+        color: #bfe0ff;
+        display: none;
+        z-index: 4;
+    }
+    .s-blind.show { display: block; }
+    .s-blind.bb { background: #4a2a12; border-color: #c98a3a; color: #ffd9a6; }
+
+    /* Hero box */
+    .hero-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        background: linear-gradient(180deg, #0e2019, #081410);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 6px 7px;
+        position: relative;
+    }
+    .hero-box.active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 14px rgba(246, 207, 92, 0.35); }
+    .hero-cards { display: flex; gap: 4px; }
+    .hero-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .hero-name { font-size: 0.66rem; font-weight: 900; color: var(--gold); }
+    .hero-stack { font-size: 0.86rem; font-weight: 900; color: var(--text); }
+    .hero-bet { font-size: 0.62rem; font-weight: 800; color: var(--gold2); min-height: 13px; }
+    .hero-badge {
+        font-size: 0.66rem;
+        font-weight: 900;
+        padding: 5px 8px;
+        border-radius: 9px;
+        background: rgba(246, 207, 92, 0.12);
+        border: 1px solid rgba(246, 207, 92, 0.5);
+        color: var(--gold2);
+        text-align: center;
+        max-width: 46%;
+        line-height: 1.2;
+    }
+    .hero-badge.strong { background: rgba(34, 197, 94, 0.15); border-color: rgba(34, 197, 94, 0.6); color: #9df5bd; }
+    .hero-badge.big { background: rgba(224, 38, 62, 0.2); border-color: rgba(255, 77, 99, 0.7); color: #ffb3be; }
+
+    /* Action bar */
+    .action-bar { display: grid; grid-template-columns: 1fr 1.35fr 1fr 1fr; gap: 5px; }
+    .act {
+        border-radius: 11px;
+        padding: 11px 2px;
+        font-size: 0.8rem;
+        font-weight: 900;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+        line-height: 1.1;
+        white-space: nowrap;
+    }
+    .act small { display: block; font-size: 0.52rem; opacity: 0.6; font-weight: 700; }
+    .act:disabled { opacity: 0.32; cursor: not-allowed; }
+    .act.fold { border-color: rgba(239, 68, 68, 0.55); color: #ff9aa5; }
+    .act.call { border-color: rgba(77, 163, 255, 0.55); color: #a9d6ff; }
+    .act.raise { border-color: rgba(246, 207, 92, 0.65); color: var(--gold); }
+    .act.allin { border-color: rgba(224, 38, 62, 0.8); color: #fff; background: linear-gradient(135deg, #a30f27, #e0263e); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+    .act:not(:disabled):active { transform: scale(0.96); }
+
+    .raise-panel {
+        display: none;
+        flex-direction: column;
+        gap: 6px;
+        background: linear-gradient(180deg, #13251f, #0a1713);
+        border: 1px solid var(--gold3);
+        border-radius: 12px;
+        padding: 8px 9px;
+    }
+    .raise-panel.show { display: flex; }
+    .rp-head { font-size: 0.7rem; color: var(--sub); font-weight: 700; display: flex; justify-content: space-between; }
+    .rp-head b { color: var(--gold); font-size: 0.92rem; }
+    #raiseSlider { width: 100%; accent-color: #f6cf5c; height: 22px; }
+    .rp-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .rp-quick button, .rp-btns button {
+        border-radius: 8px;
+        padding: 7px 2px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+    }
+    .rp-quick button:active { transform: scale(0.95); }
+    .rp-btns { display: grid; grid-template-columns: 1fr 2fr; gap: 5px; }
+    .rp-btns #raiseConfirm { background: linear-gradient(135deg, #f6cf5c, #c8932a); color: #1a1305; border-color: #ffe9a3; font-weight: 900; }
+    .rp-btns #raiseCancel { color: var(--sub); }
+
+    .next-row {
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+        align-items: stretch;
+    }
+    .next-row.show { display: flex; }
+    .result-line {
+        text-align: center;
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: var(--gold2);
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 6px 8px;
+        line-height: 1.35;
+    }
+    .result-line .sub { display: block; font-size: 0.64rem; color: var(--sub); font-weight: 600; }
+    .next-btn {
+        background: linear-gradient(135deg, #1c8a68, #0e5a44);
+        border: 1px solid #37b88d;
+        color: #fff;
+        border-radius: 11px;
+        padding: 11px 8px;
+        font-size: 0.86rem;
+        font-weight: 900;
+        cursor: pointer;
+    }
+    .next-btn small { font-size: 0.55rem; opacity: 0.7; }
+    .next-btn:active { transform: scale(0.98); }
+
+    /* ---------------- Stats ---------------- */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .stat {
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 5px 3px;
+        text-align: center;
+        line-height: 1.15;
+    }
+    .stat-label { display: block; font-size: 0.5rem; color: var(--sub); font-weight: 700; }
+    .stat-val { font-size: 0.74rem; font-weight: 900; color: var(--text); }
+    .stat-val.gold { color: var(--gold); }
+    .stat-val.up { color: #86efac; }
+    .stat-val.down { color: #ff8a9b; }
+    .history-tape { display: flex; gap: 4px; margin-top: 7px; overflow: hidden; }
+    .hist {
+        flex: 1;
+        min-width: 0;
+        text-align: center;
+        font-size: 0.54rem;
+        font-weight: 800;
+        padding: 4px 1px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border);
+        color: var(--sub);
+        line-height: 1.2;
+    }
+    .hist.win { color: #0a2019; background: linear-gradient(135deg, #f6cf5c, #d1a02e); border-color: #ffe9a3; }
+    .hist.itm { color: #9df5bd; border-color: rgba(34, 197, 94, 0.5); }
+    .hist .hn { display: block; font-size: 0.62rem; }
+    .game-foot { text-align: center; font-size: 0.6rem; color: var(--sub); padding: 2px 0 10px; line-height: 1.4; }
+
+    /* ---------------- Overlays ---------------- */
+    #screenFlash {
+        position: fixed; inset: 0; pointer-events: none; z-index: 60;
+        background: radial-gradient(circle at 50% 45%, rgba(246, 207, 92, 0.55), rgba(246, 207, 92, 0) 60%);
+        opacity: 0;
+    }
+    #screenFlash.on { animation: flashAnim 0.45s ease; }
+    @keyframes flashAnim { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+    #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 55; }
+
+    .overlay {
+        position: fixed; inset: 0; z-index: 80;
+        background: rgba(2, 5, 4, 0.82);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+        backdrop-filter: blur(3px);
+    }
+    .overlay.show { display: flex; }
+    .modal {
+        width: 100%;
+        max-width: 380px;
+        max-height: 88vh;
+        overflow-y: auto;
+        background: linear-gradient(180deg, #10241d, #08130f);
+        border: 1px solid var(--gold3);
+        border-radius: 16px;
+        padding: 16px 14px;
+        text-align: center;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+    }
+    .modal h3 { font-size: 1rem; font-weight: 900; color: var(--gold2); margin-bottom: 6px; }
+    .modal p { font-size: 0.72rem; color: var(--sub); line-height: 1.45; margin-bottom: 8px; }
+    .modal ul { text-align: left; font-size: 0.68rem; color: var(--text); line-height: 1.5; padding-left: 16px; }
+    .modal ul li { margin-bottom: 4px; }
+    .modal ul b { color: var(--gold); }
+    .big-num { font-size: 1.5rem; font-weight: 900; color: var(--gold); margin: 4px 0 8px; }
+    .modal-btn {
+        width: 100%;
+        margin-top: 7px;
+        background: linear-gradient(135deg, #f6cf5c, #c8932a);
+        border: 1px solid #ffe9a3;
+        color: #1a1305;
+        border-radius: 11px;
+        padding: 11px 8px;
+        font-size: 0.84rem;
+        font-weight: 900;
+        cursor: pointer;
+    }
+    .modal-btn.ghost {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border);
+        color: var(--text);
+    }
+    .modal-btn.ghost-red { background: rgba(224, 38, 62, 0.15); border: 1px solid rgba(224, 38, 62, 0.5); color: #ff9aa5; }
+    .ad-track { height: 10px; background: rgba(255, 255, 255, 0.1); border-radius: 6px; overflow: hidden; margin: 6px 0; }
+    .ad-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #7c3aed, #22d3ee); border-radius: 6px; transition: width 0.1s linear; }
+    #adTime { font-size: 0.68rem; color: var(--sub); font-weight: 700; }
+
+    .end-emoji { font-size: 2.8rem; line-height: 1; margin-bottom: 4px; }
+    .end-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5px;
+        margin: 9px 0 4px;
+        text-align: left;
+    }
+    .end-grid > div {
+        background: rgba(0, 0, 0, 0.32);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 5px 7px;
+        font-size: 0.62rem;
+        color: var(--sub);
+    }
+    .end-grid b { display: block; font-size: 0.8rem; color: var(--text); }
+    .end-grid b.up { color: #86efac; }
+    .end-grid b.down { color: #ff8a9b; }
+    .end-grid b.gold { color: var(--gold); }
+
+    /* Bounty toast */
+    #bountyToast {
+        position: fixed;
+        left: 50%;
+        top: 16%;
+        transform: translate(-50%, -20px) scale(0.9);
+        z-index: 70;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.2s, transform 0.2s;
+        background: linear-gradient(135deg, rgba(224, 38, 62, 0.95), rgba(120, 16, 40, 0.95));
+        border: 1px solid #ffb3be;
+        border-radius: 14px;
+        padding: 10px 16px;
+        text-align: center;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6), 0 0 24px rgba(224, 38, 62, 0.5);
+        max-width: 92vw;
+    }
+    #bountyToast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    #bountyToast .bt-title { font-size: 0.92rem; font-weight: 900; color: #fff; }
+    #bountyToast .bt-sub { font-size: 0.72rem; color: #ffd9de; font-weight: 700; margin-top: 2px; }
+
+    /* win banner */
+    #winBanner {
+        position: fixed;
+        left: 50%;
+        top: 34%;
+        transform: translate(-50%, -50%) scale(0.7);
+        z-index: 68;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.2s, transform 0.22s;
+        text-align: center;
+        padding: 8px 22px;
+        border-radius: 16px;
+        background: rgba(4, 12, 9, 0.85);
+        border: 1px solid var(--gold);
+        box-shadow: 0 0 30px rgba(246, 207, 92, 0.5);
+    }
+    #winBanner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    #winBanner .wb-title { font-size: 1.25rem; font-weight: 900; color: var(--gold); letter-spacing: 1px; }
+    #winBanner .wb-amt { font-size: 1.0rem; font-weight: 900; color: #fff; }
+    #winBanner.big .wb-title { color: #ff6b81; }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="screenFlash"></div>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <div class="h-left">
+            <a href="../index.html" class="lobby-btn">🏠 로비</a>
+        </div>
+        <div class="brand">
+            <div class="brand-main">HIGH ROLLER</div>
+            <div class="brand-sub">BOUNTY · 6-MAX SIT &amp; GO</div>
+        </div>
+        <div class="h-right">
+            <button class="icon-btn" id="soundBtn" title="사운드">🔊</button>
+            <div class="wallet" id="walletEl"><span>🪙</span><span id="balanceText">10,000</span></div>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <button class="free-btn" id="freeBtn">📺 무료 칩 +5,000</button>
+        <button class="toggle-btn" id="rulesBtn">❔ 규칙·구조</button>
+    </div>
+
+    <!-- ============ LOBBY VIEW ============ -->
+    <div id="lobbyView">
+        <div class="lobby-hero">
+            <div class="lh-title">♠️ 텍사스 홀덤 하이롤러 바운티</div>
+            <div class="lh-sub">6인 Sit &amp; Go 하이롤러 토너먼트 · 2,000 스택 · 4핸드마다 블라인드 업 · 🎯 미스터리 바운티</div>
+            <div class="lh-rtp">이론 RTP 96.00% (대칭 실력 기준 · 레이크 4%)</div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title"><span>🎫 바이인 선택</span><span class="sub">공용 코인 지갑에서 차감</span></div>
+            <div class="preset-row">
+                <button class="preset" data-buyin="100">100</button>
+                <button class="preset" data-buyin="500">500</button>
+                <button class="preset active" data-buyin="1000">1K</button>
+                <button class="preset" data-buyin="5000">5K</button>
+                <button class="preset" data-buyin="10000">10K</button>
+            </div>
+            <div class="adjust-row">
+                <button class="adjust" data-badj="half">½</button>
+                <button class="adjust" data-badj="double">2X</button>
+                <button class="adjust" data-badj="max">MAX</button>
+                <button class="adjust gold" data-badj="allin">ALL IN</button>
+            </div>
+            <div class="buyin-summary">
+                <div>바이인 <b id="buyinText">1,000</b></div>
+                <div>🏆 1위 상금 <b id="p1Text">2,000</b></div>
+                <div>🥈 2위 상금 <b id="p2Text">880</b></div>
+                <div>🎯 바운티 <b id="bountyText">×0.2 ~ ×10</b></div>
+                <div class="wide">바운티 풀 50% · 프라이즈 풀 50% (6인 바이인 합계 기준) · 미스터리 바운티 기대 ×0.576</div>
+            </div>
+            <button class="start-btn" id="startBtn">🎫 토너먼트 참가 — 바이인 <span id="startCost">1,000</span></button>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title"><span>🪑 하이롤러 라인업</span><span class="sub">6좌석 · YOU + AI 5명</span></div>
+            <div class="roster" id="roster"></div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title"><span>🗂️ 토너먼트 구조</span><span class="sub">스택 2,000 · 4핸드마다 레벨 업</span></div>
+            <div id="structWrap"></div>
+            <div class="struct-note">
+                🎯 <b>바운티</b>: 상대를 올인 탈락시킬 때마다 미스터리 바운티가 <b>즉시</b> 지급됩니다 —
+                <b>×0.2(53%) · ×0.5(32%) · ×1(10%) · ×2(3%) · ×5(1%) · ×10(1%)</b> (바이인 배수, 기대 ×0.576).
+                상금은 <b>1위 2.00×바이인 · 2위 0.88×바이인</b>. 바이인 합계 6B의 50%는 프라이즈 풀, 50%는 바운티 풀로
+                설계했고 레이크 4%를 제외하면 <b>모든 실력이 같은 6인이면 정확히 96.00%</b>의 기대 환수율입니다.
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ TABLE VIEW ============ -->
+    <div id="tableView" class="hidden">
+        <div class="tour-hud">
+            <div class="th-item"><span>레벨</span><b id="hudLevel">1</b></div>
+            <div class="th-item"><span>블라인드</span><b id="hudBlinds">25/50</b></div>
+            <div class="th-item"><span>남은 인원</span><b id="hudAlive">6</b></div>
+            <div class="th-item"><span>핸드</span><b id="hudHand">#1</b></div>
+            <div class="th-item gold"><span>🎯 KO</span><b id="hudKO">0</b></div>
+            <div class="th-item gold"><span>바운티</span><b id="hudBounty">0</b></div>
+        </div>
+
+        <div class="table-wrap" id="tableWrap">
+            <div class="seats-row top">
+                <div class="seat" id="seat2"></div>
+                <div class="seat" id="seat3"></div>
+                <div class="seat" id="seat4"></div>
+            </div>
+            <div class="seats-row mid">
+                <div class="seat" id="seat1"></div>
+                <div class="felt">
+                    <div class="pot-row"><span>POT</span><b id="potText">0</b><span class="street" id="streetLabel">프리플랍</span></div>
+                    <div class="board" id="board"></div>
+                </div>
+                <div class="seat" id="seat5"></div>
+            </div>
+            <div class="hero-box" id="heroBox">
+                <div class="hero-cards" id="heroCards"></div>
+                <div class="hero-meta">
+                    <div class="hero-name">♠️ YOU</div>
+                    <div class="hero-stack" id="heroStack">2,000</div>
+                    <div class="hero-bet" id="heroBet"></div>
+                </div>
+                <div class="hero-badge" id="heroHandBadge">—</div>
+            </div>
+        </div>
+
+        <div class="action-bar" id="actionBar">
+            <button class="act fold" id="btnFold" disabled>FOLD<small>F</small></button>
+            <button class="act call" id="btnCall" disabled>CHECK<small>C</small></button>
+            <button class="act raise" id="btnRaise" disabled>RAISE<small>R</small></button>
+            <button class="act allin" id="btnAllin" disabled>ALL IN<small>A</small></button>
+        </div>
+
+        <div class="raise-panel" id="raisePanel">
+            <div class="rp-head"><span>레이즈 금액 (총 베팅가)</span><b id="raiseAmt">0</b></div>
+            <input type="range" id="raiseSlider" min="0" max="100" value="0">
+            <div class="rp-quick">
+                <button data-r="min">최소</button>
+                <button data-r="half">½팟</button>
+                <button data-r="pot">팟</button>
+                <button data-r="allin">올인</button>
+            </div>
+            <div class="rp-btns">
+                <button id="raiseCancel">취소</button>
+                <button id="raiseConfirm">레이즈 확정</button>
+            </div>
+        </div>
+
+        <div class="next-row" id="nextHandRow">
+            <div class="result-line" id="resultLine">—</div>
+            <button class="next-btn" id="nextHandBtn">다음 핸드 ▶ <small>Space</small></button>
+        </div>
+    </div>
+
+    <!-- ============ STATS ============ -->
+    <div class="panel">
+        <div class="panel-title"><span>📊 실시간 전적</span><span class="sub">최근 12회 토너먼트 자동 저장</span></div>
+        <div class="stats-grid">
+            <div class="stat"><span class="stat-label">토너먼트</span><span class="stat-val" id="statTours">0</span></div>
+            <div class="stat"><span class="stat-label">우승</span><span class="stat-val gold" id="statWins">0</span></div>
+            <div class="stat"><span class="stat-label">인더머니</span><span class="stat-val gold" id="statITM">0</span></div>
+            <div class="stat"><span class="stat-label">순손익</span><span class="stat-val" id="statNet">0</span></div>
+            <div class="stat"><span class="stat-label">총 바운티</span><span class="stat-val gold" id="statBounty">0</span></div>
+            <div class="stat"><span class="stat-label">최고 상금</span><span class="stat-val gold" id="statBest">0</span></div>
+            <div class="stat"><span class="stat-label">최다 KO</span><span class="stat-val" id="statMaxKO">0</span></div>
+            <div class="stat"><span class="stat-label">평균 순위</span><span class="stat-val" id="statAvgPlace">—</span></div>
+        </div>
+        <div class="history-tape" id="historyTape"></div>
+    </div>
+
+    <div class="game-foot">♠️ 텍사스 홀덤 하이롤러 바운티 · 모든 미니게임과 칩 연동 (casino_chips) · 이론 RTP 96.00%</div>
+</div>
+
+<!-- Bounty toast -->
+<div id="bountyToast"><div class="bt-title" id="btTitle">🎯 BOUNTY KO!</div><div class="bt-sub" id="btSub"></div></div>
+
+<!-- Win banner -->
+<div id="winBanner"><div class="wb-title" id="wbTitle">YOU WIN</div><div class="wb-amt" id="wbAmt"></div></div>
+
+<!-- Ad modal -->
+<div class="overlay" id="adOverlay">
+    <div class="modal">
+        <h3>📺 보상형 광고 시청</h3>
+        <p>광고를 끝까지 시청하고 무료 칩을 충전하세요! 중간에 닫으면 지급되지 않습니다.</p>
+        <div style="font-size:2.6rem">🎁</div>
+        <div class="big-num">+5,000 CHIPS</div>
+        <div class="ad-track"><div class="ad-fill" id="adFill"></div></div>
+        <div id="adTime">5초 후 충전 완료...</div>
+        <button class="modal-btn ghost" id="adSkipBtn">건너뛰기 (미지급)</button>
+    </div>
+</div>
+
+<!-- Relief modal -->
+<div class="overlay" id="reliefOverlay">
+    <div class="modal">
+        <h3 style="color:#ff9a7a">🎫 하이롤러 긴급 구호금</h3>
+        <p>칩이 부족하군요. 최소 바이인(100칩)에 도전할 수 있도록 구호금을 지급합니다.</p>
+        <div style="font-size:2.4rem">🎰</div>
+        <div class="big-num">+2,000 CHIPS</div>
+        <button class="modal-btn" id="reliefBtn">구호금 받고 계속하기</button>
+        <button class="modal-btn ghost" id="reliefAdBtn">📺 광고 보고 +5,000 더 받기</button>
+    </div>
+</div>
+
+<!-- Rules modal -->
+<div class="overlay" id="rulesOverlay">
+    <div class="modal" style="text-align:left">
+        <h3 style="text-align:center">♠️ 텍사스 홀덤 하이롤러 바운티</h3>
+        <ul>
+            <li><b>6인 Sit &amp; Go 토너먼트</b>: YOU + AI 하이롤러 5명. 전원 <b>2,000칩</b>으로 시작해 한 명이 남을 때까지 진행합니다.</li>
+            <li><b>바이인</b>: 100 · 500 · 1K · 5K · 10K (공용 지갑 차감). 6명 바이인 합계 <b>6B</b>의 <b>50%는 프라이즈 풀(1위 2.00B · 2위 0.88B)</b>, <b>50%는 바운티 풀</b>로 설계. 레이크 4%.</li>
+            <li><b>🎯 미스터리 바운티</b>: 상대를 탈락시킬 때마다 <b>즉시</b> 바이인 × <b>0.2(53%) · 0.5(32%) · 1(10%) · 2(3%) · 5(1%) · 10(1%)</b> 미스터리 바운티가 지급됩니다(기대 ×0.576).</li>
+            <li><b>진행</b>: 프리플랍 → 플랍(3장) → 턴(1장) → 리버(1장), 7장 중 최고 5장으로 승부(로열 플러시~하이카드, A-2-3-4-5 휠, 키커, 스플릿 팟). <b>사이드 팟</b>·언콜드 반환·올인 런아웃을 정확히 처리합니다.</li>
+            <li><b>블라인드</b>: 25/50에서 시작해 <b>4핸드마다</b> 자동 상승(50/100 → 75/150 → 100/200 → …). 헤즈업에서는 버튼이 SB.</li>
+            <li><b>액션</b>: FOLD(F) · CHECK/CALL(C) · RAISE(R: 최소·½팟·팟·올인 + 슬라이더) · ALL IN(A) · Space(콜/다음 핸드), Esc(패널 닫기).</li>
+            <li><b>이론 RTP 96.00%</b> — 모든 6인이 동일 실력일 때 (프라이즈 2.88B + 바운티 2.88B) ÷ 6 = 0.96B. AI 성향·베팅 크기·단축키 등 어떤 선택도 확률 구조를 바꾸지 않습니다.</li>
+            <li>칩이 100 미만이면 <b>긴급 구호금 +2,000칩</b>, 무료 칩 버튼으로 5초 광고 시청 후 <b>+5,000칩</b>을 받을 수 있습니다.</li>
+        </ul>
+        <button class="modal-btn" id="rulesClose">닫기</button>
+    </div>
+</div>
+
+<!-- End modal (champion / eliminated) -->
+<div class="overlay" id="endOverlay">
+    <div class="modal">
+        <div class="end-emoji" id="endEmoji">🏆</div>
+        <h3 id="endTitle">우승!</h3>
+        <div class="end-sub" id="endSub" style="font-size:0.74rem;color:#8fa9a0;margin-bottom:4px;"></div>
+        <div class="end-grid">
+            <div>최종 순위 <b class="gold" id="endPlace">1위</b></div>
+            <div>🎯 KO <b id="endKO">0</b></div>
+            <div>바운티 <b class="gold" id="endBounty">0</b></div>
+            <div>상금 <b class="gold" id="endPrize">0</b></div>
+            <div>바이인 <b id="endBuyin">0</b></div>
+            <div>순손익 <b id="endNet">0</b></div>
+        </div>
+        <button class="modal-btn" id="endAgainBtn">다음 토너먼트 도전</button>
+        <button class="modal-btn ghost" id="endCloseBtn">로비로 돌아가기</button>
+    </div>
+</div>
+
+<script src="../shared/wallet.js"></script>
+<script>
+/* ===== CORE_START ===== */
+'use strict';
+var THB = (function () {
+    var NSEATS = 6;
+    var START_STACK = 2000;
+    var HANDS_PER_LEVEL = 4;
+    var BLIND_LEVELS = [[25, 50], [50, 100], [75, 150], [100, 200], [150, 300], [200, 400], [300, 600], [400, 800], [600, 1200], [800, 1600], [1200, 2400], [1600, 3200], [2400, 4800]];
+    var RAKE = 0.04;
+    /* 미스터리 바운티 배수 분포 (가중치 합 100, 기대 배수 0.576 = 2.88B ÷ 5명) */
+    var BOUNTY_TABLE = [[0.2, 53], [0.5, 32], [1, 10], [2, 3], [5, 1], [10, 1]];
+    var BOUNTY_W = 100;
+    /* 상금 = 바이인 × 배수 (프라이즈 풀 2.88B: 1위 2.00B · 2위 0.88B) */
+    var PRIZE_FIRST = 2.0, PRIZE_SECOND = 0.88;
+
+    var AI_STYLES = [
+        { key: 'hero', name: 'YOU', emoji: '♠️', aggr: 1.4, tight: 0.15, bluff: 0.10, tag: '밸런스형' },
+        { key: 'victoria', name: '빅토리아', emoji: '👑', aggr: 1.32, tight: 0.165, bluff: 0.06, tag: '타이트-어그레시브' },
+        { key: 'jake', name: '제이크', emoji: '🕶️', aggr: 1.50, tight: 0.135, bluff: 0.18, tag: '루즈-어그레시브' },
+        { key: 'rafael', name: '라파엘', emoji: '🎩', aggr: 1.40, tight: 0.150, bluff: 0.10, tag: '베테랑 밸런스' },
+        { key: 'sophia', name: '소피아', emoji: '🦊', aggr: 1.12, tight: 0.175, bluff: 0.04, tag: '타이트-패시브' },
+        { key: 'nina', name: '니나', emoji: '🔥', aggr: 1.45, tight: 0.135, bluff: 0.22, tag: '블러퍼' }
+    ];
+
+    var rng = Math.random;
+    var globalStyle = null;
+    function setRng(fn) { rng = (typeof fn === 'function') ? fn : Math.random; }
+    function setGlobalStyle(st) { globalStyle = st || null; }
+    function rint(n) { var v = Math.floor(rng() * n); return v >= n ? n - 1 : v; }
+    function zeros(n, v) { var a = [], i; for (i = 0; i < n; i++) a.push(v === undefined ? 0 : v); return a; }
+
+    /* ---------------- Cards ---------------- */
+    var RANK_CH = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+    var SUIT_CH = ['♠', '♥', '♦', '♣'];
+    function cardRank(c) { return c >> 2; }
+    function cardSuit(c) { return c & 3; }
+    function cardStr(c) { return RANK_CH[c >> 2] + SUIT_CH[c & 3]; }
+    function isRed(c) { var s = c & 3; return s === 1 || s === 2; }
+    function makeDeck() { var d = [], i; for (i = 0; i < 52; i++) d.push(i); return d; }
+    function shuffleDeck(d) {
+        for (var i = d.length - 1; i > 0; i--) { var j = rint(i + 1); var t = d[i]; d[i] = d[j]; d[j] = t; }
+        return d;
+    }
+
+    /* ---------------- 7-card evaluator (int score, higher = better) ---------------- */
+    var STRAIGHT_TBL = (function () {
+        var t = new Array(8192);
+        for (var m = 0; m < 8192; m++) {
+            var hi = -1;
+            for (var s = 12; s >= 4; s--) {
+                var k = 0;
+                for (var i = 0; i < 5; i++) if (m & (1 << (s - i))) k++;
+                if (k === 5) { hi = s; break; }
+            }
+            if (hi < 0 && (m & 0x100F) === 0x100F) hi = 3; /* A-2-3-4-5 휠 */
+            t[m] = hi;
+        }
+        return t;
+    })();
+    var TOP5_TBL = (function () {
+        var t = new Array(8192);
+        for (var m = 0; m < 8192; m++) {
+            var a = [], i;
+            for (i = 12; i >= 0; i--) if (m & (1 << i)) a.push(i);
+            while (a.length < 5) a.push(0);
+            t[m] = (a[0] << 16) | (a[1] << 12) | (a[2] << 8) | (a[3] << 4) | a[4];
+        }
+        return t;
+    })();
+    var _cnt = new Int8Array(13), _sm = new Int32Array(4), _c7 = new Int32Array(7);
+    function POPC(x) { x = x - ((x >> 1) & 0x55555555); x = (x & 0x33333333) + ((x >> 2) & 0x33333333); return (((x + (x >> 4)) & 0x0F0F0F0F) * 0x01010101) >> 24; }
+
+    function eval7(a, b, c, d, e, f, g) {
+        var cnt = _cnt, sm = _sm, i, r, s;
+        for (i = 0; i < 13; i++) cnt[i] = 0;
+        sm[0] = sm[1] = sm[2] = sm[3] = 0;
+        _c7[0] = a; _c7[1] = b; _c7[2] = c; _c7[3] = d; _c7[4] = e; _c7[5] = f; _c7[6] = g;
+        var rm = 0;
+        for (i = 0; i < 7; i++) { var cc = _c7[i]; r = cc >> 2; s = cc & 3; cnt[r]++; sm[s] |= (1 << r); rm |= (1 << r); }
+        var fs = -1;
+        for (s = 0; s < 4; s++) if (POPC(sm[s]) >= 5) fs = s;
+        if (fs >= 0) {
+            var smk = sm[fs];
+            var sf = STRAIGHT_TBL[smk];
+            if (sf >= 0) return (8 << 20) | (sf << 16);
+            return (5 << 20) | TOP5_TBL[smk];
+        }
+        var quad = -1, trip1 = -1, trip2 = -1, pair1 = -1, pair2 = -1;
+        for (r = 12; r >= 0; r--) {
+            var k = cnt[r];
+            if (k === 4) quad = r;
+            else if (k === 3) { if (trip1 < 0) trip1 = r; else trip2 = r; }
+            else if (k === 2) { if (pair1 < 0) pair1 = r; else if (pair2 < 0) pair2 = r; }
+        }
+        if (quad >= 0) {
+            var qk = -1;
+            for (r = 12; r >= 0; r--) if (r !== quad && cnt[r] > 0) { qk = r; break; }
+            return (7 << 20) | (quad << 16) | (qk << 12);
+        }
+        if (trip1 >= 0 && (trip2 >= 0 || pair1 >= 0)) {
+            var pk = trip2 >= 0 ? trip2 : pair1;
+            return (6 << 20) | (trip1 << 16) | (pk << 12);
+        }
+        var sh = STRAIGHT_TBL[rm];
+        if (sh >= 0) return (4 << 20) | (sh << 16);
+        if (trip1 >= 0) {
+            var k1 = -1, k2 = -1;
+            for (r = 12; r >= 0; r--) if (r !== trip1 && cnt[r] > 0) { if (k1 < 0) k1 = r; else { k2 = r; break; } }
+            return (3 << 20) | (trip1 << 16) | (k1 << 12) | (k2 << 8);
+        }
+        if (pair1 >= 0 && pair2 >= 0) {
+            var kk = -1;
+            for (r = 12; r >= 0; r--) if (r !== pair1 && r !== pair2 && cnt[r] > 0) { kk = r; break; }
+            return (2 << 20) | (pair1 << 16) | (pair2 << 12) | (kk << 8);
+        }
+        if (pair1 >= 0) {
+            var p1 = -1, p2 = -1, p3 = -1;
+            for (r = 12; r >= 0; r--) if (r !== pair1 && cnt[r] > 0) { if (p1 < 0) p1 = r; else if (p2 < 0) p2 = r; else { p3 = r; break; } }
+            return (1 << 20) | (pair1 << 16) | (p1 << 12) | (p2 << 8) | (p3 << 4);
+        }
+        var t1 = -1, t2 = -1, t3 = -1, t4 = -1, t5 = -1;
+        for (r = 12; r >= 0; r--) if (cnt[r] > 0) { if (t1 < 0) t1 = r; else if (t2 < 0) t2 = r; else if (t3 < 0) t3 = r; else if (t4 < 0) t4 = r; else { t5 = r; break; } }
+        return (t1 << 16) | (t2 << 12) | (t3 << 8) | (t4 << 4) | t5;
+    }
+    function eval7arr(a) { return eval7(a[0], a[1], a[2], a[3], a[4], a[5], a[6]); }
+
+    /* 5-card evaluator (display / best-5 highlight only) */
+    function eval5(c0, c1, c2, c3, c4) {
+        var cs = [c0, c1, c2, c3, c4], cnt = zeros(13), sm = [0, 0, 0, 0], rm = 0, i;
+        for (i = 0; i < 5; i++) { var c = cs[i]; cnt[c >> 2]++; sm[c & 3] |= (1 << (c >> 2)); rm |= (1 << (c >> 2)); }
+        var fs = -1;
+        for (i = 0; i < 4; i++) if (sm[i] === rm && POPC(rm) >= 5) fs = i;
+        if (fs >= 0) {
+            var sf = STRAIGHT_TBL[rm];
+            if (sf >= 0) return (8 << 20) | (sf << 16);
+            return (5 << 20) | TOP5_TBL[rm];
+        }
+        var quad = -1, trip = -1, pairs = [];
+        for (i = 12; i >= 0; i--) { if (cnt[i] === 4) quad = i; else if (cnt[i] === 3) trip = i; else if (cnt[i] === 2) pairs.push(i); }
+        if (quad >= 0) { for (i = 12; i >= 0; i--) if (i !== quad && cnt[i]) return (7 << 20) | (quad << 16) | (i << 12); }
+        if (trip >= 0 && pairs.length) return (6 << 20) | (trip << 16) | (pairs[0] << 12);
+        var sh = STRAIGHT_TBL[rm];
+        if (sh >= 0) return (4 << 20) | (sh << 16);
+        if (trip >= 0) {
+            var ks = [];
+            for (i = 12; i >= 0; i--) if (i !== trip && cnt[i]) ks.push(i);
+            return (3 << 20) | (trip << 16) | (ks[0] << 12) | (ks[1] << 8);
+        }
+        if (pairs.length === 2) {
+            for (i = 12; i >= 0; i--) if (i !== pairs[0] && i !== pairs[1] && cnt[i]) return (2 << 20) | (pairs[0] << 16) | (pairs[1] << 12) | (i << 8);
+        }
+        if (pairs.length === 1) {
+            var k3 = [];
+            for (i = 12; i >= 0; i--) if (i !== pairs[0] && cnt[i]) k3.push(i);
+            return (1 << 20) | (pairs[0] << 16) | (k3[0] << 12) | (k3[1] << 8) | (k3[2] << 4);
+        }
+        var v = [];
+        for (i = 12; i >= 0; i--) if (cnt[i]) v.push(i);
+        return (v[0] << 16) | (v[1] << 12) | (v[2] << 8) | (v[3] << 4) | v[4];
+    }
+    /* best 5 of n (n=5..7) → {score, idx:[i,j,k,l,m]} (display only) */
+    function best5(cards) {
+        var n = cards.length, best = -1, bidx = null, a, b, c, d, e;
+        if (n < 5) return { score: -1, idx: [] };
+        for (a = 0; a < n - 4; a++) for (b = a + 1; b < n - 3; b++) for (c = b + 1; c < n - 2; c++) for (d = c + 1; d < n - 1; d++) for (e = d + 1; e < n; e++) {
+            var s = eval5(cards[a], cards[b], cards[c], cards[d], cards[e]);
+            if (s > best) { best = s; bidx = [a, b, c, d, e]; }
+        }
+        return { score: best, idx: bidx };
+    }
+    function scoreCat(score) { return score >> 20; }
+    function scoreName(score) {
+        var cat = score >> 20, t0 = (score >> 16) & 15, t1 = (score >> 12) & 15;
+        switch (cat) {
+            case 8: return t0 === 12 ? '로열 플러시' : '스트레이트 플러시 (' + RANK_CH[t0] + ' 하이)';
+            case 7: return '포카드 (' + RANK_CH[t0] + ')';
+            case 6: return '풀하우스 (' + RANK_CH[t0] + ' 위 ' + RANK_CH[t1] + ')';
+            case 5: return '플러시 (' + RANK_CH[t0] + ' 하이)';
+            case 4: return '스트레이트 (' + RANK_CH[t0] + ' 하이)';
+            case 3: return '트리플 (' + RANK_CH[t0] + ')';
+            case 2: return '투페어 (' + RANK_CH[t0] + ', ' + RANK_CH[t1] + ')';
+            case 1: return '원페어 (' + RANK_CH[t0] + ')';
+            default: return '하이카드 (' + RANK_CH[t0] + ')';
+        }
+    }
+    /* partial hand name for 2~4 cards (preflop / flop display) */
+    function partialName(cards) {
+        var cnt = zeros(13), i, vals = [];
+        for (i = 0; i < cards.length; i++) { cnt[cards[i] >> 2]++; vals.push(cards[i] >> 2); }
+        vals.sort(function (a, b) { return b - a; });
+        var pairs = [], trips = false;
+        for (i = 12; i >= 0; i--) { if (cnt[i] >= 3) trips = true; if (cnt[i] === 2) pairs.push(i); }
+        if (trips) return '트리플 (' + RANK_CH[vals[0]] + ')';
+        if (pairs.length >= 2) return '투페어 (' + RANK_CH[pairs[0]] + ', ' + RANK_CH[pairs[1]] + ')';
+        if (pairs.length === 1) return '원페어 (' + RANK_CH[pairs[0]] + ')';
+        return '하이카드 (' + RANK_CH[vals[0]] + ')';
+    }
+
+    /* ---------------- Starting hand class & preflop equity table ---------------- */
+    function handClassIdx(c1, c2) {
+        var r1 = c1 >> 2, r2 = c2 >> 2;
+        var hi = r1 > r2 ? r1 : r2, lo = r1 > r2 ? r2 : r1;
+        if (hi === lo) return hi;
+        var suited = ((c1 & 3) === (c2 & 3)) ? 1 : 0;
+        return 13 + hi * (hi - 1) + lo * 2 + suited;
+    }
+    function handClassLabel(hole) {
+        var r1 = hole[0] >> 2, r2 = hole[1] >> 2;
+        var hi = r1 > r2 ? r1 : r2, lo = r1 > r2 ? r2 : r1;
+        if (hi === lo) return '포켓 ' + RANK_CH[hi];
+        var suited = ((hole[0] & 3) === (hole[1] & 3));
+        return RANK_CH[hi] + ' ' + RANK_CH[lo] + (suited ? ' 수티드' : ' 오프수트');
+    }
+    /* PREFLOP[idx*5 + k-1] = 상대 k명(랜덤 핸드) 대비 승률 × 10000 */
+    var PREFLOP = [5077,3127,2226,1775,1567,5396,3436,2396,1906,1601,5796,3730,2700,2062,1749,6036,3971,2847,2142,1785,6283,4272,3117,2364,1906,6512,4595,3408,2719,2272,6891,5089,3834,2985,2448,7346,5454,4153,3327,2763,7524,5765,4519,3633,3043,7781,6218,4950,4044,3375,8071,6555,5297,4383,3709,8200,6877,5846,5018,4332,8518,7334,6365,5605,4956,3229,1977,1390,1098,903,3632,2466,1895,1588,1361,3308,2061,1490,1182,977,3626,2360,1841,1531,1309,3364,2159,1573,1249,1057,3819,2574,2033,1639,1430,3561,2227,1582,1216,1030,3882,2614,2012,1641,1424,3630,2372,1732,1366,1163,4048,2771,2163,1820,1580,3770,2466,1830,1420,1191,4240,2973,2259,1895,1610,3551,2163,1529,1148,932,3733,2432,1815,1474,1248,3590,2241,1621,1288,1049,3901,2660,2031,1695,1427,3843,2464,1810,1436,1185,4116,2844,2209,1778,1533,3900,2631,2013,1570,1319,4305,2992,2283,1869,1600,3515,2096,1455,1091,863,3792,2419,1844,1488,1249,3742,2211,1546,1208,988,4051,2700,2076,1725,1445,3877,2489,1856,1491,1227,4238,2852,2196,1813,1551,3915,2612,1929,1512,1272,4491,3152,2446,2051,1775,4096,2814,2105,1676,1395,4447,3098,2384,1987,1727,3714,2171,1553,1165,918,3955,2525,1894,1528,1316,3754,2241,1571,1228,989,4089,2618,1976,1611,1316,3887,2427,1752,1358,1096,4252,2745,2093,1710,1471,4195,2640,1939,1516,1239,4442,2979,2289,1901,1640,4142,2717,2045,1593,1355,4585,3200,2526,2111,1795,4366,2931,2251,1798,1453,4786,3410,2655,2197,1871,3866,2254,1585,1177,934,4123,2682,2000,1644,1413,3917,2286,1636,1218,976,4279,2761,2090,1666,1364,3996,2401,1732,1319,1031,4325,2772,2082,1709,1426,4407,2794,2007,1520,1232,4616,3057,2340,1909,1659,4536,2898,2177,1710,1431,4788,3263,2490,2042,1757,4644,3125,2362,1857,1533,4898,3440,2707,2222,1920,4732,3248,2484,1937,1593,4908,3472,2807,2343,2012,4108,2485,1759,1379,1122,4574,2926,2162,1783,1513,4292,2580,1800,1357,1104,4609,2940,2204,1788,1499,4330,2653,1861,1421,1116,4562,2967,2250,1814,1549,4562,2831,2024,1539,1240,4714,3157,2370,1886,1600,4512,2850,2094,1660,1367,4870,3352,2575,2119,1803,4676,3073,2297,1789,1458,5069,3420,2639,2160,1858,4941,3355,2524,1997,1634,5241,3697,2937,2439,2071,5112,3563,2727,2188,1864,5469,3901,3091,2566,2181,4465,2639,1811,1382,1128,4602,2883,2160,1701,1439,4612,2792,1919,1529,1263,4904,3121,2365,1927,1645,4679,2870,2059,1542,1223,4898,3202,2436,1971,1694,4671,2895,2032,1579,1288,4994,3294,2483,2047,1738,4763,2929,2141,1625,1274,4981,3247,2482,2018,1694,4920,3201,2331,1863,1485,5193,3500,2635,2170,1862,5123,3343,2542,2056,1734,5478,3756,2892,2318,1978,5400,3648,2776,2254,1892,5515,3871,3070,2563,2224,5539,3856,3046,2503,2107,5707,4174,3407,2894,2532,4731,2905,2029,1552,1247,5143,3314,2515,2073,1731,4901,2979,2111,1629,1320,5157,3358,2590,2129,1810,4909,2981,2085,1647,1343,5247,3361,2582,2084,1778,4993,3163,2235,1703,1364,5189,3478,2603,2084,1792,5038,3232,2288,1818,1511,5395,3645,2754,2229,1902,5158,3216,2338,1842,1479,5383,3507,2694,2209,1859,5399,3617,2760,2207,1816,5642,3880,2950,2415,2083,5485,3680,2716,2203,1807,5617,3911,3067,2519,2167,5765,3962,3092,2567,2121,6027,4313,3477,2903,2488,5938,4255,3306,2770,2342,6061,4534,3594,2984,2605,5063,3121,2200,1706,1369,5253,3444,2597,2131,1790,5082,3183,2312,1754,1444,5376,3594,2679,2194,1863,5359,3372,2398,1809,1475,5447,3571,2674,2196,1858,5362,3436,2492,1947,1568,5626,3803,2867,2318,1939,5467,3568,2531,1962,1599,5521,3720,2872,2308,1943,5521,3654,2694,2135,1709,5733,3983,3020,2421,2082,5624,3742,2736,2123,1722,5893,4024,3013,2451,2094,5896,3968,3039,2388,1997,6036,4204,3289,2656,2246,6146,4297,3366,2671,2227,6183,4511,3597,3016,2624,6165,4415,3423,2839,2397,6302,4545,3710,3136,2710,6141,4426,3516,2897,2465,6302,4658,3781,3209,2818,5512,3514,2537,1939,1616,5731,3899,2955,2417,2101,5674,3711,2736,2107,1768,5784,3935,2971,2433,2084,5747,3709,2696,2135,1760,5939,4106,3129,2593,2245,5882,3820,2861,2243,1820,5911,4057,3124,2573,2167,5737,3784,2754,2176,1737,5922,4091,3074,2500,2120,5808,3831,2846,2218,1825,6051,4177,3177,2566,2173,5892,3906,2867,2284,1887,6175,4355,3337,2748,2342,6046,4162,3173,2522,2108,6269,4379,3402,2860,2456,6251,4417,3375,2766,2305,6466,4725,3731,3115,2691,6298,4493,3468,2868,2422,6641,4919,3945,3352,2890,6316,4586,3656,3031,2552,6685,4946,4011,3374,2969,6493,4726,3794,3171,2766,6722,5075,4153,3494,3097];
+    function preflopEquity(c1, c2, nOpp) {
+        var idx = handClassIdx(c1, c2);
+        var k = nOpp < 1 ? 1 : (nOpp > 5 ? 5 : nOpp);
+        return PREFLOP[idx * 5 + (k - 1)] / 10000;
+    }
+
+    /* ---------------- Postflop Monte Carlo equity ---------------- */
+    var _known = new Uint8Array(52), _pool = new Int32Array(52), _seven = new Int32Array(7);
+    function equityPostflop(H, s, nOpp, samples) {
+        var hole = H.hole[s], board = H.board, need = 5 - board.length;
+        var i, t, d;
+        for (i = 0; i < 52; i++) _known[i] = 0;
+        _known[hole[0]] = 1; _known[hole[1]] = 1;
+        for (i = 0; i < board.length; i++) _known[board[i]] = 1;
+        var pl = _pool, pn = 0;
+        for (i = 0; i < 52; i++) if (!_known[i]) pl[pn++] = i;
+        var nDraw = need + 2 * nOpp;
+        var wins = 0;
+        for (t = 0; t < samples; t++) {
+            for (d = 0; d < nDraw; d++) {
+                var j = d + Math.floor(rng() * (pn - d));
+                if (j >= pn) j = pn - 1;
+                var tmp = pl[d]; pl[d] = pl[j]; pl[j] = tmp;
+            }
+            _seven[0] = hole[0]; _seven[1] = hole[1];
+            var ix = 2;
+            for (i = 0; i < board.length; i++) _seven[ix++] = board[i];
+            for (i = 0; i < need; i++) _seven[ix++] = pl[i];
+            var my = eval7arr(_seven);
+            var better = 0, ties = 0;
+            for (var o = 0; o < nOpp; o++) {
+                _seven[0] = pl[need + o * 2]; _seven[1] = pl[need + o * 2 + 1];
+                var os = eval7arr(_seven);
+                if (os > my) better++;
+                else if (os === my) ties++;
+            }
+            if (better === 0) wins += 1 / (ties + 1);
+        }
+        return wins / samples;
+    }
+
+    /* ---------------- Hand state ---------------- */
+    function contendersOf(H) {
+        var a = [], s;
+        for (s = 0; s < NSEATS; s++) if (H.dealt[s] && !H.folded[s]) a.push(s);
+        return a;
+    }
+    function commit(H, s, amt) {
+        if (amt < 0) amt = 0;
+        if (amt > H.stacks[s]) amt = H.stacks[s];
+        H.stacks[s] -= amt; H.bets[s] += amt; H.total[s] += amt; H.pot += amt;
+        return amt;
+    }
+    function needsAction(H, s) {
+        return H.dealt[s] && !H.folded[s] && H.stacks[s] > 0 && (!H.acted[s] || H.bets[s] < H.currentBet);
+    }
+    function nextLiveAfter(T, from) {
+        for (var i = 1; i <= NSEATS; i++) { var s = (from + i) % NSEATS; if (T.stacks[s] > 0) return s; }
+        return from;
+    }
+    function levelOf(handIdx) {
+        var l = Math.floor(handIdx / HANDS_PER_LEVEL);
+        return l >= BLIND_LEVELS.length ? BLIND_LEVELS.length - 1 : l;
+    }
+    function createHand(T) {
+        var s, i;
+        var lv = levelOf(T.handsPlayed);
+        var bl = BLIND_LEVELS[lv];
+        var H = {
+            level: lv, blinds: bl, bbAmount: bl[1],
+            stacks: zeros(NSEATS), preStacks: T.stacks.slice(),
+            dealt: zeros(NSEATS, false), hole: zeros(NSEATS, null),
+            board: [], deck: null, street: 0, stage: null, actor: null,
+            bets: zeros(NSEATS), total: zeros(NSEATS), folded: zeros(NSEATS, false),
+            acted: zeros(NSEATS, false), raises: zeros(NSEATS),
+            pot: 0, currentBet: 0, lastRaise: bl[1], lastAggressor: null,
+            sb: -1, bb: -1, button: -1
+        };
+        for (s = 0; s < NSEATS; s++) H.stacks[s] = T.stacks[s];
+        var live = [];
+        for (s = 0; s < NSEATS; s++) if (T.stacks[s] > 0) live.push(s);
+        for (i = 0; i < live.length; i++) H.dealt[live[i]] = true;
+        /* 버튼: 첫 핸드는 T.button(랜덤 지정), 이후 라이브 좌석 시계방향 */
+        var btn;
+        if (T.handsPlayed === 0) btn = T.button;
+        else btn = nextLiveAfter(T, T.button);
+        H.button = btn; T.button = btn;
+        if (live.length === 2) { H.sb = btn; H.bb = nextLiveAfter(T, btn); }
+        else { H.sb = nextLiveAfter(T, btn); H.bb = nextLiveAfter(T, H.sb); }
+        /* 덱 셔플 → 홀카드 딜 (SB부터 시계방향, 1장씩 두 바퀴) */
+        H.deck = shuffleDeck(makeDeck());
+        var startIdx = live.indexOf(H.sb);
+        for (var rd = 0; rd < 2; rd++) {
+            for (i = 0; i < live.length; i++) {
+                var seat = live[(startIdx + i) % live.length];
+                if (!H.hole[seat]) H.hole[seat] = [];
+                H.hole[seat].push(H.deck.pop());
+            }
+        }
+        /* 블라인드 */
+        commit(H, H.sb, Math.min(bl[0], H.stacks[H.sb]));
+        commit(H, H.bb, Math.min(bl[1], H.stacks[H.bb]));
+        H.currentBet = Math.max(H.bets[H.sb], H.bets[H.bb]);
+        H.lastRaise = bl[1];
+        H.actor = H.bb;
+        H.stage = null;
+        advance(H);
+        return H;
+    }
+
+    /* 다음 액터/스트리트 진행 */
+    function advance(H) {
+        var guard = 0;
+        while (guard++ < 32) {
+            if (H.stage) return;
+            var cont = contendersOf(H);
+            if (cont.length <= 1) { H.stage = 'closed'; H.actor = null; return; }
+            var cur = H.actor, n = null, i, s;
+            if (cur !== null) {
+                for (i = 1; i <= NSEATS; i++) { s = (cur + i) % NSEATS; if (needsAction(H, s)) { n = s; break; } }
+            }
+            if (n !== null) { H.actor = n; return; }
+            /* 베팅 라운드 완료 → 다음 스트리트 */
+            if (H.street >= 3) { H.stage = 'showdown'; H.actor = null; return; }
+            H.street++;
+            if (H.street === 1) { H.board.push(H.deck.pop(), H.deck.pop(), H.deck.pop()); }
+            else { H.board.push(H.deck.pop()); }
+            H.bets = zeros(NSEATS); H.acted = zeros(NSEATS, false);
+            H.currentBet = 0; H.lastRaise = H.bbAmount;
+            H.actor = H.button;
+            /* 칩을 가진 컨텐더가 2명 미만이면 (올인 런아웃) 베팅 없이 남은 보드를 자동으로 깐다 */
+            var canAct = 0;
+            for (var q = 0; q < NSEATS; q++) if (H.dealt[q] && !H.folded[q] && H.stacks[q] > 0) canAct++;
+            if (canAct < 2) H.actor = null;   // 다음 루프에서 needsAction 없음 → 스트리트 자동 진행
+        }
+    }
+
+    function applyAction(H, s, action, amount) {
+        var paid = 0, kind = 'check', toCall = H.currentBet - H.bets[s];
+        if (action === 'fold') {
+            H.folded[s] = true; H.acted[s] = true; kind = 'fold';
+        } else if (action === 'check' && toCall === 0) {
+            H.acted[s] = true; kind = 'check';
+        } else if (action === 'call' || action === 'check') {
+            paid = commit(H, s, Math.min(toCall, H.stacks[s]));
+            H.acted[s] = true;
+            kind = paid > 0 ? 'call' : 'check';
+        } else if (action === 'raise' || action === 'bet' || action === 'allin') {
+            var maxTo = H.bets[s] + H.stacks[s];
+            var target = (action === 'allin') ? maxTo : Math.floor(Number(amount) || 0);
+            var minTo = Math.min(maxTo, H.currentBet + Math.max(H.lastRaise, H.bbAmount));
+            if (target < minTo) target = minTo;
+            if (target > maxTo) target = maxTo;
+            paid = commit(H, s, target - H.bets[s]);
+            H.acted[s] = true;
+            if (H.bets[s] > H.currentBet) {
+                var rs = H.bets[s] - H.currentBet;
+                if (rs >= H.lastRaise) H.lastRaise = rs;
+                H.currentBet = H.bets[s];
+                for (var t = 0; t < NSEATS; t++) if (t !== s) H.acted[t] = false;
+                H.raises[s]++;
+                H.lastAggressor = s;
+                kind = 'raise';
+            } else kind = paid > 0 ? 'call' : 'check';
+        } else {
+            H.folded[s] = true; H.acted[s] = true; kind = 'fold';
+        }
+        var out = {
+            seat: s, kind: kind, paid: paid, to: kind === 'fold' ? 0 : H.bets[s],
+            allin: H.stacks[s] === 0 && H.dealt[s] && !H.folded[s]
+        };
+        advance(H);
+        return out;
+    }
+
+    function actionInfo(H, s) {
+        if (s === undefined) s = H.actor;
+        if (s === null || s === undefined || !needsAction(H, s)) return null;
+        var toCall = H.currentBet - H.bets[s];
+        var callAmt = Math.min(toCall, H.stacks[s]);
+        var maxTo = H.bets[s] + H.stacks[s];
+        var minTo = Math.min(maxTo, H.currentBet + Math.max(H.lastRaise, H.bbAmount));
+        return {
+            seat: s, toCall: toCall, callAmt: callAmt, canCheck: toCall === 0,
+            canRaise: maxTo > H.currentBet, minRaiseTo: minTo, maxRaiseTo: maxTo,
+            stack: H.stacks[s], bet: H.bets[s], pot: H.pot, street: H.street,
+            potOdds: toCall > 0 ? toCall / (H.pot + toCall) : 0
+        };
+    }
+
+    /* ---------------- AI ---------------- */
+    function sizeRaise(H, s, style, strong) {
+        var bb = H.bbAmount, pot = H.pot;
+        var toCall = H.currentBet - H.bets[s];
+        var maxTo = H.bets[s] + H.stacks[s];
+        var unit = Math.max(5, Math.round(bb / 10));
+        var frac = strong ? (0.55 + rng() * 0.35) * (0.85 + style.aggr * 0.25) : (0.42 + rng() * 0.25);
+        var target = H.currentBet + (pot + toCall) * frac;
+        target = Math.round(target / unit) * unit;
+        var minTo = Math.min(maxTo, H.currentBet + Math.max(H.lastRaise, bb));
+        if (target < minTo) target = minTo;
+        if (target > maxTo) target = maxTo;
+        if (target <= H.currentBet) target = Math.min(maxTo, Math.max(H.currentBet + 1, minTo));
+        return target;
+    }
+
+    function aiDecide(H, s, styleOverride) {
+        var style = styleOverride || globalStyle || AI_STYLES[s] || AI_STYLES[0];
+        var stack = H.stacks[s];
+        var toCall = H.currentBet - H.bets[s];
+        var pot = H.pot;
+        var conts = contendersOf(H);
+        var nOpp, i, t;
+        if (toCall > 0) {
+            /* 맞서는 상대: 현재 베팅액을 이미 걸어둔(레이즈·콜) 컨텐더만 집계 */
+            nOpp = 0;
+            for (i = 0; i < conts.length; i++) { t = conts[i]; if (t !== s && H.bets[t] >= H.currentBet) nOpp++; }
+            if (nOpp < 1) nOpp = 1;
+        } else {
+            nOpp = conts.length - 1;
+        }
+        if (nOpp < 1) nOpp = 1;
+        var eq;
+        if (H.board.length === 0) eq = preflopEquity(H.hole[s][0], H.hole[s][1], nOpp);
+        else eq = equityPostflop(H, s, nOpp, H.board.length >= 5 ? 16 : 20);
+        eq += (rng() - 0.5) * 0.024;
+        if (eq < 0) eq = 0; if (eq > 1) eq = 1;
+        var base = 1 / (nOpp + 1);
+        var rel = eq / base;
+        /* 상대 레이즈 = 강한 레인지: 수비(콜/폴드) 판단에서는 상대 레이즈 횟수만큼 승률을 할인 */
+        var oppRaises = 0;
+        for (i = 0; i < conts.length; i++) { t = conts[i]; if (t !== s) oppRaises += H.raises[t]; }
+        if (oppRaises > 2) oppRaises = 2;
+        var eqDef = oppRaises > 0 ? eq * Math.pow(0.86, oppRaises) : eq;
+        var maxTo = H.bets[s] + stack;
+        var canRaise = maxTo > H.currentBet && stack > 0;
+        var d = { action: 'check', amount: 0, eq: eq, rel: rel, bluff: false };
+
+        if (toCall > 0) {
+            var po = toCall / (pot + toCall);
+            /* 올인(또는 올인 상대)을 마주하면 팟 오즈만으로 판단 — 과도한 타이트 마진을 쓰지 않는다 */
+            var facingAllin = toCall >= stack || (H.lastAggressor !== null && H.lastAggressor !== s && H.stacks[H.lastAggressor] === 0);
+            if (facingAllin) {
+                if (eq > po + style.tight * 0.08) { d.action = 'call'; return d; }
+                d.action = 'fold'; return d;
+            }
+            if (eqDef < po + style.tight) { d.action = 'fold'; return d; }
+            if (canRaise && rel > 1.55 && rng() < style.aggr * 0.40) { d.action = 'raise'; d.amount = sizeRaise(H, s, style, true); return d; }
+            if (canRaise && rel < 0.85 && rng() < style.bluff * 0.15) { d.action = 'raise'; d.amount = sizeRaise(H, s, style, false); d.bluff = true; return d; }
+            d.action = 'call'; return d;
+        }
+        if (canRaise) {
+            var p = Math.max(0, rel - 1.02) * 1.35 * style.aggr;
+            if (p > 0.9) p = 0.9;
+            var bluffP = rel < 0.92 ? style.bluff * 0.35 : 0;
+            if (rng() < p) { d.action = 'raise'; d.amount = sizeRaise(H, s, style, true); return d; }
+            if (rng() < bluffP) { d.action = 'raise'; d.amount = sizeRaise(H, s, style, false); d.bluff = true; return d; }
+        }
+        d.action = 'check';
+        return d;
+    }
+
+    /* ---------------- Settlement ---------------- */
+    function buildPots(H) {
+        var levels = [], seen = {}, s, i;
+        for (s = 0; s < NSEATS; s++) if (H.total[s] > 0 && !seen[H.total[s]]) { seen[H.total[s]] = 1; levels.push(H.total[s]); }
+        levels.sort(function (a, b) { return a - b; });
+        var pots = [], prev = 0, carry = 0;
+        for (i = 0; i < levels.length; i++) {
+            var L = levels[i], amount = 0, elig = [];
+            for (s = 0; s < NSEATS; s++) {
+                var lo = H.total[s] < prev ? H.total[s] : prev;
+                var hi = H.total[s] < L ? H.total[s] : L;
+                if (hi > lo) amount += hi - lo;
+                if (H.dealt[s] && !H.folded[s] && H.total[s] >= L) elig.push(s);
+            }
+            amount += carry; carry = 0;
+            if (!elig.length) { carry += amount; continue; }
+            var last = pots.length ? pots[pots.length - 1] : null;
+            if (last && last.elig.length === elig.length && last.elig.join(',') === elig.join(',')) last.amount += amount;
+            else pots.push({ amount: amount, elig: elig });
+            prev = L;
+        }
+        if (carry > 0 && pots.length) pots[pots.length - 1].amount += carry;
+        return pots;
+    }
+    function evalSeat(H, s) {
+        var h = H.hole[s], b = H.board;
+        return eval7(h[0], h[1], b[0], b[1], b[2], b[3], b[4]);
+    }
+    function dealr(a, b) { return a - b; }
+    function finishHand(H) {
+        var s, i, j;
+        var cont = contendersOf(H);
+        var payouts = zeros(NSEATS);
+        var res = { stage: H.stage, contenders: cont, winners: [], potWinners: [], pots: [], payouts: payouts, totalPot: 0, scores: zeros(NSEATS), showdown: [] };
+        var tot = 0;
+        for (s = 0; s < NSEATS; s++) tot += H.total[s];
+        res.totalPot = tot;
+        if (!H.stage) { /* 안전장치: 미완료 핸드는 쇼다운 처리 */ H.stage = 'showdown'; }
+        if (H.stage === 'closed' || cont.length <= 1) {
+            var w = cont.length ? cont[0] : 0;
+            payouts[w] = tot;
+            res.winners = [w];
+            res.pots = [{ amount: tot, elig: [w] }];
+            res.potWinners = [[w]];
+            H.stacks[w] += payouts[w];
+            return res;
+        }
+        var pots = buildPots(H);
+        var scores = zeros(NSEATS);
+        for (i = 0; i < cont.length; i++) scores[cont[i]] = evalSeat(H, cont[i]);
+        res.scores = scores;
+        for (i = 0; i < pots.length; i++) {
+            var pot = pots[i], best = -1, ws = [];
+            for (j = 0; j < pot.elig.length; j++) {
+                var sc = scores[pot.elig[j]];
+                if (sc > best) { best = sc; ws = [pot.elig[j]]; }
+                else if (sc === best) ws.push(pot.elig[j]);
+            }
+            ws.sort(function (a, b) {
+                return (((a - H.button - 1) % NSEATS + NSEATS) % NSEATS) - (((b - H.button - 1) % NSEATS + NSEATS) % NSEATS);
+            });
+            var share = Math.floor(pot.amount / ws.length), rem = pot.amount - share * ws.length;
+            for (j = 0; j < ws.length; j++) payouts[ws[j]] += share + (j < rem ? 1 : 0);
+            res.pots.push({ amount: pot.amount, elig: pot.elig });
+            res.potWinners.push(ws);
+        }
+        for (s = 0; s < NSEATS; s++) H.stacks[s] += payouts[s];
+        res.winners = res.potWinners.length ? res.potWinners[0].slice() : [];
+        for (i = 0; i < cont.length; i++) res.showdown.push({ seat: cont[i], score: scores[cont[i]], name: scoreName(scores[cont[i]]) });
+        return res;
+    }
+
+    function prizeFor(buyin, place) {
+        if (place === 1) return Math.round(buyin * PRIZE_FIRST);
+        if (place === 2) return Math.round(buyin * PRIZE_SECOND);
+        return 0;
+    }
+    function drawBountyMult() {
+        var r = rng() * BOUNTY_W, acc = 0;
+        if (r < 0) r = 0;
+        for (var i = 0; i < BOUNTY_TABLE.length; i++) {
+            acc += BOUNTY_TABLE[i][1];
+            if (r < acc) return BOUNTY_TABLE[i][0];
+        }
+        return BOUNTY_TABLE[BOUNTY_TABLE.length - 1][0];
+    }
+    function bountyAmount(buyin, mult) { return Math.round(buyin * mult); }
+
+    function newTournament(buyin) {
+        var T = {
+            buyin: buyin, stacks: zeros(NSEATS), places: zeros(NSEATS),
+            koBy: zeros(NSEATS), bountyEarned: zeros(NSEATS),
+            alive: NSEATS, handsPlayed: 0, button: -1,
+            over: false, champion: null, heroPlace: 0, heroPrize: 0, heroKO: 0, heroBounty: 0
+        };
+        for (var s = 0; s < NSEATS; s++) T.stacks[s] = START_STACK;
+        T.button = rint(NSEATS);
+        return T;
+    }
+
+    /* 핸드 종료 후 토너먼트 반영: 탈락·순위·바운티·상금 */
+    function applyHandResult(T, H, res) {
+        var out = { busts: [], champion: null, heroPlace: 0, heroPrize: 0, over: false };
+        var s, i;
+        for (s = 0; s < NSEATS; s++) T.stacks[s] = H.stacks[s];
+        T.handsPlayed++;
+        var busted = [];
+        for (s = 0; s < NSEATS; s++) if (H.dealt[s] && H.stacks[s] === 0 && T.places[s] === 0) busted.push(s);
+        busted.sort(function (a, b) { return H.preStacks[a] - H.preStacks[b]; });
+        /* 같은 스택으로 동시 탈락한 경우 좌석 편향이 없도록 rng로 순서를 섞는다 */
+        for (i = 0; i < busted.length;) {
+            var j2 = i;
+            while (j2 + 1 < busted.length && H.preStacks[busted[j2 + 1]] === H.preStacks[busted[i]]) j2++;
+            for (var k2 = j2; k2 > i; k2--) {
+                var m2 = i + rint(k2 - i + 1);
+                var tmp2 = busted[k2]; busted[k2] = busted[m2]; busted[m2] = tmp2;
+            }
+            i = j2 + 1;
+        }
+        for (i = 0; i < busted.length; i++) {
+            var b = busted[i];
+            var place = T.alive;
+            T.places[b] = place; T.alive--;
+            var elim = -1;
+            for (var pi = res.pots.length - 1; pi >= 0; pi--) {
+                if (res.pots[pi].elig.indexOf(b) >= 0) { elim = res.potWinners[pi][0]; break; }
+            }
+            if (elim < 0 && res.winners.length) elim = res.winners[0];
+            var mult = drawBountyMult();
+            var amt = bountyAmount(T.buyin, mult);
+            if (elim >= 0) { T.koBy[elim]++; T.bountyEarned[elim] += amt; }
+            if (elim === 0) { T.heroKO++; T.heroBounty += amt; }
+            out.busts.push({ seat: b, place: place, by: elim, mult: mult, amount: amt });
+        }
+        if (T.places[0] > 0) {
+            T.heroPlace = T.places[0];
+            T.heroPrize = prizeFor(T.buyin, T.places[0]);
+            T.over = true;
+        } else if (T.alive === 1) {
+            for (s = 0; s < NSEATS; s++) if (T.places[s] === 0 && T.stacks[s] > 0) { T.champion = s; T.places[s] = 1; }
+            T.heroPlace = 1;
+            T.heroPrize = prizeFor(T.buyin, 1);
+            T.over = true;
+        }
+        out.champion = T.champion;
+        out.heroPlace = T.heroPlace;
+        out.heroPrize = T.heroPrize;
+        out.over = T.over;
+        return out;
+    }
+
+    /* ---------------- 자동 진행 (시뮬레이션/QA용) ---------------- */
+    function runHandAuto(T, policy0) {
+        var H = createHand(T);
+        var guard = 0;
+        while (H.actor !== null && guard++ < 500) {
+            var s = H.actor;
+            var d = (s === 0 && policy0) ? policy0(H) : aiDecide(H, s);
+            applyAction(H, s, d.action, d.amount);
+        }
+        var res = finishHand(H);
+        var out = applyHandResult(T, H, res);
+        return { H: H, res: res, out: out };
+    }
+    function playTournament(buyin, policy0, maxHands) {
+        var T = newTournament(buyin);
+        var guard = 0, lim = maxHands || 500;
+        while (!T.over && guard++ < lim) runHandAuto(T, policy0);
+        return T;
+    }
+
+    return {
+        NSEATS: NSEATS, START_STACK: START_STACK, HANDS_PER_LEVEL: HANDS_PER_LEVEL,
+        BLIND_LEVELS: BLIND_LEVELS, RAKE: RAKE, BOUNTY_TABLE: BOUNTY_TABLE, BOUNTY_W: BOUNTY_W,
+        PRIZE_FIRST: PRIZE_FIRST, PRIZE_SECOND: PRIZE_SECOND, AI_STYLES: AI_STYLES,
+        RANK_CH: RANK_CH, SUIT_CH: SUIT_CH,
+        setRng: setRng, setGlobalStyle: setGlobalStyle, getRng: function () { return rng; }, rint: rint,
+        cardRank: cardRank, cardSuit: cardSuit, cardStr: cardStr, isRed: isRed,
+        makeDeck: makeDeck, shuffleDeck: shuffleDeck,
+        eval7: eval7, eval5: eval5, best5: best5, scoreCat: scoreCat, scoreName: scoreName, partialName: partialName,
+        handClassIdx: handClassIdx, handClassLabel: handClassLabel, preflopEquity: preflopEquity,
+        equityPostflop: equityPostflop,
+        contendersOf: contendersOf, needsAction: needsAction, levelOf: levelOf,
+        createHand: createHand, applyAction: applyAction, advance: advance, actionInfo: actionInfo,
+        aiDecide: aiDecide, sizeRaise: sizeRaise,
+        buildPots: buildPots, finishHand: finishHand, evalSeat: evalSeat,
+        prizeFor: prizeFor, drawBountyMult: drawBountyMult, bountyAmount: bountyAmount,
+        newTournament: newTournament, applyHandResult: applyHandResult,
+        runHandAuto: runHandAuto, playTournament: playTournament
+    };
+})();
+/* ===== CORE_END ===== */
+
+/* ================= UI ================= */
+const $ = function (id) { return document.getElementById(id); };
+let timeScale = 1;
+const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms * timeScale); }); };
+window.THBUI = { setSpeed: function (f) { timeScale = Math.max(0.01, Number(f) || 1); }, get speed() { return timeScale; } };
+function fmt(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
+
+const STORE_STATS = 'thb_stats_v1';
+const STORE_HISTORY = 'thb_history_v1';
+const STORE_BUYIN = 'thb_buyin_v1';
+const STORE_SOUND = 'thb_sound_v1';
+const HISTORY_MAX = 12;
+const BUYIN_PRESETS = [100, 500, 1000, 5000, 10000];
+
+/* ---------------- Sound ---------------- */
+const SFX = (function () {
+    let actx = null;
+    let muted = false;
+    try { muted = localStorage.getItem(STORE_SOUND) === 'off'; } catch (e) {}
+    function ensure() {
+        if (!actx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) try { actx = new AC(); } catch (e) {}
+        }
+        if (actx && actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+        return actx;
+    }
+    function tone(freq, dur, type, vol, delay, slideTo) {
+        if (muted) return;
+        const c = ensure(); if (!c) return;
+        const t = c.currentTime + (delay || 0);
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, t);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol || 0.05, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(c.destination);
+        o.start(t); o.stop(t + dur + 0.03);
+    }
+    function noise(dur, vol, delay, f0, f1) {
+        if (muted) return;
+        const c = ensure(); if (!c) return;
+        const t = c.currentTime + (delay || 0);
+        const len = Math.max(1, Math.floor(c.sampleRate * dur));
+        const buf = c.createBuffer(1, len, c.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        const src = c.createBufferSource(); src.buffer = buf;
+        const f = c.createBiquadFilter(); f.type = 'bandpass';
+        f.frequency.setValueAtTime(f0 || 800, t);
+        f.frequency.exponentialRampToValueAtTime(f1 || 2200, t + dur);
+        const g = c.createGain();
+        g.gain.setValueAtTime(vol || 0.05, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(f); f.connect(g); g.connect(c.destination);
+        src.start(t); src.stop(t + dur + 0.02);
+    }
+    return {
+        ensure: ensure,
+        get muted() { return muted; },
+        toggle() {
+            muted = !muted;
+            try { localStorage.setItem(STORE_SOUND, muted ? 'off' : 'on'); } catch (e) {}
+            if (!muted) tone(660, 0.08, 'sine', 0.05);
+            return muted;
+        },
+        click() { tone(520, 0.05, 'square', 0.03); },
+        chip() { noise(0.06, 0.03, 0, 1800, 3200); tone(880, 0.05, 'triangle', 0.03); },
+        deal() { noise(0.09, 0.045, 0, 1200, 2600); },
+        flip() { tone(720, 0.06, 'triangle', 0.04, 0, 980); },
+        check() { tone(160, 0.07, 'sine', 0.07); tone(120, 0.06, 'sine', 0.05, 0.07); },
+        raise() { tone(440, 0.08, 'square', 0.045); tone(660, 0.1, 'square', 0.045, 0.07); noise(0.08, 0.04, 0, 1500, 2600); },
+        allin() { [392, 523, 659].forEach(function (f, i) { tone(f, 0.16, 'sawtooth', 0.045, i * 0.06); }); noise(0.25, 0.05, 0, 600, 2400); },
+        fold() { tone(220, 0.12, 'sine', 0.03, 0, 140); },
+        turn() { [880, 1174].forEach(function (f, i) { tone(f, 0.09, 'sine', 0.045, i * 0.08); }); },
+        win() { [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, 0.16, 'triangle', 0.05, i * 0.07); }); },
+        lose() { tone(220, 0.25, 'sine', 0.04, 0, 120); },
+        bounty() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { tone(f, 0.2, 'square', 0.045, i * 0.07); }); noise(0.35, 0.06, 0.1, 500, 3600); },
+        champion() { [261.63, 329.63, 392, 523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { tone(f, 0.3, 'square', 0.05, i * 0.09); }); noise(0.7, 0.08, 0.2, 300, 4800); },
+        bust() { [196, 164.8, 130.8].forEach(function (f, i) { tone(f, 0.3, 'sawtooth', 0.045, i * 0.12, f * 0.8); }); },
+        reward() { [659.25, 880, 1174.7].forEach(function (f, i) { tone(f, 0.16, 'sine', 0.05, i * 0.07); }); },
+        bad() { tone(200, 0.22, 'sine', 0.04, 0, 110); }
+    };
+})();
+
+/* ---------------- State ---------------- */
+let balance = Wallet.getBalance();
+let buyin = 1000;
+let G = null;              // tournament
+let H = null;              // current hand
+let busy = false;
+let awaitingPlayer = false;
+let playerResolve = null;
+let nextHandResolve = null;
+let raiseOpen = false;
+let revealed = [false, false, false, false, false, false];
+let lastBoardLen = 0;
+let loopToken = 0;
+let tourBounty = 0;
+let tourKO = 0;
+
+let stats = { tours: 0, wins: 0, itm: 0, net: 0, bounty: 0, best: 0, maxKO: 0, placeSum: 0 };
+let history = [];
+
+/* ---------------- Wallet ---------------- */
+function renderBalance(pop) {
+    $('balanceText').textContent = fmt(balance);
+    if (pop) {
+        const el = $('walletEl');
+        el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    }
+}
+function addChips(n) {
+    balance = Math.max(0, Math.round(balance + n));
+    Wallet.setBalance(balance);
+    renderBalance(true);
+}
+Wallet.subscribe(function (shared) {
+    if (busy) return;
+    if (shared === balance) return;
+    balance = shared;
+    renderBalance();
+});
+
+/* ---------------- Stats ---------------- */
+function loadStats() {
+    try {
+        const s = JSON.parse(localStorage.getItem(STORE_STATS) || 'null');
+        if (s && typeof s === 'object') {
+            stats.tours = +s.tours || 0; stats.wins = +s.wins || 0; stats.itm = +s.itm || 0;
+            stats.net = +s.net || 0; stats.bounty = +s.bounty || 0; stats.best = +s.best || 0;
+            stats.maxKO = +s.maxKO || 0; stats.placeSum = +s.placeSum || 0;
+        }
+        const h = JSON.parse(localStorage.getItem(STORE_HISTORY) || 'null');
+        if (Array.isArray(h)) history = h.slice(-HISTORY_MAX);
+    } catch (e) {}
+}
+function saveStats() {
+    try {
+        localStorage.setItem(STORE_STATS, JSON.stringify(stats));
+        localStorage.setItem(STORE_HISTORY, JSON.stringify(history.slice(-HISTORY_MAX)));
+    } catch (e) {}
+}
+function renderStats() {
+    $('statTours').textContent = fmt(stats.tours);
+    $('statWins').textContent = fmt(stats.wins);
+    $('statITM').textContent = fmt(stats.itm);
+    const netEl = $('statNet');
+    netEl.textContent = stats.net === 0 ? '0' : ((stats.net > 0 ? '+' : '−') + fmt(Math.abs(stats.net)));
+    netEl.className = 'stat-val ' + (stats.net > 0 ? 'up' : stats.net < 0 ? 'down' : '');
+    $('statBounty').textContent = fmt(stats.bounty);
+    $('statBest').textContent = fmt(stats.best);
+    $('statMaxKO').textContent = fmt(stats.maxKO);
+    $('statAvgPlace').textContent = stats.tours > 0 ? (stats.placeSum / stats.tours).toFixed(1) + '위' : '—';
+}
+function renderHistory() {
+    const tape = $('historyTape');
+    tape.innerHTML = '';
+    history.slice(-HISTORY_MAX).forEach(function (h) {
+        const d = document.createElement('div');
+        d.className = 'hist' + (h.place === 1 ? ' win' : (h.place === 2 ? ' itm' : ''));
+        d.dataset.place = String(h.place);
+        d.dataset.net = String(h.net);
+        d.dataset.ko = String(h.ko);
+        const medal = h.place === 1 ? '🥇' : h.place === 2 ? '🥈' : h.place + '위';
+        d.innerHTML = '<span class="hn">' + medal + '</span>' + (h.net >= 0 ? '+' : '−') + fmt(Math.abs(h.net));
+        d.title = h.place + '위 · KO ' + h.ko + ' · 바운티 ' + fmt(h.bounty) + ' · 상금 ' + fmt(h.prize) + ' · 바이인 ' + fmt(h.buyin);
+        tape.appendChild(d);
+    });
+}
+
+/* ---------------- Lobby ---------------- */
+function seatName(s) { return s === 0 ? 'YOU' : THB.AI_STYLES[s].name; }
+function seatEmoji(s) { return THB.AI_STYLES[s].emoji; }
+
+function clampBuyin(v) {
+    v = Math.floor(Number(v) || 0);
+    if (!isFinite(v) || v < 100) v = 100;
+    if (v > 10000) v = 10000;
+    return v;
+}
+function setBuyin(v, silent) {
+    buyin = clampBuyin(v);
+    try { localStorage.setItem(STORE_BUYIN, String(buyin)); } catch (e) {}
+    renderBuyin();
+    if (!silent) SFX.click();
+}
+function renderBuyin() {
+    $('buyinText').textContent = fmt(buyin);
+    $('startCost').textContent = fmt(buyin);
+    $('p1Text').textContent = fmt(THB.prizeFor(buyin, 1));
+    $('p2Text').textContent = fmt(THB.prizeFor(buyin, 2));
+    $('bountyText').textContent = '×0.2~×10 (' + fmt(Math.round(buyin * 0.2)) + '~' + fmt(buyin * 10) + ')';
+    document.querySelectorAll('.preset').forEach(function (b) {
+        b.classList.toggle('active', parseInt(b.dataset.buyin, 10) === buyin);
+    });
+}
+function renderRoster() {
+    const wrap = $('roster');
+    wrap.innerHTML = '';
+    for (let s = 0; s < 6; s++) {
+        const st = THB.AI_STYLES[s];
+        const d = document.createElement('div');
+        d.className = 'r-item' + (s === 0 ? ' you' : '');
+        d.innerHTML = '<span class="r-ava">' + st.emoji + '</span><span><span class="r-nm">' + (s === 0 ? 'YOU (나)' : st.name) +
+            '</span><br><span class="r-tg">' + st.tag + '</span></span>';
+        wrap.appendChild(d);
+    }
+}
+function renderStructure() {
+    const wrap = $('structWrap');
+    let html = '<table class="struct-table"><tr><th>레벨</th><th>블라인드</th><th>레벨</th><th>블라인드</th></tr>';
+    const lv = THB.BLIND_LEVELS;
+    for (let i = 0; i < 8; i++) {
+        const a = lv[i] ? (i + 1) + '레벨 · ' + lv[i][0] + '/' + lv[i][1] : '';
+        const b = lv[i + 8] ? (i + 9) + '레벨 · ' + lv[i + 8][0] + '/' + lv[i + 8][1] : '';
+        html += '<tr><td>' + a + '</td><td class="gold">' + (lv[i] ? fmt(lv[i][0]) + ' / ' + fmt(lv[i][1]) : '') + '</td><td>' +
+            (lv[i + 8] ? (i + 9) + '레벨' : '') + '</td><td class="gold">' + (lv[i + 8] ? fmt(lv[i + 8][0]) + ' / ' + fmt(lv[i + 8][1]) : '') + '</td></tr>';
+    }
+    html += '</table>';
+    wrap.innerHTML = html;
+}
+
+function showLobby() {
+    $('lobbyView').classList.remove('hidden');
+    $('tableView').classList.add('hidden');
+}
+function showTable() {
+    $('lobbyView').classList.add('hidden');
+    $('tableView').classList.remove('hidden');
+}
+
+/* ---------------- Table DOM ---------------- */
+const seatRefs = {};
+function buildSeats() {
+    for (let s = 1; s < 6; s++) {
+        const el = $('seat' + s);
+        el.innerHTML =
+            '<div class="s-head"><span class="s-ava"></span><span class="s-name"></span></div>' +
+            '<div class="s-mid"><span class="s-cards"><i class="mc back"></i><i class="mc back"></i></span><span class="s-stack"></span></div>' +
+            '<div class="s-bet"></div>' +
+            '<div class="s-act"></div><div class="s-bubble"></div><div class="s-dealer">D</div><div class="s-blind"></div>';
+        seatRefs[s] = {
+            el: el,
+            ava: el.querySelector('.s-ava'), name: el.querySelector('.s-name'),
+            cards: el.querySelectorAll('.s-cards .mc'), stack: el.querySelector('.s-stack'),
+            bet: el.querySelector('.s-bet'), act: el.querySelector('.s-act'), bubble: el.querySelector('.s-bubble'),
+            dealer: el.querySelector('.s-dealer'), blind: el.querySelector('.s-blind')
+        };
+    }
+}
+function buildBoardSlots() {
+    const b = $('board');
+    b.innerHTML = '';
+    for (let i = 0; i < 5; i++) {
+        const d = document.createElement('div');
+        d.className = 'bslot';
+        d.id = 'bslot' + i;
+        b.appendChild(d);
+    }
+}
+function cardHTML(c, lg) {
+    return '<span class="rk">' + THB.RANK_CH[c >> 2] + '</span><span class="st">' + THB.SUIT_CH[c & 3] + '</span>';
+}
+function miniCardHTML(c) {
+    return THB.RANK_CH[c >> 2] + THB.SUIT_CH[c & 3];
+}
+
+function updateSeat(s) {
+    const r = seatRefs[s];
+    const st = THB.AI_STYLES[s];
+    const inHand = !!H;
+    const stack = inHand ? H.stacks[s] : (G ? G.stacks[s] : 0);
+    const placed = G ? G.places[s] : 0;
+    r.ava.textContent = st.emoji;
+    r.name.textContent = st.name;
+    r.stack.textContent = fmt(stack);
+    r.el.classList.toggle('active', inHand && H.actor === s);
+    r.el.classList.toggle('folded', inHand && !!H.folded[s]);
+    r.el.classList.toggle('out', placed > 0);
+    r.el.classList.remove('winner');
+    r.stack.classList.toggle('short', inHand && stack > 0 && stack <= 10 * H.bbAmount);
+    // cards
+    const dealt = inHand && H.dealt[s] && H.hole[s] && H.hole[s].length === 2;
+    for (let i = 0; i < 2; i++) {
+        const mc = r.cards[i];
+        if (!dealt) { mc.className = 'mc back'; mc.textContent = ''; }
+        else if (revealed[s]) {
+            const c = H.hole[s][i];
+            mc.className = 'mc' + (THB.isRed(c) ? ' red' : '');
+            mc.textContent = miniCardHTML(c);
+        } else { mc.className = 'mc back'; mc.textContent = ''; }
+    }
+    // bet
+    const bet = inHand ? H.bets[s] : 0;
+    r.bet.innerHTML = bet > 0 ? '<span class="chipdot"></span>' + fmt(bet) : '';
+    // dealer / blind
+    r.dealer.classList.toggle('show', inHand && H.button === s && placed === 0);
+    if (inHand && H.sb === s && placed === 0) { r.blind.textContent = 'SB'; r.blind.className = 's-blind show'; }
+    else if (inHand && H.bb === s && placed === 0) { r.blind.textContent = 'BB'; r.blind.className = 's-blind show bb'; }
+    else r.blind.className = 's-blind';
+}
+
+function setSeatAction(s, text, cls, show) {
+    const refs = s === 0 ? null : seatRefs[s];
+    if (s === 0) return; // hero action shown via heroBet
+    refs.act.textContent = text || '';
+    refs.act.className = 's-act' + (show === false || !text ? '' : ' show ' + (cls || ''));
+}
+function clearSeatActions() {
+    for (let s = 1; s < 6; s++) { seatRefs[s].act.className = 's-act'; seatRefs[s].act.textContent = ''; }
+}
+function setSeatBubble(s, text, bluff) {
+    if (s === 0) return;
+    const b = seatRefs[s].bubble;
+    if (!text) { b.className = 's-bubble'; b.textContent = ''; return; }
+    b.textContent = text;
+    b.className = 's-bubble show' + (bluff ? ' bluff' : '');
+}
+function clearBubbles() { for (let s = 1; s < 6; s++) setSeatBubble(s, ''); }
+function setSeatActive(s) {
+    for (let i = 1; i < 6; i++) seatRefs[i].el.classList.toggle('active', s === i);
+    $('heroBox').classList.toggle('active', s === 0);
+}
+
+function renderHeroCards() {
+    const wrap = $('heroCards');
+    wrap.innerHTML = '';
+    if (!H || !H.hole[0]) return;
+    for (let i = 0; i < 2; i++) {
+        const c = H.hole[0][i];
+        const d = document.createElement('div');
+        d.className = 'card lg deal' + (THB.isRed(c) ? ' red' : '');
+        d.dataset.card = THB.cardStr(c);
+        d.innerHTML = cardHTML(c, true);
+        d.style.animationDelay = (i * 0.08) + 's';
+        wrap.appendChild(d);
+    }
+}
+function renderBoard() {
+    for (let i = 0; i < 5; i++) {
+        const slot = $('bslot' + i);
+        if (!H || i >= H.board.length) {
+            slot.className = 'bslot';
+            slot.innerHTML = '';
+            continue;
+        }
+        const c = H.board[i];
+        const fresh = i >= lastBoardLen;
+        slot.className = 'bslot filled';
+        slot.innerHTML = '<div class="card deal' + (THB.isRed(c) ? ' red' : '') + '" data-card="' + THB.cardStr(c) + '">' + cardHTML(c) + '</div>';
+        if (!fresh) slot.firstChild.classList.remove('deal');
+    }
+    lastBoardLen = H ? H.board.length : 0;
+}
+function heroHandText() {
+    if (!H || !H.hole[0]) return '—';
+    const cards = H.hole[0].concat(H.board);
+    if (H.board.length === 0) return THB.handClassLabel(H.hole[0]);
+    if (cards.length >= 5) { return THB.scoreName(THB.best5(cards).score); }
+    return THB.partialName(cards);
+}
+function renderHero() {
+    if (!G) return;
+    const stack = H ? H.stacks[0] : G.stacks[0];
+    $('heroStack').textContent = fmt(stack);
+    const bet = H ? H.bets[0] : 0;
+    let bt = bet > 0 ? '베팅 ' + fmt(bet) : '';
+    if (H && H.folded[0]) bt = 'FOLD';
+    $('heroBet').textContent = bt;
+    $('heroHandBadge').textContent = heroHandText();
+    const cat = (H && H.hole[0] && H.board.length >= 3) ? THB.scoreCat(THB.best5(H.hole[0].concat(H.board)).score) : -1;
+    const b = $('heroHandBadge');
+    b.className = 'hero-badge' + (cat >= 2 ? ' big' : (cat === 1 ? ' strong' : ''));
+}
+function renderHud() {
+    if (!G) return;
+    const lvl = Math.min(THB.BLIND_LEVELS.length - 1, Math.floor(G.handsPlayed / THB.HANDS_PER_LEVEL));
+    $('hudLevel').textContent = String(lvl + 1);
+    $('hudBlinds').textContent = fmt(THB.BLIND_LEVELS[lvl][0]) + '/' + fmt(THB.BLIND_LEVELS[lvl][1]);
+    $('hudAlive').textContent = String(G.alive);
+    $('hudHand').textContent = '#' + (G.handsPlayed + (H ? 1 : 0));
+    $('hudKO').textContent = String(tourKO);
+    $('hudBounty').textContent = fmt(tourBounty);
+}
+function streetName() {
+    if (!H) return '—';
+    return ['프리플랍', '플랍', '턴', '리버'][H.street] + (H.stage === 'showdown' ? ' · 쇼다운' : '');
+}
+function renderTable() {
+    if (!G) return;
+    for (let s = 1; s < 6; s++) updateSeat(s);
+    renderHero();
+    renderBoard();
+    $('potText').textContent = fmt(H ? H.pot : 0);
+    $('streetLabel').textContent = streetName();
+    renderHud();
+}
+function pulsePot() {
+    const el = $('potText');
+    el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse');
+}
+
+/* ---------------- Action bar ---------------- */
+function updateActionBar(info) {
+    const bf = $('btnFold'), bc = $('btnCall'), br = $('btnRaise'), ba = $('btnAllin');
+    if (!info) {
+        bf.disabled = bc.disabled = br.disabled = ba.disabled = true;
+        return;
+    }
+    bf.disabled = false;
+    bc.disabled = false;
+    br.disabled = !info.canRaise;
+    ba.disabled = false;
+    bc.innerHTML = (info.toCall === 0 ? 'CHECK' : 'CALL ' + fmt(info.callAmt)) + '<small>C</small>';
+    br.innerHTML = 'RAISE<small>R</small>';
+    ba.innerHTML = 'ALL IN ' + fmt(info.maxRaiseTo) + '<small>A</small>';
+}
+function disableActions() {
+    updateActionBar(null);
+    closeRaisePanel();
+}
+
+function openRaisePanel() {
+    if (!awaitingPlayer || !H) return;
+    const info = THB.actionInfo(H);
+    if (!info || !info.canRaise) return;
+    raiseOpen = true;
+    const sl = $('raiseSlider');
+    const unit = Math.max(1, Math.round(H.bbAmount / 10));
+    sl.min = String(info.minRaiseTo);
+    sl.max = String(info.maxRaiseTo);
+    sl.step = String(unit);
+    sl.value = String(info.minRaiseTo);
+    $('raisePanel').classList.add('show');
+    updateRaiseAmt();
+    SFX.click();
+}
+function closeRaisePanel() {
+    raiseOpen = false;
+    $('raisePanel').classList.remove('show');
+}
+function updateRaiseAmt() {
+    $('raiseAmt').textContent = fmt(parseInt($('raiseSlider').value, 10));
+}
+function snapRaise(v, info) {
+    const sl = $('raiseSlider');
+    const mn = info.minRaiseTo, mx = info.maxRaiseTo;
+    const step = Math.max(1, parseInt(sl.step, 10) || 1);
+    if (v >= mx) return mx;
+    if (v <= mn) return mn;
+    let cand = mn + Math.round((v - mn) / step) * step;
+    if (cand > mx) cand = mx;
+    if (cand < mn) cand = mn;
+    return cand;
+}
+function setRaiseQuick(kind) {
+    const info = THB.actionInfo(H);
+    if (!info) return;
+    const toCall = info.toCall;
+    let v = info.minRaiseTo;
+    if (kind === 'min') v = info.minRaiseTo;
+    else if (kind === 'half') v = Math.round(H.currentBet + (H.pot + toCall) * 0.5);
+    else if (kind === 'pot') v = Math.round(H.currentBet + (H.pot + toCall));
+    else if (kind === 'allin') v = info.maxRaiseTo;
+    v = snapRaise(v, info);
+    $('raiseSlider').value = String(v);
+    updateRaiseAmt();
+    SFX.click();
+}
+function confirmRaise() {
+    if (!awaitingPlayer || !raiseOpen) return;
+    const info = THB.actionInfo(H);
+    if (!info) return;
+    let v = parseInt($('raiseSlider').value, 10);
+    if (!isFinite(v)) v = info.minRaiseTo;
+    v = Math.max(info.minRaiseTo, Math.min(info.maxRaiseTo, v));
+    if (v >= info.maxRaiseTo) submitAction('allin', 0);
+    else submitAction('raise', v);
+}
+
+function submitAction(action, amount) {
+    if (!awaitingPlayer || !playerResolve) return;
+    const r = playerResolve;
+    playerResolve = null;
+    awaitingPlayer = false;
+    closeRaisePanel();
+    disableActions();
+    r({ action: action, amount: amount || 0 });
+}
+
+/* ---------------- Banners / toast ---------------- */
+let toastTimer = null;
+function showBountyToast(title, sub) {
+    $('btTitle').textContent = title;
+    $('btSub').textContent = sub || '';
+    const el = $('bountyToast');
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1700);
+}
+let bannerTimer = null;
+function showWinBanner(title, amt, big, ms) {
+    $('wbTitle').textContent = title;
+    $('wbAmt').textContent = amt || '';
+    const el = $('winBanner');
+    el.className = 'show' + (big ? ' big' : '');
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(function () { el.classList.remove('show'); }, ms || 1400);
+}
+function flashScreen() {
+    const f = $('screenFlash');
+    f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+}
+
+/* ---------------- Confetti ---------------- */
+const cvs = $('confetti');
+const cctx = cvs.getContext('2d');
+let particles = [];
+let confettiRunning = false;
+function sizeCanvas() { cvs.width = window.innerWidth; cvs.height = window.innerHeight; }
+sizeCanvas();
+window.addEventListener('resize', sizeCanvas);
+const CONFETTI_COLORS = ['#f6cf5c', '#ffe9a3', '#ff2e63', '#1c8a68', '#ffffff', '#4da3ff', '#e0263e'];
+function confettiBurst(n) {
+    for (let i = 0; i < n; i++) {
+        particles.push({
+            x: window.innerWidth / 2 + (Math.random() - 0.5) * window.innerWidth * 0.7,
+            y: window.innerHeight * 0.3 + (Math.random() - 0.5) * 80,
+            vx: (Math.random() - 0.5) * 8,
+            vy: -Math.random() * 10 - 3,
+            size: 4 + Math.random() * 6,
+            rot: Math.random() * 360,
+            vr: (Math.random() - 0.5) * 14,
+            color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+            life: 1
+        });
+    }
+    if (!confettiRunning) { confettiRunning = true; requestAnimationFrame(confettiFrame); }
+}
+function confettiFrame() {
+    cctx.clearRect(0, 0, cvs.width, cvs.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.42; p.vx *= 0.995; p.rot += p.vr; p.life -= 0.009;
+        if (p.life <= 0 || p.y > window.innerHeight + 40) { particles.splice(i, 1); continue; }
+        cctx.save();
+        cctx.translate(p.x, p.y);
+        cctx.rotate(p.rot * Math.PI / 180);
+        cctx.globalAlpha = Math.max(0, p.life);
+        cctx.fillStyle = p.color;
+        cctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * (0.5 + 0.5 * Math.abs(Math.cos(p.rot))));
+        cctx.restore();
+    }
+    if (particles.length) requestAnimationFrame(confettiFrame);
+    else confettiRunning = false;
+}
+
+/* ---------------- Ad / relief ---------------- */
+let adTimer = null;
+function openAd() {
+    if (document.querySelector('.overlay.show')) return;
+    const ov = $('adOverlay');
+    ov.classList.add('show');
+    $('adFill').style.width = '0%';
+    $('adTime').textContent = '5초 후 충전 완료...';
+    let left = 50; // 0.1s 단위
+    clearInterval(adTimer);
+    adTimer = setInterval(function () {
+        left--;
+        const pct = Math.min(100, (50 - left) * 2);
+        $('adFill').style.width = pct + '%';
+        $('adTime').textContent = left > 0 ? (Math.ceil(left / 10) + '초 후 충전 완료...') : '충전 완료!';
+        if (left <= 0) {
+            clearInterval(adTimer); adTimer = null;
+            ov.classList.remove('show');
+            addChips(5000);
+            stats.net += 0; // 광고 충전은 전적 손익에 포함하지 않음
+            SFX.reward();
+            showBountyToast('🎁 무료 칩 +5,000', '보상형 광고 시청 완료!');
+        }
+    }, 100);
+}
+function skipAd() {
+    if (adTimer) { clearInterval(adTimer); adTimer = null; }
+    $('adOverlay').classList.remove('show');
+    $('adFill').style.width = '0%';
+    SFX.bad();
+}
+function showRelief() {
+    $('reliefOverlay').classList.add('show');
+}
+function claimRelief() {
+    $('reliefOverlay').classList.remove('show');
+    addChips(2000);
+    SFX.reward();
+    showBountyToast('🎫 긴급 구호금 +2,000', '다시 하이롤러 테이블로!');
+}
+function maybeRelief() {
+    if (balance < 100) { showRelief(); return true; }
+    return false;
+}
+
+/* ---------------- Tournament start ---------------- */
+function startTournament() {
+    if (busy) return;
+    if (G && !G.over) return;
+    SFX.ensure();
+    if (balance < buyin) {
+        if (maybeRelief()) return;
+        SFX.bad();
+        showBountyToast('🪙 칩이 부족합니다', '바이인을 낮추거나 📺 무료 칩을 받으세요 (보유 ' + fmt(balance) + ')');
+        return;
+    }
+    // 바이인 차감
+    balance -= buyin;
+    Wallet.setBalance(balance);
+    renderBalance(true);
+    SFX.chip();
+
+    tourBounty = 0; tourKO = 0;
+    G = THB.newTournament(buyin);
+    H = null;
+    revealed = [false, false, false, false, false, false];
+    lastBoardLen = 0;
+    stats.tours++;
+    stats.net -= buyin;
+    saveStats(); renderStats();
+
+    $('nextHandRow').classList.remove('show');
+    clearSeatActions(); clearBubbles();
+    $('endOverlay').classList.remove('show');
+    buildBoardSlots();
+    showTable();
+    renderTable();
+    const token = ++loopToken;
+    runLoop(token);
+}
+
+async function runLoop(token) {
+    while (G && !G.over && token === loopToken) {
+        await playSingleHand(token);
+        if (!G || G.over || token !== loopToken) break;
+        await waitNextHand();
+    }
+}
+function waitNextHand() {
+    return new Promise(function (res) { nextHandResolve = res; });
+}
+function clickNextHand() {
+    if (!nextHandResolve) return;
+    const r = nextHandResolve; nextHandResolve = null;
+    $('nextHandRow').classList.remove('show');
+    SFX.click();
+    r();
+}
+
+async function playSingleHand(token) {
+    busy = true;
+    clearSeatActions(); clearBubbles();
+    for (let s = 1; s < 6; s++) { seatRefs[s].el.classList.remove('winner'); }
+    revealed = [false, false, false, false, false, false];
+    $('winBanner').classList.remove('show');
+    const prevLevel = G.handsPlayed > 0 ? THB.levelOf(G.handsPlayed - 1) : -1;
+    H = THB.createHand(G);
+    const curLevel = H.level;
+    lastBoardLen = 0;
+    renderTable();
+    renderHeroCards();
+    SFX.deal();
+    await sleep(180);
+    if (token !== loopToken) return;
+    if (curLevel > prevLevel && G.handsPlayed > 0) {
+        showWinBanner('블라인드 업!', '레벨 ' + (curLevel + 1) + ' · ' + fmt(H.blinds[0]) + '/' + fmt(H.blinds[1]), false, 1100);
+        SFX.turn();
+        await sleep(520);
+    }
+    while (H && H.actor !== null && token === loopToken) {
+        if (H.actor === 0) await playerTurn();
+        else await aiTurn(H.actor);
+    }
+    if (token !== loopToken) return;
+    await settleHand(token);
+}
+
+function actionLabel(r) {
+    if (r.kind === 'fold') return { text: 'FOLD', cls: 'fold' };
+    if (r.kind === 'check') return { text: '체크', cls: 'check' };
+    if (r.kind === 'call') return { text: '콜 ' + fmt(r.paid), cls: 'call' };
+    if (r.allin) return { text: '올인 ' + fmt(r.to), cls: 'allin' };
+    return { text: '레이즈 ' + fmt(r.to), cls: 'raise' };
+}
+
+async function playerTurn() {
+    const info = THB.actionInfo(H);
+    awaitingPlayer = true;
+    updateActionBar(info);
+    setSeatActive(0);
+    SFX.turn();
+    await new Promise(function (res) {
+        playerResolve = function (act) {
+            setSeatActive(null);
+            const r = THB.applyAction(H, 0, act.action, act.amount);
+            SFX.ensure();
+            if (r.kind === 'fold') SFX.fold();
+            else if (r.kind === 'check') SFX.check();
+            else if (r.kind === 'call') SFX.chip();
+            else if (r.allin) SFX.allin();
+            else SFX.raise();
+            renderTable();
+            res(r);
+        };
+    });
+    await sleep(160);
+}
+
+function bubbleText(d) {
+    const pct = Math.round(d.eq * 100);
+    if (d.bluff) return '😏 블러프 · 승률 ' + pct + '%';
+    if (d.eq >= 0.6) return '💪 강한 핸드 · 승률 ' + pct + '%';
+    if (d.eq >= 0.35) return '🤔 승률 ' + pct + '%';
+    return '약한 핸드 · 승률 ' + pct + '%';
+}
+
+async function aiTurn(s) {
+    setSeatActive(s);
+    setSeatBubble(s, '생각 중…', false);
+    await sleep(240 + Math.random() * 240);
+    if (!H || H.actor !== s) return;
+    const d = THB.aiDecide(H, s);
+    const r = THB.applyAction(H, s, d.action, d.amount);
+    const lab = actionLabel(r);
+    setSeatAction(s, lab.text, lab.cls, true);
+    setSeatBubble(s, bubbleText(d), d.bluff);
+    if (r.kind === 'fold') SFX.fold();
+    else if (r.kind === 'check') SFX.check();
+    else if (r.kind === 'call') SFX.chip();
+    else if (r.allin) SFX.allin();
+    else SFX.raise();
+    if (r.paid > 0) pulsePot();
+    renderTable();
+    setSeatActive(null);
+    await sleep(380);
+}
+
+/* ---------------- Settlement ---------------- */
+function revealShowdown(res) {
+    for (let i = 0; i < res.showdown.length; i++) {
+        const sd = res.showdown[i];
+        revealed[sd.seat] = true;
+        if (sd.seat !== 0) setSeatBubble(sd.seat, sd.name, false);
+    }
+    for (let s = 1; s < 6; s++) updateSeat(s);
+    const cont = res.contenders;
+    for (let i = 0; i < cont.length; i++) {
+        const s = cont[i];
+        let wonMain = res.winners.indexOf(s) >= 0;
+        if (wonMain && s !== 0) seatRefs[s].el.classList.add('winner');
+    }
+    // best 5 highlight for hero
+    if (H.hole[0] && res.scores[0] !== undefined && !H.folded[0] && res.payouts[0] > 0) {
+        const all = H.hole[0].concat(H.board);
+        const b5 = THB.best5(all);
+        const hc = $('heroCards').children;
+        for (let i = 0; i < hc.length; i++) if (b5.idx.indexOf(i) >= 0) hc[i].classList.add('win');
+        for (let j = 0; j < H.board.length; j++) {
+            const slot = $('bslot' + j);
+            if (slot.firstChild && b5.idx.indexOf(2 + j) >= 0) slot.firstChild.classList.add('win');
+        }
+    }
+    // flip animation on hero cards
+    const hc2 = $('heroCards').children;
+    for (let i = 0; i < hc2.length; i++) hc2[i].classList.add('flip');
+}
+
+async function settleHand(token) {
+    const res = THB.finishHand(H);
+    const out = THB.applyHandResult(G, H, res);
+    const stage = res.stage;
+
+    if (stage === 'showdown') {
+        await sleep(200);
+        revealShowdown(res);
+        SFX.flip();
+        await sleep(420);
+        const heroWon = res.payouts[0] > 0;
+        if (heroWon) {
+            SFX.win();
+            showWinBanner('YOU WIN', '+' + fmt(res.payouts[0]) + ' 칩', false, 1300);
+            flashScreen();
+        } else {
+            SFX.lose();
+        }
+    } else {
+        // fold win
+        const w = res.winners[0];
+        if (w === 0) {
+            SFX.win();
+            showWinBanner('YOU WIN', '+' + fmt(res.payouts[0]) + ' 칩', false, 1200);
+        } else SFX.chip();
+        if (w !== 0) seatRefs[w].el.classList.add('winner');
+    }
+    pulsePot();
+    renderTable();
+    await sleep(260);
+
+    // bounties & eliminations
+    for (let i = 0; i < out.busts.length; i++) {
+        const b = out.busts[i];
+        const bName = seatName(b.seat);
+        if (b.by === 0) {
+            tourKO++; tourBounty += b.amount;
+            stats.bounty += b.amount; stats.net += b.amount; stats.maxKO = Math.max(stats.maxKO, tourKO);
+            addChips(b.amount);
+            SFX.bounty();
+            flashScreen();
+            showBountyToast('🎯 BOUNTY KO! ×' + b.mult, bName + ' 탈락 (' + b.place + '위) — 미스터리 바운티 +' + fmt(b.amount) + '칩');
+            saveStats(); renderStats();
+            await sleep(1100);
+        } else if (b.seat === 0) {
+            SFX.bust();
+        } else {
+            showBountyToast('💀 ' + bName + ' 탈락 (' + b.place + '위)', (b.by >= 0 ? seatName(b.by) + ' KO · ' : '') + '바운티 ×' + b.mult);
+            await sleep(650);
+        }
+    }
+    coverEliminatedSeats();
+    renderTable();
+
+    if (out.over) {
+        finishTournament(out);
+        return;
+    }
+
+    // 결과 라인
+    const rl = $('resultLine');
+    let main = '';
+    const w0 = res.winners[0];
+    if (stage === 'showdown') {
+        const sds = res.showdown;
+        const wNames = w0 === 0 ? 'YOU' : seatName(w0);
+        const wsd = sds.find(function (x) { return x.seat === w0; });
+        main = (res.payouts[0] > 0 ? '🏆 ' : '') + wNames + ' 승리 +' + fmt(res.payouts[0]) + (wsd ? ' · ' + wsd.name : '');
+        if (res.winners.length > 1) main += ' · 스플릿 팟';
+    } else {
+        main = (w0 === 0 ? '🏆 YOU WIN +' + fmt(res.payouts[0]) : seatName(w0) + ' 승리 +' + fmt(res.payouts[0])) + ' (모두 폴드)';
+    }
+    rl.textContent = main;
+    const sub = document.createElement('span');
+    sub.className = 'sub';
+    sub.textContent = '팟 ' + fmt(res.totalPot) + ' · 핸드 #' + G.handsPlayed + ' · 🎯 KO ' + tourKO + ' · 바운티 ' + fmt(tourBounty);
+    rl.appendChild(sub);
+    $('nextHandRow').classList.add('show');
+    $('nextHandBtn').disabled = false;
+}
+
+function coverEliminatedSeats() {
+    for (let s = 1; s < 6; s++) {
+        if (G.places[s] > 0) {
+            seatRefs[s].el.classList.add('out');
+            setSeatAction(s, G.places[s] + '위 탈락', 'fold', true);
+            setSeatBubble(s, '');
+        }
+    }
+}
+
+function finishTournament(out) {
+    const place = G.heroPlace;
+    if (out.heroPrize > 0) {
+        addChips(out.heroPrize);
+        stats.net += out.heroPrize;
+    }
+    if (place === 1) stats.wins++;
+    if (place <= 2) stats.itm++;
+    stats.placeSum += place;
+    stats.best = Math.max(stats.best, G.heroPrize + G.heroBounty);
+    history.push({ place: place, ko: tourKO, bounty: G.heroBounty, prize: G.heroPrize, buyin: G.buyin, net: G.heroPrize + G.heroBounty - G.buyin });
+    if (history.length > HISTORY_MAX) history = history.slice(-HISTORY_MAX);
+    saveStats(); renderStats(); renderHistory();
+
+    $('nextHandRow').classList.remove('show');
+    const champion = place === 1;
+    $('endEmoji').textContent = champion ? '🏆' : (place === 2 ? '🥈' : '💀');
+    $('endTitle').textContent = champion ? '🏆 토너먼트 우승!' : (place === 2 ? '🥈 준우승 — 인더머니!' : '💀 탈락 — ' + place + '위');
+    $('endSub').textContent = champion ? '하이롤러 바운티 챔피언! 프라이즈 + 바운티 모두 획득' :
+        (place === 2 ? '2위 상금 ' + fmt(G.heroPrize) + '칩 획득' : '바운티 ' + fmt(G.heroBounty) + '칩 · 다음 토너먼트에서 복수하세요');
+    $('endPlace').textContent = place + '위';
+    $('endKO').textContent = String(tourKO);
+    $('endBounty').textContent = '+' + fmt(G.heroBounty);
+    $('endPrize').textContent = '+' + fmt(G.heroPrize);
+    $('endBuyin').textContent = '−' + fmt(G.buyin);
+    const net = G.heroPrize + G.heroBounty - G.buyin;
+    const en = $('endNet');
+    en.textContent = (net >= 0 ? '+' : '−') + fmt(Math.abs(net));
+    en.className = net > 0 ? 'up' : (net < 0 ? 'down' : '');
+    $('endOverlay').classList.add('show');
+    if (champion) { SFX.champion(); confettiBurst(150); flashScreen(); }
+    busy = false;
+}
+
+/* ---------------- Wiring ---------------- */
+document.querySelectorAll('.preset').forEach(function (b) {
+    b.addEventListener('click', function () { SFX.ensure(); setBuyin(parseInt(b.dataset.buyin, 10)); });
+});
+document.querySelectorAll('.adjust').forEach(function (b) {
+    b.addEventListener('click', function () {
+        SFX.ensure();
+        const adj = b.dataset.badj;
+        if (adj === 'half') setBuyin(Math.max(100, Math.floor(buyin / 2)));
+        else if (adj === 'double') setBuyin(buyin * 2);
+        else if (adj === 'max') {
+            let pick = 100;
+            BUYIN_PRESETS.forEach(function (p) { if (p <= balance) pick = p; });
+            setBuyin(pick);
+        } else if (adj === 'allin') setBuyin(balance);
+    });
+});
+$('startBtn').addEventListener('click', function () { SFX.ensure(); startTournament(); });
+
+$('btnFold').addEventListener('click', function () { SFX.ensure(); submitAction('fold', 0); });
+$('btnCall').addEventListener('click', function () { SFX.ensure(); submitAction('call', 0); });
+$('btnRaise').addEventListener('click', function () { SFX.ensure(); if (raiseOpen) closeRaisePanel(); else openRaisePanel(); });
+$('btnAllin').addEventListener('click', function () { SFX.ensure(); submitAction('allin', 0); });
+$('raiseSlider').addEventListener('input', updateRaiseAmt);
+$('raiseConfirm').addEventListener('click', function () { SFX.ensure(); confirmRaise(); });
+$('raiseCancel').addEventListener('click', function () { closeRaisePanel(); SFX.click(); });
+document.querySelectorAll('.rp-quick button').forEach(function (b) {
+    b.addEventListener('click', function () { setRaiseQuick(b.dataset.r); });
+});
+$('nextHandBtn').addEventListener('click', clickNextHand);
+
+$('soundBtn').addEventListener('click', function () {
+    const m = SFX.toggle();
+    $('soundBtn').textContent = m ? '🔇' : '🔊';
+});
+$('rulesBtn').addEventListener('click', function () { SFX.ensure(); $('rulesOverlay').classList.add('show'); });
+$('rulesClose').addEventListener('click', function () { $('rulesOverlay').classList.remove('show'); });
+$('freeBtn').addEventListener('click', function () { SFX.ensure(); openAd(); });
+$('adSkipBtn').addEventListener('click', function () { skipAd(); });
+$('reliefBtn').addEventListener('click', function () { claimRelief(); });
+$('reliefAdBtn').addEventListener('click', function () {
+    $('reliefOverlay').classList.remove('show');
+    openAd();
+});
+['adOverlay', 'reliefOverlay', 'rulesOverlay'].forEach(function (id) {
+    const ov = $(id);
+    ov.addEventListener('click', function (e) {
+        if (e.target === ov && id !== 'adOverlay' && id !== 'endOverlay') ov.classList.remove('show');
+    });
+});
+$('endAgainBtn').addEventListener('click', function () {
+    $('endOverlay').classList.remove('show');
+    SFX.click();
+    if (balance >= buyin) startTournament();
+    else { showLobby(); if (!maybeRelief()) showBountyToast('🪙 칩이 부족합니다', '바이인을 낮추거나 무료 칩을 받으세요'); }
+});
+$('endCloseBtn').addEventListener('click', function () {
+    $('endOverlay').classList.remove('show');
+    SFX.click();
+    G = null; H = null;
+    showLobby();
+    maybeRelief();
+});
+
+document.addEventListener('keydown', function (e) {
+    const k = e.code;
+    if (k === 'Escape') {
+        if (raiseOpen) closeRaisePanel();
+        ['rulesOverlay', 'reliefOverlay'].forEach(function (id) { $(id).classList.remove('show'); });
+        return;
+    }
+    if (document.querySelector('.overlay.show')) return;   // 모달 가드
+    if (k === 'KeyF') {
+        if (awaitingPlayer) { e.preventDefault(); submitAction('fold', 0); }
+    } else if (k === 'KeyC') {
+        if (awaitingPlayer) { e.preventDefault(); submitAction('call', 0); }
+    } else if (k === 'KeyR') {
+        if (awaitingPlayer) {
+            e.preventDefault();
+            if (raiseOpen) confirmRaise(); else openRaisePanel();
+        }
+    } else if (k === 'KeyA') {
+        if (awaitingPlayer) { e.preventDefault(); submitAction('allin', 0); }
+    } else if (k === 'Space' || k === 'Enter') {
+        if (awaitingPlayer) {
+            e.preventDefault();
+            if (raiseOpen) confirmRaise(); else submitAction('call', 0);
+        } else if (nextHandResolve) {
+            e.preventDefault();
+            clickNextHand();
+        }
+    }
+});
+
+/* ---------------- Init ---------------- */
+buildSeats();
+buildBoardSlots();
+renderRoster();
+renderStructure();
+loadStats();
+renderStats();
+renderHistory();
+renderBalance();
+const savedBuyin = parseInt(localStorage.getItem(STORE_BUYIN) || '', 10);
+if (isFinite(savedBuyin) && savedBuyin >= 100) buyin = clampBuyin(savedBuyin);
+renderBuyin();
+if (SFX.muted) $('soundBtn').textContent = '🔇';
+if (balance < 100) showRelief();
+</script>
+</body>
+</html>
