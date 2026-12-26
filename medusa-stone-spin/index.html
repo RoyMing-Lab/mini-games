@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🐍 메두사 스톤 스핀 - Medusa Stone Spin</title>
+<style>
+    :root {
+        --bg: #04080a;
+        --panel: #0a1517;
+        --panel2: #0f2223;
+        --board: #071012;
+        --obsidian: #04090b;
+        --emerald: #0e3a2c;
+        --venom: #1fbf7a;
+        --venom2: #6dffb0;
+        --stone: #9aa7ab;
+        --stone2: #d6e0e2;
+        --gold: #ffd35c;
+        --gold2: #fff0bb;
+        --gold3: #9a7420;
+        --text: #e8fbf1;
+        --sub: #86a89a;
+        --border: #1d4a3f;
+        --win: #ffe066;
+        --danger: #fb7185;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        background: #04080a;
+        background-image:
+            radial-gradient(ellipse at 50% -10%, #0c4436 0%, #06231d 34%, #04080a 74%),
+            radial-gradient(ellipse at 94% 108%, rgba(255, 211, 92, 0.12) 0%, rgba(4, 8, 10, 0) 55%),
+            radial-gradient(ellipse at 4% 88%, rgba(31, 191, 122, 0.16) 0%, rgba(4, 8, 10, 0) 50%);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 8px 7px 26px;
+        overflow-x: hidden;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 520px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    /* ---------- Header ---------- */
+    .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        background: linear-gradient(135deg, #0d2f28 0%, #06110f 100%);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 7px 8px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(120, 255, 190, 0.14);
+    }
+    .h-left, .h-right { display: flex; align-items: center; gap: 5px; }
+
+    .lobby-btn {
+        text-decoration: none;
+        color: var(--gold2);
+        background: rgba(255, 211, 92, 0.1);
+        border: 1px solid rgba(255, 211, 92, 0.45);
+        border-radius: 9px;
+        padding: 6px 9px;
+        font-size: 0.74rem;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+    .lobby-btn:active { transform: scale(0.95); }
+
+    .brand { text-align: center; line-height: 1.05; min-width: 0; }
+    .brand-main {
+        font-size: clamp(0.62rem, 2.9vw, 0.88rem);
+        font-weight: 900;
+        letter-spacing: 0.4px;
+        background: linear-gradient(135deg, #eafff3 0%, var(--venom2) 34%, var(--gold) 72%, #b6ffdc 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        white-space: nowrap;
+    }
+    .brand-sub {
+        font-size: clamp(0.34rem, 1.8vw, 0.5rem);
+        letter-spacing: clamp(0.2px, 0.4vw, 1.2px);
+        color: var(--sub);
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .wallet {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        background: rgba(0, 0, 0, 0.55);
+        border: 1px solid rgba(255, 211, 92, 0.45);
+        border-radius: 20px;
+        padding: 5px 10px;
+        font-weight: 900;
+        font-size: 0.85rem;
+        color: var(--gold);
+        font-variant-numeric: tabular-nums;
+        box-shadow: 0 0 10px rgba(255, 211, 92, 0.2);
+    }
+    .wallet.pop { animation: walletPop 0.45s ease; }
+    @keyframes walletPop {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.12); color: #fffbe6; }
+        100% { transform: scale(1); }
+    }
+
+    .icon-btn {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border);
+        color: var(--text);
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        cursor: pointer;
+    }
+
+    /* ---------- Toolbar ---------- */
+    .toolbar { display: flex; gap: 6px; }
+    .free-btn, .toggle-btn {
+        flex: 1;
+        border-radius: 10px;
+        padding: 7px 4px;
+        font-size: 0.68rem;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+    }
+    .free-btn {
+        background: linear-gradient(135deg, rgba(31, 191, 122, 0.34), rgba(255, 211, 92, 0.24));
+        border-color: rgba(109, 255, 176, 0.5);
+        color: #e6fff2;
+    }
+    .toggle-btn.on {
+        background: linear-gradient(135deg, rgba(31, 191, 122, 0.34), rgba(255, 211, 92, 0.26));
+        border-color: rgba(109, 255, 176, 0.7);
+        color: var(--venom2);
+    }
+
+    /* ---------- HUD Banner ---------- */
+    .hud-banner {
+        display: flex;
+        align-items: stretch;
+        justify-content: space-between;
+        gap: 6px;
+        background: linear-gradient(135deg, #0d2f28 0%, #06110f 100%);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 7px 9px;
+        box-shadow: inset 0 1px 0 rgba(120, 255, 190, 0.12);
+    }
+    .hud-left { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 82px; }
+    .hud-label { font-size: 0.54rem; font-weight: 900; letter-spacing: 0.8px; color: var(--venom2); }
+    .hud-num { display: flex; align-items: baseline; gap: 4px; }
+    .hud-num span:first-child { font-size: 1.1rem; font-weight: 900; color: var(--gold2); }
+    .hud-unit { font-size: 0.5rem; font-weight: 800; color: var(--sub); letter-spacing: 0.5px; }
+    .hud-right { display: flex; gap: 5px; align-items: center; }
+    .chip-badge {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.42);
+        border: 1px solid rgba(31, 191, 122, 0.32);
+        border-radius: 9px;
+        padding: 4px 6px;
+        min-width: 68px;
+    }
+    .chip-badge span { font-size: 0.46rem; font-weight: 800; color: var(--sub); letter-spacing: 0.2px; white-space: nowrap; }
+    .chip-badge b { font-size: 0.9rem; font-weight: 900; color: var(--gold2); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .chip-badge small { font-size: 0.5rem; font-weight: 800; color: var(--venom2); font-variant-numeric: tabular-nums; }
+    .chip-badge.hot { border-color: rgba(255, 211, 92, 0.8); box-shadow: 0 0 10px rgba(255, 211, 92, 0.35); }
+    .chip-badge.pulse { animation: badgePulse 0.45s ease; }
+    @keyframes badgePulse {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.16); box-shadow: 0 0 16px rgba(109, 255, 176, 0.8); }
+        100% { transform: scale(1); }
+    }
+
+    /* ---------- Cabinet / Board ---------- */
+    .cabinet {
+        position: relative;
+        background: linear-gradient(180deg, #0b2620 0%, #050e0d 100%);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 8px;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(120, 255, 190, 0.12);
+    }
+    .cab-status {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 2px 3px 7px;
+    }
+    .status-text {
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: var(--sub);
+        min-height: 1rem;
+        line-height: 1.3;
+    }
+    .status-text.gold { color: var(--gold2); }
+    .paytag {
+        font-size: 0.86rem;
+        font-weight: 900;
+        color: var(--gold);
+        font-variant-numeric: tabular-nums;
+        background: rgba(0, 0, 0, 0.38);
+        border: 1px solid rgba(255, 211, 92, 0.35);
+        border-radius: 8px;
+        padding: 3px 9px;
+        min-width: 58px;
+        text-align: center;
+        flex-shrink: 0;
+    }
+    .paytag.flash { animation: tagFlash 0.5s ease; }
+    @keyframes tagFlash {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.14); color: #fff; background: rgba(31, 191, 122, 0.45); }
+        100% { transform: scale(1); }
+    }
+
+    .reels {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-rows: repeat(3, auto);
+        gap: 4px;
+        background: #050c0d;
+        border: 1px solid rgba(31, 191, 122, 0.24);
+        border-radius: 12px;
+        padding: 4px;
+        box-shadow: inset 0 0 26px rgba(10, 70, 55, 0.45);
+        position: relative;
+    }
+    .cell {
+        position: relative;
+        aspect-ratio: 1 / 1.06;
+        border-radius: 9px;
+        background: linear-gradient(160deg, #12332c 0%, #071513 100%);
+        border: 1px solid rgba(109, 255, 176, 0.18);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .cell .sym {
+        font-size: clamp(1.4rem, 6.8vw, 2.05rem);
+        line-height: 1;
+        filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+        user-select: none;
+    }
+    .cell.letter .sym {
+        font-weight: 900;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.3rem, 6.2vw, 1.9rem);
+        background: linear-gradient(180deg, #fff3d0 0%, var(--gold) 55%, #b98a1e 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 2px 2px rgba(10, 40, 30, 0.7));
+    }
+    .cell .obadge {
+        position: absolute;
+        right: 2px;
+        bottom: 2px;
+        font-size: clamp(0.4rem, 1.8vw, 0.55rem);
+        font-weight: 900;
+        color: #0a241c;
+        background: linear-gradient(180deg, #e9fff4, #6dffb0);
+        border-radius: 5px;
+        padding: 0 3px;
+        line-height: 1.35;
+        display: none;
+        z-index: 2;
+        white-space: nowrap;
+    }
+    .cell .obadge.show { display: block; }
+    .cell .obadge.gold { background: linear-gradient(180deg, #fff6c8, #ffcf5c); color: #33240a; }
+    .cell.wild {
+        background: radial-gradient(circle at 50% 32%, #f4ffe9 0%, #6dffb0 34%, #12885c 74%, #053527 100%);
+        border-color: #d8ffe9;
+        box-shadow: 0 0 12px rgba(109, 255, 176, 0.8), inset 0 0 8px rgba(255, 255, 255, 0.45);
+    }
+    .cell.wild .obadge { background: linear-gradient(180deg, #f4fff9, #6dffb0); color: #063423; }
+    .cell.stone {
+        background: radial-gradient(circle at 50% 32%, #fff9e0 0%, #ffd98a 30%, #9aa7ab 68%, #3d474b 100%);
+        border-color: #ffe9a8;
+        box-shadow: 0 0 14px rgba(255, 211, 92, 0.85), inset 0 0 9px rgba(255, 250, 230, 0.45);
+    }
+    .cell.stone.prestone {
+        background: linear-gradient(160deg, #2e3a3d 0%, #141c1e 100%);
+        border-color: rgba(154, 167, 171, 0.35);
+        box-shadow: none;
+        filter: saturate(0.4) brightness(0.85);
+    }
+    .cell.stone .obadge { background: linear-gradient(180deg, #fffbe6, #ffcf5c); color: #33240a; }
+    .cell.stone .sym { filter: drop-shadow(0 0 5px rgba(255, 220, 120, 0.9)); }
+    .cell.scatter {
+        background: radial-gradient(circle at 50% 30%, #fff6d8 0%, #ffd35c 34%, #1f8a66 76%, #062720 100%);
+        border-color: #fff0bb;
+        box-shadow: 0 0 13px rgba(255, 211, 92, 0.8), inset 0 0 9px rgba(255, 248, 220, 0.4);
+    }
+    .cell.scatter .obadge { background: linear-gradient(180deg, #fffbe6, #ffcf5c); color: #33240a; }
+    .cell.gaze {
+        border-color: var(--venom2);
+        box-shadow: 0 0 20px rgba(109, 255, 176, 0.95), inset 0 0 14px rgba(109, 255, 176, 0.55);
+        animation: gazePulse 0.3s ease-in-out infinite alternate;
+    }
+    @keyframes gazePulse {
+        from { filter: brightness(1.1); }
+        to { filter: brightness(1.9) saturate(1.3); }
+    }
+    .cell.stonePop { animation: stonePop 0.4s cubic-bezier(0.2, 0.9, 0.35, 1.25); }
+    @keyframes stonePop {
+        0% { transform: scale(1.26); filter: brightness(2.1); }
+        60% { transform: scale(0.93); }
+        100% { transform: scale(1); }
+    }
+    .cell.drop { animation: dropIn 0.2s cubic-bezier(0.2, 0.9, 0.35, 1.15); }
+    @keyframes dropIn {
+        0% { transform: translateY(-18px) scale(0.94); opacity: 0.35; }
+        100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .cell.win {
+        border-color: var(--gold);
+        box-shadow: 0 0 14px rgba(255, 224, 102, 0.95), inset 0 0 10px rgba(255, 224, 102, 0.35);
+        animation: winPulse 0.42s ease-in-out infinite alternate;
+        z-index: 2;
+    }
+    @keyframes winPulse {
+        from { transform: scale(1); }
+        to { transform: scale(1.07); }
+    }
+    .cell.dim { opacity: 0.38; }
+    .cell.empty {
+        background: repeating-linear-gradient(135deg, #071412 0 6px, #0a1a17 6px 12px);
+        border-color: rgba(109, 255, 176, 0.1);
+    }
+
+    .float-win {
+        position: absolute;
+        left: 50%;
+        top: 38%;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        opacity: 0;
+        z-index: 6;
+        text-align: center;
+        font-size: 1.45rem;
+        font-weight: 900;
+        color: #fff;
+        text-shadow: 0 0 14px rgba(109, 255, 176, 0.95), 0 2px 3px rgba(0, 0, 0, 0.8);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    .float-win small { display: block; font-size: 0.7rem; color: var(--gold2); margin-top: 2px; }
+    .float-win.show { animation: floatUp 1.05s ease-out forwards; }
+    @keyframes floatUp {
+        0% { opacity: 0; transform: translate(-50%, -30%) scale(0.8); }
+        18% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+        70% { opacity: 1; transform: translate(-50%, -62%) scale(1); }
+        100% { opacity: 0; transform: translate(-50%, -86%) scale(0.95); }
+    }
+
+    /* ---------- Petrify Gauge ---------- */
+    .gauge-wrap {
+        margin-top: 7px;
+        padding: 5px 8px 6px;
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(31, 191, 122, 0.35);
+    }
+    .gauge-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 0.6rem;
+        font-weight: 900;
+        color: var(--venom2);
+        letter-spacing: 0.3px;
+    }
+    .gauge-head b { font-size: 0.74rem; color: var(--gold2); font-variant-numeric: tabular-nums; }
+    .gauge-track {
+        height: 9px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+        margin-top: 3px;
+    }
+    .gauge-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 6px;
+        background: linear-gradient(90deg, #1fbf7a 0%, #6dffb0 55%, #ffd35c 100%);
+        box-shadow: 0 0 10px rgba(109, 255, 176, 0.65);
+        transition: width 0.25s ease;
+    }
+    .gauge-wrap.full { border-color: rgba(255, 211, 92, 0.85); box-shadow: 0 0 16px rgba(255, 211, 92, 0.45); }
+    .gauge-wrap.full .gauge-fill { background: linear-gradient(90deg, #ffd35c, #fff0bb, #ffd35c); }
+
+    .bonus-bar {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 7px;
+        padding: 6px 8px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, rgba(31, 191, 122, 0.34), rgba(255, 211, 92, 0.2));
+        border: 1px solid rgba(109, 255, 176, 0.65);
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: #eafff3;
+        box-shadow: 0 0 14px rgba(31, 191, 122, 0.34);
+    }
+    .bonus-bar.show { display: flex; }
+    .bonus-bar b { color: var(--gold2); font-size: 0.8rem; }
+
+    /* ---------- Bet panel ---------- */
+    .bet-panel {
+        background: linear-gradient(180deg, #0c2620 0%, #061210 100%);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .bet-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.68rem;
+        color: var(--sub);
+        font-weight: 700;
+        padding: 0 2px;
+        gap: 6px;
+    }
+    .bet-head b { color: var(--gold2); font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+    .preset-row, .adjust-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .adjust-row { grid-template-columns: repeat(4, 1fr); }
+    .preset, .adjust {
+        border-radius: 9px;
+        padding: 8px 2px;
+        font-size: 0.74rem;
+        font-weight: 800;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+    }
+    .preset.active {
+        background: linear-gradient(135deg, rgba(31, 191, 122, 0.4), rgba(255, 211, 92, 0.3));
+        border-color: var(--venom);
+        color: #ffffff;
+        box-shadow: 0 0 10px rgba(109, 255, 176, 0.38);
+    }
+    .adjust.gold { background: linear-gradient(135deg, #ffd35c, #f2b034); color: #2a1e00; border: none; }
+    .action-row { display: grid; grid-template-columns: 1fr 1.7fr; gap: 6px; margin-top: 2px; }
+    .auto-btn, .spin-btn {
+        border-radius: 11px;
+        padding: 11px 4px;
+        font-weight: 900;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+        font-size: 0.82rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        line-height: 1.15;
+    }
+    .auto-btn.active { border-color: var(--venom2); color: var(--venom2); }
+    .spin-btn {
+        font-size: 1rem;
+        letter-spacing: 1px;
+        background: linear-gradient(135deg, #d8ffe9 0%, #34d68e 34%, #ffd35c 100%);
+        color: #04241a;
+        border: none;
+        box-shadow: 0 0 16px rgba(52, 214, 142, 0.55);
+    }
+    .spin-btn:disabled { filter: grayscale(0.5) brightness(0.8); cursor: default; }
+    .spin-btn:active:not(:disabled) { transform: scale(0.98); }
+
+    /* ---------- Panels ---------- */
+    .panel {
+        background: linear-gradient(180deg, #0c2620 0%, #061210 100%);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 9px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+    .panel-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 0.74rem;
+        font-weight: 900;
+        color: var(--gold2);
+    }
+    .panel-title .sub { font-size: 0.56rem; color: var(--sub); font-weight: 700; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .stat {
+        background: rgba(255, 255, 255, 0.035);
+        border: 1px solid rgba(31, 191, 122, 0.16);
+        border-radius: 8px;
+        padding: 5px 5px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+    .stat-label { font-size: 0.54rem; color: var(--sub); font-weight: 700; white-space: nowrap; }
+    .stat-val { font-size: 0.74rem; font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-val.gold { color: var(--gold2); }
+    .stat-val.up { color: #6ee7b7; }
+    .stat-val.down { color: #fb7185; }
+
+    .history-tape { display: flex; gap: 4px; overflow: hidden; }
+    .hist {
+        flex: 1 1 0;
+        min-width: 0;
+        text-align: center;
+        border-radius: 6px;
+        padding: 3px 2px;
+        font-size: 0.52rem;
+        font-weight: 800;
+        color: var(--sub);
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(31, 191, 122, 0.18);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-variant-numeric: tabular-nums;
+    }
+    .hist.w { color: var(--gold2); border-color: rgba(255, 211, 92, 0.5); background: rgba(255, 211, 92, 0.1); }
+    .hist.gaze { color: #d9ffec; border-color: rgba(109, 255, 176, 0.65); background: rgba(31, 191, 122, 0.18); }
+    .hist.fs { color: #fff; background: linear-gradient(135deg, #1fbf7a, #ffd35c); border-color: #fff6c8; }
+    .hist.big { color: #fff; background: linear-gradient(135deg, #0e9c66, #ffd35c); border-color: #fff6c8; }
+
+    .pay-list { display: flex; flex-direction: column; gap: 3px; }
+    .pay-row {
+        display: grid;
+        grid-template-columns: 30px 1fr auto;
+        gap: 5px;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 7px;
+        padding: 4px 6px;
+    }
+    .pay-sym { font-size: 1.05rem; text-align: center; font-weight: 900; font-family: Georgia, serif; color: var(--gold2); }
+    .pay-name { font-size: 0.66rem; font-weight: 800; color: var(--text); }
+    .pay-name small { display: block; color: var(--sub); font-weight: 600; font-size: 0.54rem; }
+    .pay-vals { font-size: 0.58rem; color: var(--gold2); font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; line-height: 1.35; }
+    .pay-vals i { color: var(--sub); font-style: normal; font-weight: 700; }
+    .pay-tiers { font-size: 0.54rem; color: var(--sub); text-align: center; letter-spacing: 0.3px; }
+    .pay-note { font-size: 0.58rem; color: var(--sub); line-height: 1.55; }
+
+    /* ---------- Overlays ---------- */
+    #screenFlash {
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(circle at 50% 45%, rgba(214, 255, 234, 0.85) 0%, rgba(52, 214, 142, 0.32) 40%, rgba(4, 14, 12, 0) 75%);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 64;
+    }
+    #screenFlash.on { animation: flashPulse 0.32s ease-out; }
+    @keyframes flashPulse {
+        0% { opacity: 0; }
+        25% { opacity: 1; }
+        100% { opacity: 0; }
+    }
+
+    .win-overlay {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 70;
+        background: radial-gradient(circle at 50% 50%, rgba(10, 70, 50, 0.78) 0%, rgba(3, 10, 8, 0.92) 70%);
+        pointer-events: none;
+        text-align: center;
+        padding: 20px;
+    }
+    .win-overlay.show { display: flex; animation: woIn 0.4s ease-out; }
+    @keyframes woIn { from { opacity: 0; } to { opacity: 1; } }
+    .wo-title {
+        font-size: clamp(1.8rem, 8.6vw, 2.9rem);
+        font-weight: 900;
+        letter-spacing: 2px;
+        background: linear-gradient(180deg, #ffffff 0%, #ffe066 45%, #34d68e 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 0 18px rgba(109, 255, 176, 0.9));
+        animation: woPulse 0.6s ease-in-out infinite alternate;
+    }
+    @keyframes woPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+    .wo-amount {
+        font-size: clamp(1.1rem, 5.8vw, 1.75rem);
+        font-weight: 900;
+        color: #fffbe6;
+        text-shadow: 0 0 16px rgba(255, 211, 92, 0.9);
+        font-variant-numeric: tabular-nums;
+    }
+    .wo-mult { font-size: 0.86rem; font-weight: 900; color: var(--venom2); letter-spacing: 1px; }
+
+    .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(3, 10, 8, 0.86);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 75;
+    }
+    .overlay.show { display: flex; }
+    .modal {
+        width: 100%;
+        max-width: 400px;
+        max-height: 84vh;
+        overflow-y: auto;
+        background: linear-gradient(160deg, #0e332b 0%, #06110f 100%);
+        border: 1px solid rgba(109, 255, 176, 0.45);
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(52, 214, 142, 0.16);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+    .modal h3 { font-size: 1rem; font-weight: 900; color: var(--gold2); }
+    .modal p, .modal li { font-size: 0.74rem; color: var(--text); line-height: 1.55; }
+    .modal ul { padding-left: 16px; text-align: left; display: flex; flex-direction: column; gap: 4px; }
+    .modal .big-num { font-size: 1.3rem; font-weight: 900; color: var(--gold2); }
+    .modal-btn {
+        background: linear-gradient(135deg, #ffd35c, #34d68e);
+        border: none;
+        border-radius: 10px;
+        padding: 11px;
+        font-size: 0.86rem;
+        font-weight: 900;
+        color: #04241a;
+        cursor: pointer;
+        width: 100%;
+    }
+    .modal-btn:active { transform: scale(0.98); }
+    .modal-btn.ghost {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        border: 1px solid var(--border);
+    }
+    .ad-track { height: 7px; border-radius: 5px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-top: 4px; }
+    .ad-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #34d68e, #ffd35c); border-radius: 5px; }
+    #adTime { font-size: 0.76rem; color: var(--gold2); font-weight: 800; }
+
+    #confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 80; }
+    .game-foot { text-align: center; font-size: 0.58rem; color: #5f8a7c; padding: 2px 0 6px; }
+
+    @media (max-width: 380px) {
+        .brand-sub { letter-spacing: 0.5px; }
+        .chip-badge { min-width: 58px; padding: 4px 4px; }
+        .stat-label { font-size: 0.5rem; }
+    }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="screenFlash"></div>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <div class="h-left">
+            <a href="../index.html" class="lobby-btn">🏠 로비</a>
+        </div>
+        <div class="brand">
+            <div class="brand-main">MEDUSA STONE SPIN</div>
+            <div class="brand-sub">PETRIFY WILDS · 5×3 · 20 LINES</div>
+        </div>
+        <div class="h-right">
+            <button class="icon-btn" id="soundBtn" title="사운드">🔊</button>
+            <div class="wallet"><span>🪙</span><span id="balanceText">10,000</span></div>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <button class="free-btn" id="freeBtn">📺 무료 칩 +5,000</button>
+        <button class="toggle-btn" id="turboBtn">⏩ 터보</button>
+        <button class="toggle-btn" id="rulesBtn">❔ 배당표·규칙</button>
+    </div>
+
+    <!-- HUD Banner -->
+    <div class="hud-banner">
+        <div class="hud-left">
+            <div class="hud-label">👁️ PETRIFY GAUGE</div>
+            <div class="hud-num"><span>5×3</span><span class="hud-unit">20 LINES</span></div>
+        </div>
+        <div class="hud-right">
+            <div class="chip-badge" id="gaugeBadge">
+                <span>👁️ 석화 게이지</span>
+                <b id="hudGaugePct">0%</b>
+                <small id="hudGaugeCells">석화 0칸</small>
+            </div>
+            <div class="chip-badge" id="scatterBadge">
+                <span>🏛️ 신전 스캐터</span>
+                <b id="scatterCount">0</b>
+                <small id="scatterHint">3개+ 프리 스핀</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cabinet -->
+    <div class="cabinet">
+        <div class="cab-status">
+            <div class="status-text" id="statusText">베팅을 선택하고 SPIN을 누르세요</div>
+            <div class="paytag" id="payTag">0</div>
+        </div>
+        <div class="reels" id="reels"></div>
+        <div class="float-win" id="floatWin"></div>
+        <div class="gauge-wrap" id="gaugeWrap">
+            <div class="gauge-head"><span>👁️ 석화 게이지 · 100% 면 STONE GORGON 프리 스핀</span><b id="gaugePct">0%</b></div>
+            <div class="gauge-track"><div class="gauge-fill" id="gaugeFill"></div></div>
+        </div>
+        <div class="bonus-bar" id="bonusBar">
+            <span>🪨 STONE GORGON FREE SPINS</span>
+            <span>남은 스핀 <b id="fsLeft">0</b></span>
+            <span>· 누적 <b id="fsWin">0</b></span>
+        </div>
+    </div>
+
+    <!-- Bet panel -->
+    <div class="bet-panel">
+        <div class="bet-head">
+            <div>베팅 <b id="betText">500</b></div>
+            <div>5×3 · 20 페이라인 · 최대 5,000배</div>
+        </div>
+        <div class="preset-row">
+            <button class="preset" data-bet="100">100</button>
+            <button class="preset" data-bet="500">500</button>
+            <button class="preset" data-bet="1000">1K</button>
+            <button class="preset" data-bet="5000">5K</button>
+            <button class="preset" data-bet="10000">10K</button>
+        </div>
+        <div class="adjust-row">
+            <button class="adjust" data-adj="half">½</button>
+            <button class="adjust" data-adj="double">2X</button>
+            <button class="adjust" data-adj="max">MAX</button>
+            <button class="adjust gold" data-adj="allin">ALL IN</button>
+        </div>
+        <div class="action-row">
+            <button class="auto-btn" id="autoBtn"><span id="autoLabel">AUTO</span><span id="autoSub" style="font-size:0.6rem;opacity:0.8">10 SPINS</span></button>
+            <button class="spin-btn" id="spinBtn">SPIN</button>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="panel">
+        <div class="panel-title">
+            <span>📊 실시간 전적</span>
+            <span class="sub">최근 12스핀 자동 저장</span>
+        </div>
+        <div class="stats-grid">
+            <div class="stat"><span class="stat-label">총 스핀</span><span class="stat-val" id="statSpins">0</span></div>
+            <div class="stat"><span class="stat-label">당첨 스핀</span><span class="stat-val gold" id="statWins">0</span></div>
+            <div class="stat"><span class="stat-label">승률</span><span class="stat-val" id="statRate">0.0%</span></div>
+            <div class="stat"><span class="stat-label">순손익</span><span class="stat-val" id="statNet">0</span></div>
+            <div class="stat"><span class="stat-label">최고 배수</span><span class="stat-val gold" id="statMaxMult">0x</span></div>
+            <div class="stat"><span class="stat-label">최대 당첨</span><span class="stat-val gold" id="statMaxWin">0</span></div>
+            <div class="stat"><span class="stat-label">프리 스핀 진입</span><span class="stat-val gold" id="statFs">0</span></div>
+            <div class="stat"><span class="stat-label">석화 발동</span><span class="stat-val gold" id="statGaze">0</span></div>
+        </div>
+        <div class="history-tape" id="historyTape"></div>
+    </div>
+
+    <!-- Paytable -->
+    <div class="panel">
+        <div class="panel-title">
+            <span>📖 배당표 (총 베팅 기준)</span>
+            <span class="sub">왼쪽 1릴부터 3·4·5릴 연속</span>
+        </div>
+        <div class="pay-tiers">3릴 매치 · 4릴 매치 · 5릴 매치 — 🐍 메두사 와일드 · 🪨 석상 와일드가 모든 심볼을 대체합니다</div>
+        <div class="pay-list" id="payList"></div>
+        <div class="pay-note">
+            🐍 <b>메두사 와일드</b>와 🪨 <b>석상 와일드</b>는 🏛️ 신전 스캐터를 제외한 모든 심볼을 대체합니다.
+            👁️ <b>석화의 시선</b>: 베이스 스핀마다 확률적으로 2~5릴의 칸들이 초록빛 시선에 굳어 <b>🪨 석상 와일드</b>가 됩니다(배수 ×1·×2·×3).
+            당첨 라인 안에 포함된 석상 와일드의 배수를 <b>모두 합산</b>해(없으면 ×1) 그 라인 당첨금에 곱합니다.
+            <b>👁️ 석화 게이지</b>는 이번 스핀에서 굳은 칸 × 20%로 차오르며(스핀마다 0%에서 새로 시작), <b>100%(5칸)</b>에 도달하면 <b>🪨 STONE GORGON 프리 스핀 10회</b>가 열립니다.
+            <b>🏛️ 신전 스캐터 3/4/5개 이상</b>으로도 <b>프리 스핀 5/7/9회</b>에 진입합니다.
+            프리 스핀에서는 <b>매 스핀 석화의 시선이 반드시 발동</b>하며(2~4칸), 스캐터 3개 이상이면 <b>+5 리트리거</b>. 라운드 최대 <b>5,000X</b> 캡.
+        </div>
+    </div>
+
+    <div class="game-foot">최대 5,000배 캡 · 모든 미니게임과 칩 연동 (casino_chips) · 통합 이론 RTP 96.2%</div>
+</div>
+
+<!-- Win / bonus banner overlay -->
+<div class="win-overlay" id="winOverlay">
+    <div class="wo-title" id="woTitle">BIG WIN</div>
+    <div class="wo-amount" id="woAmount">+0</div>
+    <div class="wo-mult" id="woMult">0.00x</div>
+</div>
+
+<!-- Ad modal -->
+<div class="overlay" id="adOverlay">
+    <div class="modal">
+        <h3>📺 보상형 광고 시청</h3>
+        <p>광고를 끝까지 시청하고 무료 칩을 충전하세요!</p>
+        <div style="font-size:2.6rem">🎁</div>
+        <div class="big-num">+5,000 CHIPS</div>
+        <div class="ad-track"><div class="ad-fill" id="adFill"></div></div>
+        <div id="adTime">5초 후 충전 완료...</div>
+        <button class="modal-btn ghost" id="adSkipBtn">건너뛰기 (미지급)</button>
+    </div>
+</div>
+
+<!-- Relief modal -->
+<div class="overlay" id="reliefOverlay">
+    <div class="modal">
+        <h3 style="color:#ffd9a0">🐍 고르곤 신전의 긴급 구호금</h3>
+        <p>칩이 부족하군요. 메두사의 신전이 재도전 자금을 지급합니다.</p>
+        <div style="font-size:2.4rem">🐍</div>
+        <div class="big-num">+2,000 CHIPS</div>
+        <button class="modal-btn" id="reliefBtn">구호금 받고 계속하기</button>
+        <button class="modal-btn ghost" id="reliefAdBtn">📺 광고 보고 +5,000 더 받기</button>
+    </div>
+</div>
+
+<!-- Rules modal -->
+<div class="overlay" id="rulesOverlay">
+    <div class="modal" style="text-align:left">
+        <h3 style="text-align:center">🐍 메두사 스톤 스핀 (Medusa Stone Spin)</h3>
+        <ul>
+            <li><b>5릴 × 3행 · 20 고정 페이라인</b>: 왼쪽 1릴부터 같은 심볼(또는 🐍 와일드 · 🪨 석상 와일드)이 <b>3릴 이상</b> 연속되면 당첨. 배당은 <b>총 베팅 기준</b>으로 지급됩니다(라인 베팅 = 총 베팅 ÷ 20).</li>
+            <li><b>심볼</b>: 고배당 ⚔️ 황금 검 · 🛡️ 아이기스 방패 · 🏺 고대 항아리 · 🪞 청동 거울 + 저배당 A · K · Q · J (8종) + 🐍 메두사 와일드 + 🪨 석상 와일드 + 🏛️ 신전 스캐터.</li>
+            <li><b>👁️ 석화의 시선</b>: 베이스 스핀마다 <b>6.5%</b> 확률로 발동. 2~5릴(스캐터·와일드가 아닌 칸)에서 <b>2~5칸</b>을 골라 <b>🪨 석상 와일드</b>로 굳힙니다. 각 석상 와일드는 <b>×1(65%) · ×2(25%) · ×3(10%)</b> 배수를 가집니다.</li>
+            <li><b>배수 규칙</b>: 당첨 라인 안에 포함된 🪨 석상 와일드들의 배수를 <b>모두 합산</b>해(석상 와일드가 없으면 ×1) 그 라인 당첨금에 곱합니다. 예) ×2와 ×3 석상 와일드를 함께 포함한 라인은 <b>×5</b>.</li>
+            <li><b>👁️ 석화 게이지 (0~100%)</b>: 이번 스핀에서 석화된 칸 × 20%로 차오르며 <b>스핀마다 0%에서 새로 시작</b>합니다(이월 없음). 베이스 스핀에서 <b>100%(석화 5칸)</b>에 도달하면 <b>🪨 STONE GORGON 프리 스핀 10회</b>에 진입합니다.</li>
+            <li><b>🏛️ 신전 스캐터</b>: 보드 어디든 <b>3개 → 프리 스핀 5회 · 4개 → 7회 · 5개 이상 → 9회</b>.</li>
+            <li><b>🪨 STONE GORGON 프리 스핀</b>: 매 프리 스핀마다 <b>석화의 시선이 반드시 발동</b>해 2~4칸(80/19/1%)을 석상 와일드로 굳힙니다(배수 ×1 75% · ×2 20% · ×3 5%). 프리 스핀 중 스캐터 3개 이상이면 <b>+5 리트리거</b>, 라운드 최대 60스핀.</li>
+            <li><b>최대 당첨</b>: 베팅 대비 <b>5,000배</b> 캡. BIG WIN(15배)·MEGA WIN(50배)·JACKPOT(200배) 오버레이·컨페티.</li>
+            <li><b>이론 RTP 96.2%</b> (베이스 ≈78.0% + 프리 스핀 ≈18.2%, 1,600만 스핀 몬테카를로 검증). 게이지는 스핀마다 리셋되어 베팅 크기·타이밍·터보·AUTO 어떤 선택도 기대값을 100% 초과로 바꾸지 않습니다.</li>
+            <li>베팅 프리셋 100·500·1K·5K·10K + ½·2X·MAX·ALL IN, AUTO 10회(중단 가능), 터보, <b>Space/Enter</b> 단축키(모달 열림 시 동작하지 않음), <b>T</b> 터보.</li>
+            <li>파산 시 +2,000칩 구급금, 무료 칩 버튼으로 5초 광고 시청 후 +5,000칩을 받을 수 있습니다.</li>
+        </ul>
+        <button class="modal-btn" id="rulesClose">닫기</button>
+    </div>
+</div>
+
+<script src="../shared/wallet.js"></script>
+<script>
+/* ===== CORE_START ===== */
+'use strict';
+
+var MS = (function () {
+    var ROWS = 3, COLS = 5, CELLS = 15, LINE_DIV = 20;
+
+    var SYMBOLS = {
+        sword:   { ch: '⚔️', name: '황금 검',       w: 3,  pay: [86, 345, 1624] },
+        shield:  { ch: '🛡️', name: '아이기스 방패', w: 4,  pay: [54, 223, 963] },
+        amphora: { ch: '🏺', name: '고대 항아리',   w: 5,  pay: [34, 134, 538] },
+        mirror:  { ch: '🪞', name: '청동 거울',     w: 6,  pay: [21, 81, 340] },
+        A:       { ch: 'A',  name: '에이스',        w: 8,  pay: [10, 40, 162], letter: true },
+        K:       { ch: 'K',  name: '킹',            w: 9,  pay: [7, 26, 108],  letter: true },
+        Q:       { ch: 'Q',  name: '퀸',            w: 10, pay: [5, 19, 78],   letter: true },
+        J:       { ch: 'J',  name: '잭',            w: 11, pay: [3, 13, 51],   letter: true }
+    };
+    var PAY_ORDER = ['sword', 'shield', 'amphora', 'mirror', 'A', 'K', 'Q', 'J'];
+    var TOTAL_W = 0;
+    for (var wi = 0; wi < PAY_ORDER.length; wi++) TOTAL_W += SYMBOLS[PAY_ORDER[wi]].w;
+
+    var WILD = 'wild', STONE = 'stone', SCATTER = 'scatter';
+    var WILD_PAY = [134, 670, 3348];
+    var WILD_P = 0.010, SCATTER_P = 0.024;
+    var GAZE_P = 0.065;
+    var GAZE_N_W = [84, 11, 4, 1];
+    var GAZE_MULT_TH = [0.65, 0.90];
+    var FS_GAZE_N_W = [80, 19, 1];
+    var FS_MULT_TH = [0.75, 0.95];
+    var FS_TABLE = { 3: 5, 4: 7, 5: 9 };
+    var GAUGE_FS_SPINS = 10;
+    var FS_RETRIGGER = 5;
+    var FS_MAX_SPINS = 60;
+    var MAX_WIN_CAP = 5000;
+
+    var PAYLINES = [
+        [1, 1, 1, 1, 1], [0, 0, 0, 0, 0], [2, 2, 2, 2, 2],
+        [0, 1, 2, 1, 0], [2, 1, 0, 1, 2],
+        [0, 0, 1, 0, 0], [2, 2, 1, 2, 2],
+        [1, 0, 0, 0, 1], [1, 2, 2, 2, 1],
+        [1, 0, 1, 0, 1], [1, 2, 1, 2, 1],
+        [0, 1, 0, 1, 0], [2, 1, 2, 1, 2],
+        [0, 1, 1, 1, 2], [2, 1, 1, 1, 0],
+        [1, 1, 0, 1, 1], [1, 1, 2, 1, 1],
+        [0, 0, 1, 2, 2], [2, 2, 1, 0, 0],
+        [0, 2, 2, 2, 0]
+    ];
+
+    var rng = Math.random;
+    function setRng(fn) { rng = (typeof fn === 'function') ? fn : Math.random; }
+
+    function pickSymbol() {
+        var x = rng() * TOTAL_W;
+        for (var i = 0; i < PAY_ORDER.length; i++) {
+            x -= SYMBOLS[PAY_ORDER[i]].w;
+            if (x < 0) return PAY_ORDER[i];
+        }
+        return PAY_ORDER[PAY_ORDER.length - 1];
+    }
+
+    /* 👁️ 석화의 시선 — cells 를 제자리에서 STONE 으로 바꾸고 stone[idx] = mult 를 기록 */
+    function applyGaze(cells, stone, free) {
+        if (!free) {
+            if (rng() >= GAZE_P) return [];
+        }
+        var w = free ? FS_GAZE_N_W : GAZE_N_W;
+        var x = rng() * 100.0;
+        var acc = 0.0, nCells = 2 + w.length - 1;
+        for (var i = 0; i < w.length; i++) {
+            acc += w[i];
+            if (x < acc) { nCells = 2 + i; break; }
+        }
+        var elig = [];
+        for (var r = 0; r < ROWS; r++) {
+            for (var c = 1; c < COLS; c++) {
+                var idx = r * COLS + c;
+                if (cells[idx] !== SCATTER && cells[idx] !== WILD) elig.push(idx);
+            }
+        }
+        if (nCells > elig.length) nCells = elig.length;
+        var th = free ? FS_MULT_TH : GAZE_MULT_TH;
+        var petrified = [];
+        for (var k = 0; k < nCells; k++) {
+            var j = k + Math.floor(rng() * (elig.length - k));
+            var tmp = elig[k]; elig[k] = elig[j]; elig[j] = tmp;
+            var pidx = elig[k];
+            var mr = rng();
+            var mult = mr < th[0] ? 1 : (mr < th[1] ? 2 : 3);
+            cells[pidx] = STONE;
+            stone[pidx] = mult;
+            petrified.push({ idx: pidx, mult: mult });
+        }
+        return petrified;
+    }
+
+    function makeSpin(free) {
+        var cells = new Array(CELLS);
+        for (var idx = 0; idx < CELLS; idx++) {
+            var u = rng();
+            if (u < SCATTER_P) cells[idx] = SCATTER;
+            else if (u < SCATTER_P + WILD_P) cells[idx] = WILD;
+            else cells[idx] = pickSymbol();
+        }
+        var stone = {};
+        var petrified = applyGaze(cells, stone, !!free);
+        return { cells: cells, stone: stone, petrified: petrified, gauge: petrified.length * 20 };
+    }
+
+    /* 20 고정 페이라인 평가. units = 라인베팅 단위 합계 (총베팅 배수 = units / 20) */
+    function evaluate(cells, stone) {
+        var wins = [], units = 0;
+        for (var li = 0; li < PAYLINES.length; li++) {
+            var line = PAYLINES[li], seq = [];
+            for (var c = 0; c < COLS; c++) seq.push(cells[line[c] * COLS + c]);
+            if (seq[0] === SCATTER) continue;
+            var target = null;
+            for (var s = 0; s < COLS; s++) {
+                var v = seq[s];
+                if (v !== WILD && v !== STONE && v !== SCATTER) { target = v; break; }
+            }
+            if (target === null) target = WILD;
+            var n = 0;
+            for (var j = 0; j < COLS; j++) {
+                var sv = seq[j];
+                if (sv === SCATTER) break;
+                if (sv === target || sv === WILD || sv === STONE) n++; else break;
+            }
+            if (n >= 3) {
+                var pay = (target === WILD) ? WILD_PAY[n - 3] : SYMBOLS[target].pay[n - 3];
+                var wm = 0;
+                for (var k = 0; k < n; k++) wm += (stone[line[k] * COLS + k] || 0);
+                if (wm === 0) wm = 1;
+                var lineCells = [];
+                for (var q = 0; q < n; q++) lineCells.push([line[q], q]);
+                wins.push({ line: li, sym: target, count: n, pay: pay, wm: wm, amount: pay * wm, cells: lineCells });
+                units += pay * wm;
+            }
+        }
+        var scatterCount = 0;
+        for (var z = 0; z < CELLS; z++) if (cells[z] === SCATTER) scatterCount++;
+        return { wins: wins, units: units, scatterCount: scatterCount };
+    }
+
+    function triggerSpins(scatterCount, gauge) {
+        if (scatterCount >= 3) {
+            return { spins: FS_TABLE[scatterCount >= 5 ? 5 : scatterCount], mode: 'scatter' };
+        }
+        if (gauge >= 100) return { spins: GAUGE_FS_SPINS, mode: 'gauge' };
+        return { spins: 0, mode: null };
+    }
+
+    function playFreeSpins(spins, bet) {
+        var remaining = spins, played = 0, retrigger = 0, totalUnits = 0, entries = [];
+        while (remaining > 0 && played < FS_MAX_SPINS) {
+            remaining--; played++;
+            var sp = makeSpin(true);
+            var ev = evaluate(sp.cells, sp.stone);
+            totalUnits += ev.units;
+            var added = 0;
+            if (ev.scatterCount >= 3) { added = FS_RETRIGGER; remaining += added; retrigger += added; }
+            entries.push({ cells: sp.cells, stone: sp.stone, petrified: sp.petrified, gauge: sp.gauge,
+                           wins: ev.wins, units: ev.units, scatterCount: ev.scatterCount, added: added,
+                           remainingAfter: remaining });
+        }
+        return { spins: spins, played: played, retrigger: retrigger, totalUnits: totalUnits,
+                 totalWin: totalUnits / LINE_DIV * bet, entries: entries };
+    }
+
+    function applyCap(raw, bet) {
+        var cap = MAX_WIN_CAP * bet;
+        return { win: raw > cap ? cap : raw, capped: raw > cap, cap: cap };
+    }
+
+    function playRound(bet) {
+        if (!(bet > 0)) bet = 1;
+        var sp = makeSpin(false);
+        var ev = evaluate(sp.cells, sp.stone);
+        var lineWin = ev.units / LINE_DIV * bet;
+        var tr = triggerSpins(ev.scatterCount, sp.gauge);
+        var fs = null, bonusWin = 0;
+        if (tr.spins > 0) { fs = playFreeSpins(tr.spins, bet); bonusWin = fs.totalWin; }
+        var raw = lineWin + bonusWin;
+        var capRes = applyCap(raw, bet);
+        return { cells: sp.cells, stone: sp.stone, petrified: sp.petrified, gauge: sp.gauge,
+                 wins: ev.wins, units: ev.units, scatterCount: ev.scatterCount, lineWin: lineWin,
+                 triggerMode: tr.mode, fsSpins: tr.spins, fs: fs, bonusWin: bonusWin,
+                 win: capRes.win, capped: capRes.capped };
+    }
+
+    return {
+        ROWS: ROWS, COLS: COLS, CELLS: CELLS, LINE_DIV: LINE_DIV,
+        SYMBOLS: SYMBOLS, PAY_ORDER: PAY_ORDER, TOTAL_W: TOTAL_W,
+        WILD: WILD, STONE: STONE, SCATTER: SCATTER, WILD_PAY: WILD_PAY,
+        WILD_P: WILD_P, SCATTER_P: SCATTER_P, GAZE_P: GAZE_P,
+        GAZE_N_W: GAZE_N_W, GAZE_MULT_TH: GAZE_MULT_TH,
+        FS_GAZE_N_W: FS_GAZE_N_W, FS_MULT_TH: FS_MULT_TH,
+        FS_TABLE: FS_TABLE, GAUGE_FS_SPINS: GAUGE_FS_SPINS, FS_RETRIGGER: FS_RETRIGGER,
+        FS_MAX_SPINS: FS_MAX_SPINS, MAX_WIN_CAP: MAX_WIN_CAP, PAYLINES: PAYLINES,
+        setRng: setRng, pickSymbol: pickSymbol, makeSpin: makeSpin, evaluate: evaluate,
+        triggerSpins: triggerSpins, playFreeSpins: playFreeSpins, applyCap: applyCap, playRound: playRound
+    };
+})();
+/* ===== CORE_END ===== */
+
+/* =========================================================
+   UI / Game controller
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const STORE_STATS = 'medusa_stone_stats_v1';
+const STORE_HISTORY = 'medusa_stone_history_v1';
+const STORE_BET = 'medusa_stone_bet_v1';
+const STORE_SOUND = 'medusa_stone_sound_v1';
+const START_CHIPS = 10000;
+const HISTORY_MAX = 12;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+const ANIM_SYMS = ['sword', 'shield', 'amphora', 'mirror', 'A', 'K', 'Q', 'J'];
+const animSymbol = () => ANIM_SYMS[(Math.random() * ANIM_SYMS.length) | 0];
+
+const reelsEl = $('reels');
+const statusEl = $('statusText');
+const payTag = $('payTag');
+const floatWin = $('floatWin');
+const balanceText = $('balanceText');
+const walletEl = document.querySelector('.wallet');
+const betText = $('betText');
+const spinBtn = $('spinBtn');
+const autoBtn = $('autoBtn');
+const autoLabel = $('autoLabel');
+const autoSub = $('autoSub');
+const turboBtn = $('turboBtn');
+const soundBtn = $('soundBtn');
+const gaugeWrap = $('gaugeWrap');
+const gaugeFill = $('gaugeFill');
+const gaugePct = $('gaugePct');
+const hudGaugePct = $('hudGaugePct');
+const hudGaugeCells = $('hudGaugeCells');
+const gaugeBadge = $('gaugeBadge');
+const scatterBadge = $('scatterBadge');
+const scatterCountEl = $('scatterCount');
+const scatterHintEl = $('scatterHint');
+const bonusBar = $('bonusBar');
+const fsLeftEl = $('fsLeft');
+const fsWinEl = $('fsWin');
+
+let balance = START_CHIPS;
+let bet = 500;
+let turbo = false;
+let busy = false;
+let autoLeft = 0;
+let autoRunning = false;
+let stopAuto = false;
+let spinToken = 0;
+let inBonus = false;
+let uiBoard = new Array(MS.CELLS).fill(null);
+
+let stats = { spins: 0, wins: 0, net: 0, maxMult: 0, maxWin: 0, fs: 0, gaze: 0 };
+let history = [];
+
+/* ---------------- Sound (Web Audio 합성) ---------------- */
+const SFX = (() => {
+    let ctx = null;
+    let muted = localStorage.getItem(STORE_SOUND) === 'off';
+
+    function ensure() {
+        if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            try { ctx = new AC(); } catch (e) { return null; }
+        }
+        if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+        return ctx;
+    }
+    function tone(freq, dur, type, gain, when, slideTo) {
+        if (muted) return;
+        const c = ensure(); if (!c) return;
+        try {
+            const t0 = c.currentTime + (when || 0);
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(Math.max(30, freq), t0);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t0 + dur);
+            const peak = gain === undefined ? 0.05 : gain;
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(peak, t0 + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(g); g.connect(c.destination);
+            osc.start(t0); osc.stop(t0 + dur + 0.02);
+        } catch (e) {}
+    }
+    function noise(dur, gain, when, from, to) {
+        if (muted) return;
+        const c = ensure(); if (!c) return;
+        try {
+            const t0 = c.currentTime + (when || 0);
+            const len = Math.max(1, Math.floor(c.sampleRate * dur));
+            const buf = c.createBuffer(1, len, c.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.0);
+            const src = c.createBufferSource(); src.buffer = buf;
+            const bp = c.createBiquadFilter(); bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(from || 900, t0);
+            if (to) bp.frequency.exponentialRampToValueAtTime(Math.max(60, to), t0 + dur);
+            bp.Q.value = 0.8;
+            const g = c.createGain(); g.gain.value = gain || 0.12;
+            src.connect(bp); bp.connect(g); g.connect(c.destination);
+            src.start(t0);
+        } catch (e) {}
+    }
+
+    return {
+        ensure,
+        click() { tone(760, 0.05, 'square', 0.025); },
+        spin() { noise(0.3, 0.08, 0, 260, 1800); tone(150, 0.22, 'sawtooth', 0.035, 0, 70); },
+        reelTick(i) { tone(470 + (i % 5) * 85, 0.045, 'triangle', 0.022, i * 0.04); },
+        reelStop(c) { tone(220 + c * 45, 0.09, 'triangle', 0.05, 0, 130 + c * 30); noise(0.05, 0.04, 0, 1200, 500); },
+        land() { tone(320, 0.08, 'triangle', 0.045, 0, 220); },
+        gaze() {
+            noise(0.5, 0.075, 0, 1400, 240);
+            tone(880, 0.5, 'sine', 0.035, 0, 220);
+            tone(1318.5, 0.4, 'triangle', 0.025, 0.08, 330);
+        },
+        petrify(i) {
+            const f = 220 + ((i || 0) % 4) * 46;
+            tone(f, 0.14, 'square', 0.045, 0, f * 0.55);
+            noise(0.12, 0.07, 0, 900, 180);
+        },
+        scatter() { [659.25, 880, 1318.5].forEach((f, i) => tone(f, 0.2, 'triangle', 0.055, i * 0.07)); },
+        fsStart() {
+            [196, 246.94, 293.66, 392, 493.88, 587.33, 783.99].forEach((f, i) => tone(f, 0.3, 'triangle', 0.06, i * 0.09));
+            noise(0.45, 0.07, 0, 180, 1800);
+        },
+        fsRetrigger() { [587.33, 783.99, 987.77, 1174.7].forEach((f, i) => tone(f, 0.22, 'square', 0.045, i * 0.07)); },
+        fsEnd() { [523.25, 659.25, 783.99].forEach((f, i) => tone(f, 0.22, 'triangle', 0.055, i * 0.08)); },
+        win(n) {
+            const base = 523.25;
+            const seq = [1, 1.26, 1.5, 2, 2.52];
+            const cnt = Math.min(5, 2 + Math.floor((n || 1) / 2));
+            for (let i = 0; i < cnt; i++) tone(base * seq[i % 5], 0.15, 'triangle', 0.05, i * 0.065, base * seq[(i + 1) % 5]);
+        },
+        bigWin() { [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => tone(f, 0.3, 'triangle', 0.06, i * 0.1)); },
+        jackpot() {
+            [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568, 2093].forEach((f, i) => tone(f, 0.3, 'square', 0.045, i * 0.09));
+            [130.8, 196].forEach((f) => tone(f, 0.8, 'sawtooth', 0.05));
+            noise(0.6, 0.08, 0, 400, 4200);
+        },
+        reward() { [659.25, 880, 1174.7].forEach((f, i) => tone(f, 0.18, 'sine', 0.055, i * 0.07)); },
+        bad() { tone(220, 0.32, 'sine', 0.045, 0, 110); },
+        toggle() {
+            muted = !muted;
+            try { localStorage.setItem(STORE_SOUND, muted ? 'off' : 'on'); } catch (e) {}
+            if (!muted) tone(660, 0.08, 'sine', 0.05);
+            return muted;
+        },
+        get muted() { return muted; }
+    };
+})();
+
+/* ---------------- Board ---------------- */
+const cellEls = [];
+function buildBoard() {
+    reelsEl.innerHTML = '';
+    cellEls.length = 0;
+    for (let r = 0; r < MS.ROWS; r++) {
+        for (let c = 0; c < MS.COLS; c++) {
+            const d = document.createElement('div');
+            d.className = 'cell';
+            d.dataset.r = r;
+            d.dataset.c = c;
+            d.innerHTML = '<span class="sym"></span><span class="obadge"></span>';
+            reelsEl.appendChild(d);
+            cellEls.push(d);
+        }
+    }
+}
+function cellAt(r, c) { return cellEls[r * MS.COLS + c]; }
+function cellByIdx(idx) { return cellEls[idx]; }
+
+function paintCell(el, st, extra) {
+    const symEl = el.querySelector('.sym');
+    const badge = el.querySelector('.obadge');
+    el.className = 'cell' + (extra ? ' ' + extra : '');
+    el.dataset.sym = '';
+    el.dataset.val = '';
+    symEl.textContent = '';
+    badge.textContent = '';
+    badge.className = 'obadge';
+    if (!st) { el.classList.add('empty'); return; }
+    if (st.t === 'wild') {
+        symEl.textContent = '🐍';
+        el.classList.add('wild');
+        badge.textContent = 'WILD';
+        badge.classList.add('show');
+        el.dataset.sym = 'wild';
+        el.dataset.val = 'WILD';
+        return;
+    }
+    if (st.t === 'stone') {
+        symEl.textContent = '🪨';
+        el.classList.add('stone');
+        if (st.mult > 0) {
+            badge.textContent = '×' + st.mult;
+            badge.classList.add('show');
+            badge.classList.add('gold');
+            el.dataset.sym = 'stone';
+            el.dataset.val = '×' + st.mult;
+        } else {
+            el.classList.add('prestone');
+            el.dataset.sym = 'stone';
+            el.dataset.val = 'PRE';
+        }
+        return;
+    }
+    if (st.t === 'scatter') {
+        symEl.textContent = '🏛️';
+        el.classList.add('scatter');
+        badge.textContent = 'SCATTER';
+        badge.classList.add('show');
+        badge.classList.add('gold');
+        el.dataset.sym = 'scatter';
+        el.dataset.val = 'SCATTER';
+        return;
+    }
+    const meta = MS.SYMBOLS[st.s];
+    if (meta) {
+        symEl.textContent = meta.ch;
+        if (meta.letter) el.classList.add('letter');
+        el.dataset.sym = st.s;
+        el.dataset.val = meta.ch;
+    }
+}
+
+function paintAtIdx(idx, st, extra) {
+    uiBoard[idx] = st || null;
+    paintCell(cellEls[idx], st, extra);
+}
+
+/* CORE 결과(cells + stone)를 셀 상태 배열로 변환 */
+function statesOf(cells, stone) {
+    const out = [];
+    for (let idx = 0; idx < MS.CELLS; idx++) {
+        const v = cells[idx];
+        if (v === MS.STONE) out.push({ t: 'stone', mult: stone[idx] || 1 });
+        else if (v === MS.WILD) out.push({ t: 'wild' });
+        else if (v === MS.SCATTER) out.push({ t: 'scatter' });
+        else out.push({ t: 'sym', s: v });
+    }
+    return out;
+}
+
+function clearHighlights() {
+    cellEls.forEach(el => { el.classList.remove('win'); el.classList.remove('gaze'); });
+}
+
+function setGauge(pct) {
+    const p = Math.max(0, Math.min(100, pct));
+    gaugeFill.style.width = p + '%';
+    gaugePct.textContent = p + '%';
+    hudGaugePct.textContent = p + '%';
+    hudGaugeCells.textContent = '석화 ' + Math.round(p / 20) + '칸';
+    gaugeWrap.classList.toggle('full', p >= 100);
+    gaugeBadge.classList.toggle('hot', p >= 100);
+    gaugeBadge.classList.remove('pulse');
+    void gaugeBadge.offsetWidth;
+    gaugeBadge.classList.add('pulse');
+}
+
+function updateScatterBadge(n) {
+    scatterCountEl.textContent = n;
+    scatterHintEl.textContent = n >= 3 ? '프리 스핀!' : (n > 0 ? (3 - n) + '개 더!' : '3개+ 프리 스핀');
+    scatterBadge.classList.toggle('hot', n >= 3);
+    scatterBadge.classList.remove('pulse');
+    void scatterBadge.offsetWidth;
+    scatterBadge.classList.add('pulse');
+}
+
+/* ---------------- Wallet / Stats ---------------- */
+function loadBalance() { return Wallet.getBalance(); }
+function saveBalance() { Wallet.setBalance(Math.round(balance)); }
+function renderBalance(pop) {
+    balanceText.textContent = fmt(balance);
+    if (pop) {
+        walletEl.classList.remove('pop');
+        void walletEl.offsetWidth;
+        walletEl.classList.add('pop');
+    }
+}
+function addChips(n) {
+    balance += Math.round(n);
+    saveBalance();
+    renderBalance(true);
+}
+
+function loadStats() {
+    try {
+        const s = JSON.parse(localStorage.getItem(STORE_STATS) || 'null');
+        if (s && typeof s === 'object') {
+            stats.spins = +s.spins || 0;
+            stats.wins = +s.wins || 0;
+            stats.net = +s.net || 0;
+            stats.maxMult = +s.maxMult || 0;
+            stats.maxWin = +s.maxWin || 0;
+            stats.fs = +s.fs || 0;
+            stats.gaze = +s.gaze || 0;
+        }
+        const h = JSON.parse(localStorage.getItem(STORE_HISTORY) || 'null');
+        if (Array.isArray(h)) h.slice(-HISTORY_MAX).forEach(item => history.push(item));
+    } catch (e) {}
+}
+function saveStats() {
+    try {
+        localStorage.setItem(STORE_STATS, JSON.stringify(stats));
+        localStorage.setItem(STORE_HISTORY, JSON.stringify(history.slice(-HISTORY_MAX)));
+    } catch (e) {}
+}
+function renderStats() {
+    $('statSpins').textContent = stats.spins.toLocaleString('ko-KR');
+    $('statWins').textContent = stats.wins.toLocaleString('ko-KR');
+    const rate = stats.spins > 0 ? (stats.wins / stats.spins) * 100 : 0;
+    $('statRate').textContent = rate.toFixed(1) + '%';
+    const netEl = $('statNet');
+    netEl.textContent = (stats.net >= 0 ? '+' : '−') + fmt(Math.abs(stats.net));
+    netEl.className = 'stat-val ' + (stats.net > 0 ? 'up' : stats.net < 0 ? 'down' : '');
+    $('statMaxMult').textContent = stats.maxMult > 0 ? stats.maxMult.toFixed(2) + 'x' : '0x';
+    $('statMaxWin').textContent = fmt(stats.maxWin);
+    $('statFs').textContent = stats.fs.toLocaleString('ko-KR');
+    $('statGaze').textContent = stats.gaze.toLocaleString('ko-KR');
+}
+function renderHistoryTape() {
+    const tape = $('historyTape');
+    tape.innerHTML = '';
+    history.slice(-HISTORY_MAX).forEach(h => {
+        const d = document.createElement('div');
+        let cls = 'hist';
+        if (h.fs) cls += ' fs';
+        else if (h.win > 0) cls += (h.gaze ? ' gaze' : ' w');
+        if (h.win > 0 && h.mult >= 15) cls += ' big';
+        d.className = cls;
+        d.dataset.win = String(Math.round(h.win || 0));
+        d.dataset.mult = String(h.mult || 0);
+        d.dataset.fs = h.fs ? '1' : '0';
+        d.dataset.fsmode = h.fsmode || '';
+        d.dataset.gaze = String(h.gaze || 0);
+        d.textContent = h.fs ? ('🪨 +' + fmt(h.win)) : (h.win > 0 ? ('+' + fmt(h.win)) : '—');
+        d.title = h.win > 0 ? ('+' + fmt(h.win) + ' (' + (h.mult || 0).toFixed(2) + 'x)' + (h.fs ? ' · 🪨 프리 스핀' : '') + (h.gaze ? ' · 👁️ ' + h.gaze + '칸' : '')) : '꽝';
+        tape.appendChild(d);
+    });
+}
+function addHistory(win, stake, fsMode, gazeCells) {
+    history.push({ win: win, mult: win / stake, fs: !!fsMode, fsmode: fsMode || '', gaze: gazeCells || 0 });
+    if (history.length > HISTORY_MAX) history = history.slice(-HISTORY_MAX);
+    renderHistoryTape();
+}
+
+/* ---------------- UI helpers ---------------- */
+const T = (ms) => sleep(turbo ? ms * 0.45 : ms);
+function setStatus(text, gold) {
+    statusEl.textContent = text;
+    statusEl.classList.toggle('gold', !!gold);
+}
+function flashPayTag(text) {
+    payTag.textContent = text;
+    payTag.classList.remove('flash');
+    void payTag.offsetWidth;
+    payTag.classList.add('flash');
+}
+function showFloat(main, sub) {
+    floatWin.innerHTML = main + (sub ? '<small>' + sub + '</small>' : '');
+    floatWin.classList.remove('show');
+    void floatWin.offsetWidth;
+    floatWin.classList.add('show');
+}
+function flashScreen() {
+    const f = $('screenFlash');
+    f.classList.remove('on');
+    void f.offsetWidth;
+    f.classList.add('on');
+}
+function trimNum(v) {
+    const r = Math.round(v * 100) / 100;
+    return Number.isInteger(r) ? String(r) : r.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+}
+function renderBet() {
+    betText.textContent = fmt(bet);
+    document.querySelectorAll('.preset').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.bet, 10) === bet);
+    });
+}
+
+/* ---------------- Confetti ---------------- */
+const cvs = $('confetti');
+const cctx = cvs.getContext('2d');
+let particles = [];
+let confettiRunning = false;
+function sizeCanvas() { cvs.width = window.innerWidth; cvs.height = window.innerHeight; }
+sizeCanvas();
+window.addEventListener('resize', sizeCanvas);
+const CONFETTI_COLORS = ['#ffd35c', '#ffe066', '#34d68e', '#6dffb0', '#9aa7ab', '#ffffff', '#ff8a1f'];
+function confettiBurst(n) {
+    for (let i = 0; i < n; i++) {
+        particles.push({
+            x: window.innerWidth / 2 + (Math.random() - 0.5) * window.innerWidth * 0.62,
+            y: window.innerHeight * 0.32 + (Math.random() - 0.5) * 90,
+            vx: (Math.random() - 0.5) * 8,
+            vy: -Math.random() * 10 - 3,
+            size: 4 + Math.random() * 6,
+            rot: Math.random() * 360,
+            vr: (Math.random() - 0.5) * 14,
+            color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+            life: 1
+        });
+    }
+    if (!confettiRunning) { confettiRunning = true; requestAnimationFrame(confettiFrame); }
+}
+function confettiFrame() {
+    cctx.clearRect(0, 0, cvs.width, cvs.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy;
+        p.vy += 0.42;
+        p.vx *= 0.995;
+        p.rot += p.vr;
+        p.life -= 0.009;
+        if (p.life <= 0 || p.y > window.innerHeight + 40) { particles.splice(i, 1); continue; }
+        cctx.save();
+        cctx.translate(p.x, p.y);
+        cctx.rotate(p.rot * Math.PI / 180);
+        cctx.globalAlpha = Math.max(0, p.life);
+        cctx.fillStyle = p.color;
+        cctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * (0.5 + 0.5 * Math.abs(Math.cos(p.rot))));
+        cctx.restore();
+    }
+    if (particles.length > 0) requestAnimationFrame(confettiFrame);
+    else { confettiRunning = false; cctx.clearRect(0, 0, cvs.width, cvs.height); }
+}
+
+/* ---------------- Win / bonus overlay ---------------- */
+let winOverlayTimer = null;
+function showBanner(title, amount, sub, holdMs) {
+    $('woTitle').textContent = title;
+    $('woAmount').textContent = amount;
+    $('woMult').textContent = sub || '';
+    const ov = $('winOverlay');
+    ov.classList.add('show');
+    clearTimeout(winOverlayTimer);
+    winOverlayTimer = setTimeout(() => ov.classList.remove('show'), holdMs || 1600);
+}
+function showWinOverlay(amount, isBonus, mode, gaugeCells, stake) {
+    const st = stake > 0 ? stake : 1;
+    const x = amount / st;
+    let title = '', tier = '';
+    if (x >= 200) { title = '👑 JACKPOT'; tier = 'jack'; }
+    else if (x >= 50) { title = '💥 MEGA WIN'; tier = 'mega'; }
+    else if (x >= 15) { title = '🔥 BIG WIN'; tier = 'big'; }
+    if (!title) return;
+    showBanner(title, '+' + fmt(amount), x.toFixed(2) + 'x 베팅' + (isBonus ? ' · 🪨 STONE GORGON (' + (mode === 'gauge' ? '👁️ 게이지 100%' : '🏛️ 스캐터') + ')' : ''), tier === 'big' ? 1500 : 2300);
+    if (tier === 'jack') { SFX.jackpot(); confettiBurst(170); }
+    else if (tier === 'mega') { SFX.jackpot(); confettiBurst(120); }
+    else { SFX.bigWin(); confettiBurst(70); }
+}
+
+/* ---------------- Ad / relief ---------------- */
+let adRunning = false;
+let adToken = 0;
+function openAd() {
+    if (adRunning) return;
+    adRunning = true;
+    SFX.ensure();
+    const fill = $('adFill');
+    const timeEl = $('adTime');
+    fill.style.width = '0%';
+    timeEl.textContent = '5초 후 충전 완료...';
+    $('adOverlay').classList.add('show');
+    const my = ++adToken;
+    const t0 = performance.now();
+    const tick = () => {
+        if (my !== adToken) return;
+        const el = performance.now() - t0;
+        const p = Math.min(el / 5000, 1);
+        fill.style.width = (p * 100).toFixed(1) + '%';
+        const left = Math.ceil((5000 - el) / 1000);
+        timeEl.textContent = left > 0 ? left + '초 후 충전 완료...' : '충전 중...';
+        if (p < 1) { setTimeout(tick, 100); return; }
+        adRunning = false;
+        $('adOverlay').classList.remove('show');
+        addChips(5000);
+        SFX.reward();
+        confettiBurst(40);
+        setStatus('📺 광고 시청 완료! 무료 칩 +5,000 충전', true);
+    };
+    setTimeout(tick, 120);
+}
+function skipAd() {
+    if (!adRunning) return;
+    adToken++;
+    adRunning = false;
+    $('adOverlay').classList.remove('show');
+    setStatus('광고를 건너뛰었습니다 — 무료 칩은 지급되지 않습니다');
+    SFX.bad();
+}
+function showRelief() {
+    if (Math.floor(balance) >= 100) return;
+    $('reliefOverlay').classList.add('show');
+}
+function claimRelief() {
+    addChips(2000);
+    $('reliefOverlay').classList.remove('show');
+    SFX.reward();
+    confettiBurst(45);
+    setStatus('🚨 긴급 구호금 +2,000칩 지급 완료', true);
+}
+
+/* ---------------- Paytable ---------------- */
+function payVal(p) {
+    const x = p / MS.LINE_DIV;
+    return (Math.round(x * 100) / 100).toString();
+}
+function buildPaytable() {
+    const list = $('payList');
+    list.innerHTML = '';
+    MS.PAY_ORDER.forEach(sym => {
+        const s = MS.SYMBOLS[sym];
+        const row = document.createElement('div');
+        row.className = 'pay-row';
+        row.innerHTML =
+            '<div class="pay-sym">' + s.ch + '</div>' +
+            '<div class="pay-name">' + s.name + '<small>3릴 / 4릴 / 5릴 연속 매치</small></div>' +
+            '<div class="pay-vals">' + s.pay.map(payVal).join(' · ') + ' <i>× 총 베팅</i></div>';
+        list.appendChild(row);
+    });
+    const wild = document.createElement('div');
+    wild.className = 'pay-row';
+    wild.innerHTML = '<div class="pay-sym">🐍</div><div class="pay-name">메두사 와일드<small>모든 심볼 대체 (스캐터 제외)</small></div><div class="pay-vals">' + MS.WILD_PAY.map(payVal).join(' · ') + ' <i>× 총 베팅</i></div>';
+    list.appendChild(wild);
+    const stone = document.createElement('div');
+    stone.className = 'pay-row';
+    stone.innerHTML = '<div class="pay-sym">🪨</div><div class="pay-name">석상 와일드 (석화의 시선)<small>모든 심볼 대체 · ×1(65%) · ×2(25%) · ×3(10%) · 당첨 라인에 포함된 배수는 합산</small></div><div class="pay-vals">×1 ~ ×3</div>';
+    list.appendChild(stone);
+    const scat = document.createElement('div');
+    scat.className = 'pay-row';
+    scat.innerHTML = '<div class="pay-sym">🏛️</div><div class="pay-name">신전 스캐터<small>3개 → 5회 · 4개 → 7회 · 5개+ → 9회 프리 스핀 / 게이지 100% → 10회</small></div><div class="pay-vals">FREE SPINS</div>';
+    list.appendChild(scat);
+}
+
+/* ---------------- Spin animations ---------------- */
+function setBusyUI(b) {
+    spinBtn.disabled = b;
+    spinBtn.textContent = b ? '...' : 'SPIN';
+    autoBtn.style.opacity = b ? '0.7' : '1';
+}
+
+async function animateBase(cells, stone, token, fast) {
+    const n = turbo ? 2 : (fast ? 2 : 4);
+    for (let i = 0; i < n; i++) {
+        if (token !== spinToken) return;
+        for (let idx = 0; idx < MS.CELLS; idx++) {
+            paintAtIdx(idx, { t: 'sym', s: animSymbol() });
+        }
+        SFX.reelTick(i);
+        await T(46);
+    }
+    if (token !== spinToken) return;
+    const states = statesOf(cells, stone || {});
+    for (let c = 0; c < MS.COLS; c++) {
+        for (let r = 0; r < MS.ROWS; r++) {
+            const idx = r * MS.COLS + c;
+            paintAtIdx(idx, states[idx], 'drop');
+        }
+        SFX.reelStop(c);
+        await T(fast ? 34 : 64);
+        if (token !== spinToken) return;
+    }
+    SFX.land();
+    await T(fast ? 70 : 130);
+}
+
+async function animateGaze(petrified, token) {
+    if (!petrified || !petrified.length) return;
+    SFX.gaze();
+    setStatus('👁️ 메두사의 시선이 신전을 비춥니다...', true);
+    await T(turbo ? 90 : 200);
+    for (let i = 0; i < petrified.length; i++) {
+        if (token !== spinToken) return;
+        const p = petrified[i];
+        const el = cellEls[p.idx];
+        el.classList.add('gaze');
+        SFX.petrify(i);
+        await T(turbo ? 70 : 150);
+        if (token !== spinToken) return;
+        paintAtIdx(p.idx, { t: 'stone', mult: p.mult }, 'stonePop');
+        setGauge((i + 1) * 20);
+        showFloat('🪨 ×' + p.mult, 'STONE WILD');
+        await T(turbo ? 60 : 120);
+    }
+    if (token !== spinToken) return;
+    for (let idx = 0; idx < MS.CELLS; idx++) cellEls[idx].classList.remove('gaze');
+}
+
+async function playLineWins(round, stake, token, fast) {
+    const ev = round.wins || [];
+    if (!ev.length) {
+        if (!fast) { showFloat('0', ''); setStatus('아쉬워요! 왼쪽 1릴부터 3릴 연속으로 맞추면 당첨!'); }
+        payTag.textContent = '0';
+        await T(fast ? 60 : 150);
+        return 0;
+    }
+    let sumShown = 0;
+    for (let i = 0; i < ev.length; i++) {
+        if (token !== spinToken) return 0;
+        const w = ev[i];
+        for (let j = 0; j < w.cells.length; j++) {
+            const p = w.cells[j];
+            cellAt(p[0], p[1]).classList.add('win');
+        }
+        const amt = w.amount / MS.LINE_DIV * stake;
+        sumShown += amt;
+        const meta = w.sym === MS.WILD ? { ch: '🐍', name: '메두사 와일드' } : MS.SYMBOLS[w.sym];
+        SFX.win(i + 1);
+        showFloat('+' + fmt(amt), meta.ch + ' ' + w.count + '릴 × ' + payVal(w.pay) + (w.wm > 1 ? ' × 🪨' + w.wm : ''));
+        payTag.textContent = fmt(Math.round(sumShown));
+        if (!fast) setStatus(meta.ch + ' ' + meta.name + ' ' + w.count + '릴 매치 · ×' + payVal(w.pay) + (w.wm > 1 ? ' × 🪨' + w.wm : '') + ' = +' + fmt(amt), true);
+        await T(fast ? 110 : 320);
+        if (fast) clearHighlights();
+    }
+    if (token !== spinToken) return 0;
+    payTag.textContent = fmt(Math.round(sumShown));
+    showFloat('+' + fmt(Math.round(sumShown)), fast ? '프리 스핀 라인 당첨' : '라인 당첨');
+    await T(fast ? 70 : 200);
+    return sumShown;
+}
+
+async function runFreeSpins(round, stake, token) {
+    inBonus = true;
+    bonusBar.classList.add('show');
+    const fs = round.fs;
+    fsLeftEl.textContent = fs.spins;
+    fsWinEl.textContent = '0';
+
+    const modeText = round.triggerMode === 'gauge' ? '👁️ 석화 게이지 100%' : ('🏛️ 신전 스캐터 ' + round.scatterCount + '개');
+    showBanner('🪨 STONE GORGON!', 'FREE SPINS ' + fs.spins + '회', modeText + ' · 매 스핀 석화의 시선 발동', 1600);
+    SFX.fsStart();
+    flashScreen();
+    confettiBurst(60);
+    setStatus('🪨 STONE GORGON 프리 스핀 진입! ' + modeText + ' · ' + fs.spins + '회 시작', true);
+    await T(turbo ? 480 : 950);
+    if (token !== spinToken) return;
+
+    let accumulated = 0;
+    for (let ei = 0; ei < fs.entries.length; ei++) {
+        if (token !== spinToken) return;
+        const e = fs.entries[ei];
+        fsLeftEl.textContent = fs.entries.length - ei;
+        setStatus('🪨 STONE GORGON 프리 스핀 ' + (ei + 1) + '/' + fs.entries.length + ' · 남은 스핀 ' + e.remainingAfter, true);
+        setGauge(0);
+        updateScatterBadge(0);
+        clearHighlights();
+        await animateBase(e.cells, e.stone, token, true);
+        if (token !== spinToken) return;
+        updateScatterBadge(e.scatterCount);
+        await animateGaze(e.petrified, token);
+        if (token !== spinToken) return;
+        const gained = await playLineWins(e, stake, token, true);
+        if (token !== spinToken) return;
+        accumulated += gained;
+        fsWinEl.textContent = fmt(Math.round(accumulated));
+        if (e.added > 0) {
+            SFX.scatter();
+            SFX.fsRetrigger();
+            showBanner('🏛️ RETRIGGER!', '+' + e.added + ' FREE SPINS', '신전 스캐터 ' + e.scatterCount + '개', 1400);
+            setStatus('🏛️ 프리 스핀 중 스캐터 ' + e.scatterCount + '개! +' + e.added + ' 스핀 리트리거', true);
+            await T(turbo ? 420 : 900);
+        }
+        await T(turbo ? 120 : 260);
+    }
+    if (token !== spinToken) return;
+
+    clearHighlights();
+    SFX.fsEnd();
+    showBanner('🪨 STONE GORGON', '+' + fmt(Math.round(fs.totalWin)) + ' 칩', '프리 스핀 ' + fs.played + '회 · ×' + trimNum(fs.totalUnits / MS.LINE_DIV), 1700);
+    setStatus('🪨 STONE GORGON 프리 스핀 종료 — 총 +' + fmt(Math.round(fs.totalWin)) + '칩 (×' + trimNum(fs.totalUnits / MS.LINE_DIV) + ')', true);
+    await T(turbo ? 450 : 950);
+    if (token !== spinToken) return;
+    bonusBar.classList.remove('show');
+    inBonus = false;
+}
+
+/* ---------------- Spin orchestration ---------------- */
+async function spinOnce() {
+    if (busy) return;
+    if (bet < 100) bet = 100;
+    const stake = bet;
+    if (stake > balance) {
+        SFX.bad();
+        if (balance < 100) showRelief();
+        else setStatus('보유 칩이 부족합니다 — 베팅을 낮춰주세요');
+        return;
+    }
+    SFX.ensure();
+    busy = true;
+    setBusyUI(true);
+    const token = ++spinToken;
+    setStatus('🐍 메두사 스톤 릴 회전 중...');
+    payTag.textContent = '0';
+    clearHighlights();
+    setGauge(0);
+    updateScatterBadge(0);
+
+    balance -= stake;
+    saveBalance();
+    renderBalance(true);
+    stats.spins++;
+    stats.net -= stake;
+    renderStats();
+
+    let payout = 0, usedFS = false, trigMode = null, fsSpins = 0, gaugeCells = 0;
+
+    try {
+        const round = MS.playRound(stake);
+        gaugeCells = round.petrified.length;
+
+        await animateBase(round.cells, round.stone, token, false);
+        if (token !== spinToken) return;
+        updateScatterBadge(round.scatterCount);
+        if (round.scatterCount >= 3) SFX.scatter();
+
+        if (round.petrified.length > 0) {
+            await animateGaze(round.petrified, token);
+            if (token !== spinToken) return;
+            setGauge(round.gauge);
+            stats.gaze++;
+            renderStats();
+            if (round.gauge >= 100) {
+                flashPayTag('👁️ 100%');
+                setStatus('👁️ 석화 게이지 100% 달성! STONE GORGON 프리 스핀이 열립니다!', true);
+                await T(turbo ? 300 : 650);
+            } else {
+                setStatus('👁️ 석화의 시선! ' + round.petrified.length + '칸이 석상 와일드로 굳었습니다 (게이지 ' + round.gauge + '%)', true);
+            }
+            if (token !== spinToken) return;
+        }
+
+        await playLineWins(round, stake, token, false);
+        if (token !== spinToken) return;
+
+        if (round.fsSpins > 0) {
+            usedFS = true;
+            trigMode = round.triggerMode;
+            fsSpins = round.fsSpins;
+            stats.fs++;
+            renderStats();
+            await runFreeSpins(round, stake, token);
+            if (token !== spinToken) return;
+        }
+
+        payout = Math.round(round.win);
+    } catch (err) {
+        console.error(err);
+        setStatus('오류가 발생해 스핀을 중단했습니다');
+    } finally {
+        if (token === spinToken) {
+            addChips(payout);
+            if (payout > 0) {
+                stats.wins++;
+                if (payout > stats.maxWin) stats.maxWin = payout;
+                const x = payout / stake;
+                if (x > stats.maxMult) stats.maxMult = x;
+                addHistory(payout, stake, trigMode, gaugeCells);
+                showWinOverlay(payout, usedFS, trigMode, gaugeCells, stake);
+                if (usedFS) setStatus('🪨 STONE GORGON 종료 — 총 +' + fmt(payout) + '칩 (' + x.toFixed(2) + 'x · 프리 스핀 ' + fsSpins + '회)', true);
+                else if (payout > 0) setStatus('🐍 당첨 +' + fmt(payout) + '칩 (' + x.toFixed(2) + 'x)', true);
+            } else {
+                addHistory(0, stake, trigMode, gaugeCells);
+                flashPayTag('0');
+            }
+            stats.net += payout;
+            payTag.textContent = fmt(payout);
+            saveStats();
+            renderStats();
+            if (balance < 100) { SFX.bad(); showRelief(); }
+            busy = false;
+            setBusyUI(false);
+            updateAutoUI();
+        }
+    }
+}
+
+/* ---------------- Auto ---------------- */
+function updateAutoUI() {
+    autoBtn.classList.toggle('active', autoRunning);
+    autoLabel.textContent = autoRunning ? 'STOP' : 'AUTO';
+    autoSub.textContent = autoRunning ? (autoLeft + ' LEFT') : '10 SPINS';
+}
+async function autoLoop() {
+    if (autoRunning) {
+        stopAuto = true;
+        autoRunning = false;
+        updateAutoUI();
+        return;
+    }
+    autoRunning = true;
+    stopAuto = false;
+    autoLeft = 10;
+    updateAutoUI();
+
+    while (autoLeft > 0 && !stopAuto) {
+        if (busy) { await sleep(120); continue; }
+        if (bet > balance) {
+            autoRunning = false;
+            updateAutoUI();
+            if (balance < 100) showRelief();
+            else setStatus('보유 칩이 부족합니다 — 베팅을 낮춰주세요');
+            return;
+        }
+        autoLeft--;
+        updateAutoUI();
+        await spinOnce();
+        await sleep(turbo ? 120 : 300);
+    }
+    autoRunning = false;
+    stopAuto = false;
+    updateAutoUI();
+}
+
+/* ---------------- Bet controls ---------------- */
+function clampBet(v) {
+    v = Math.floor(v);
+    if (!isFinite(v) || v < 100) v = 100;
+    if (v > Math.max(100, Math.floor(balance))) v = Math.max(100, Math.floor(balance));
+    return v;
+}
+function setBet(v) {
+    bet = clampBet(v);
+    try { localStorage.setItem(STORE_BET, String(bet)); } catch (e) {}
+    renderBet();
+    SFX.click();
+}
+document.querySelectorAll('.preset').forEach(btn => {
+    btn.addEventListener('click', () => { SFX.ensure(); setBet(parseInt(btn.dataset.bet, 10)); });
+});
+document.querySelectorAll('.adjust').forEach(btn => {
+    btn.addEventListener('click', () => {
+        SFX.ensure();
+        const adj = btn.dataset.adj;
+        if (adj === 'half') setBet(Math.max(100, Math.floor(bet / 2)));
+        else if (adj === 'double') setBet(bet * 2);
+        else if (adj === 'max') {
+            const presets = [100, 500, 1000, 5000, 10000];
+            let pick = 100;
+            presets.forEach(p => { if (p <= balance) pick = p; });
+            setBet(pick);
+        } else if (adj === 'allin') {
+            setBet(balance);
+        }
+    });
+});
+
+/* ---------------- Wiring ---------------- */
+spinBtn.addEventListener('click', () => { SFX.ensure(); spinOnce(); });
+autoBtn.addEventListener('click', () => { SFX.ensure(); autoLoop(); });
+turboBtn.addEventListener('click', () => {
+    SFX.ensure();
+    turbo = !turbo;
+    turboBtn.classList.toggle('on', turbo);
+    setStatus(turbo ? '⏩ 터보 모드 ON' : '⏩ 터보 모드 OFF');
+    SFX.click();
+});
+soundBtn.addEventListener('click', () => {
+    const m = SFX.toggle();
+    soundBtn.textContent = m ? '🔇' : '🔊';
+});
+$('rulesBtn').addEventListener('click', () => { SFX.ensure(); $('rulesOverlay').classList.add('show'); });
+$('rulesClose').addEventListener('click', () => $('rulesOverlay').classList.remove('show'));
+$('freeBtn').addEventListener('click', () => openAd());
+$('adSkipBtn').addEventListener('click', () => skipAd());
+$('reliefBtn').addEventListener('click', () => claimRelief());
+$('reliefAdBtn').addEventListener('click', () => {
+    $('reliefOverlay').classList.remove('show');
+    openAd();
+});
+['adOverlay', 'reliefOverlay', 'rulesOverlay'].forEach(id => {
+    const ov = $(id);
+    ov.addEventListener('click', e => {
+        if (e.target === ov && id !== 'adOverlay') ov.classList.remove('show');
+    });
+});
+document.addEventListener('keydown', e => {
+    if (e.code === 'Space' || e.code === 'Enter') {
+        if (document.querySelector('.overlay.show')) return;   // 모달 열림 가드
+        e.preventDefault();
+        if (busy || autoRunning || inBonus) return;
+        if (e.repeat) return;
+        SFX.ensure();
+        spinOnce();
+    } else if (e.code === 'Escape') {
+        ['rulesOverlay', 'reliefOverlay'].forEach(id => $(id).classList.remove('show'));
+    } else if (e.code === 'KeyT') {
+        if (document.querySelector('.overlay.show')) return;
+        if (e.repeat) return;
+        turboBtn.click();
+    }
+});
+
+/* ---------------- Wallet sync ---------------- */
+Wallet.subscribe(function (shared) {
+    if (busy || inBonus) return;
+    if (shared === balance) return;
+    balance = shared;
+    renderBalance();
+});
+
+/* ---------------- Init ---------------- */
+buildBoard();
+buildPaytable();
+balance = loadBalance();
+const savedBet = parseInt(localStorage.getItem(STORE_BET) || '', 10);
+if (isFinite(savedBet) && savedBet >= 100) bet = savedBet;
+if (bet > balance && balance >= 100) bet = clampBet(balance);
+loadStats();
+renderBalance();
+renderBet();
+renderStats();
+renderHistoryTape();
+setGauge(0);
+updateScatterBadge(0);
+if (SFX.muted) soundBtn.textContent = '🔇';
+
+// 데모 보드 (석상 와일드·와일드·스캐터 포함)
+(function drawDemo() {
+    for (let idx = 0; idx < MS.CELLS; idx++) {
+        const x = Math.random();
+        let st;
+        if (x < 0.07) st = { t: 'stone', mult: [1, 1, 2, 3][Math.floor(Math.random() * 4)] };
+        else if (x < 0.11) st = { t: 'wild' };
+        else if (x < 0.14) st = { t: 'scatter' };
+        else st = { t: 'sym', s: ANIM_SYMS[Math.floor(Math.random() * ANIM_SYMS.length)] };
+        paintAtIdx(idx, st);
+    }
+    setGauge(0);
+    updateScatterBadge(0);
+})();
+</script>
+</body>
+</html>
