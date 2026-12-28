@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🎣 황금 낚시 잭팟 — Golden Angler Deep Sea Cash</title>
+<style>
+    :root {
+        --bg0: #020913;
+        --bg1: #04142a;
+        --panel: #07203a;
+        --panel2: #0a2c4d;
+        --line: #12466b;
+        --line2: #1d6b96;
+        --cyan: #38e8e0;
+        --cyan2: #9cfffb;
+        --teal: #17b8b0;
+        --gold: #f7c94b;
+        --gold2: #ffe9a6;
+        --gold3: #b8860b;
+        --coral: #ff7a4d;
+        --crimson: #ff4060;
+        --crimson2: #ff8c9c;
+        --text: #e6f6fb;
+        --sub: #7fb0c7;
+        --green: #3fe0a0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body { max-width: 100%; overflow-x: hidden; }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", Roboto, sans-serif;
+        background:
+            radial-gradient(ellipse at 50% -10%, rgba(56, 232, 224, 0.14), transparent 55%),
+            radial-gradient(ellipse at 100% 110%, rgba(247, 201, 75, 0.10), transparent 50%),
+            linear-gradient(180deg, var(--bg1) 0%, var(--bg0) 100%);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        padding: 10px 8px 26px;
+    }
+
+    .container { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* ---------- Header ---------- */
+    .header {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        padding: 10px 12px;
+        background: linear-gradient(180deg, rgba(56, 232, 224, 0.10), rgba(7, 32, 58, 0.85));
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 233, 166, 0.08);
+    }
+    .h-left, .h-right { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+    .h-title { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+    .h-title b { font-size: 0.86rem; color: var(--gold2); letter-spacing: -0.2px; white-space: nowrap; }
+    .h-title small { font-size: 0.56rem; color: var(--sub); letter-spacing: 0.3px; white-space: nowrap; }
+    .lobby-btn {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 7px 10px; border-radius: 10px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--line);
+        color: var(--text); text-decoration: none; font-size: 0.72rem; font-weight: 700;
+        white-space: nowrap;
+    }
+    .lobby-btn:hover { border-color: var(--cyan); color: var(--cyan2); }
+    .icon-btn {
+        width: 32px; height: 32px; border-radius: 10px; cursor: pointer;
+        background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line);
+        color: var(--text); font-size: 0.9rem; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .wallet {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 6px 10px; border-radius: 10px;
+        background: linear-gradient(180deg, rgba(247, 201, 75, 0.16), rgba(247, 201, 75, 0.05));
+        border: 1px solid rgba(247, 201, 75, 0.45);
+        font-weight: 800; font-size: 0.82rem; color: var(--gold2); white-space: nowrap;
+        transition: transform 0.15s ease;
+    }
+    .wallet.pop { animation: pop 0.28s ease; }
+    @keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+    /* ---------- Sub bar ---------- */
+    .subbar { display: flex; gap: 8px; }
+    .free-btn, .toggle-btn {
+        flex: 1; padding: 9px 8px; border-radius: 12px; cursor: pointer;
+        font-size: 0.72rem; font-weight: 800; color: var(--text);
+        border: 1px solid var(--line2); background: rgba(10, 44, 77, 0.7);
+        transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .free-btn { border-color: rgba(247, 201, 75, 0.55); color: var(--gold2); background: linear-gradient(180deg, rgba(247, 201, 75, 0.14), rgba(10, 44, 77, 0.7)); }
+    .free-btn:active, .toggle-btn:active { transform: scale(0.97); }
+
+    /* ---------- HUD ---------- */
+    .hud { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 8px; }
+    .hud-card {
+        display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center;
+        padding: 8px 6px; border-radius: 14px; text-align: center;
+        background: linear-gradient(180deg, rgba(10, 44, 77, 0.85), rgba(7, 32, 58, 0.9));
+        border: 1px solid var(--line);
+        min-height: 66px; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hud-card small { font-size: 0.56rem; color: var(--sub); letter-spacing: 0.2px; white-space: nowrap; }
+    .hud-card b { font-size: 1.05rem; color: var(--text); line-height: 1.15; white-space: nowrap; }
+    .hud-card span { font-size: 0.55rem; color: var(--sub); line-height: 1.25; }
+    .hud-card.cash b { color: var(--gold2); }
+    .hud-card.cash.hot { border-color: rgba(247, 201, 75, 0.75); box-shadow: 0 0 14px rgba(247, 201, 75, 0.3); }
+    .hud-card.cash.jack { border-color: var(--gold); box-shadow: 0 0 20px rgba(247, 201, 75, 0.55); animation: jackPulse 0.9s infinite alternate; }
+    @keyframes jackPulse { from { box-shadow: 0 0 10px rgba(247, 201, 75, 0.35); } to { box-shadow: 0 0 24px rgba(247, 201, 75, 0.75); } }
+    .hud-card.danger b { color: var(--green); }
+    .hud-card.danger.mid b { color: var(--gold); }
+    .hud-card.danger.high b { color: var(--crimson2); }
+
+    /* ---------- Sea stage ---------- */
+    .stage-wrap {
+        position: relative; height: 332px; width: 100%;
+        border-radius: 16px; overflow: hidden;
+        border: 1px solid var(--line2);
+        background: #041226;
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5), inset 0 0 30px rgba(0, 0, 0, 0.4);
+    }
+    #sea { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+    .fish-card {
+        position: absolute; left: 8px; bottom: 24px; right: 8px;
+        display: flex; align-items: center; gap: 8px;
+        padding: 7px 10px; border-radius: 12px;
+        background: rgba(4, 18, 34, 0.88);
+        border: 1px solid rgba(247, 201, 75, 0.6);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+        opacity: 0; transform: translateY(10px) scale(0.97);
+        transition: opacity 0.22s ease, transform 0.22s ease;
+        pointer-events: none; z-index: 3;
+    }
+    .fish-card.show { opacity: 1; transform: translateY(0) scale(1); }
+    .fc-emoji { font-size: 1.5rem; line-height: 1; flex: 0 0 auto; filter: drop-shadow(0 0 6px rgba(56, 232, 224, 0.6)); }
+    .fc-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .fc-name { font-size: 0.78rem; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fc-formula { font-size: 0.58rem; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fc-mult { font-size: 1.05rem; font-weight: 900; color: var(--gold2); white-space: nowrap; text-shadow: 0 0 8px rgba(247, 201, 75, 0.5); }
+    .fish-card.t2 { border-color: rgba(79, 184, 255, 0.7); }
+    .fish-card.t3 { border-color: rgba(122, 125, 255, 0.75); }
+    .fish-card.t4 { border-color: rgba(255, 155, 74, 0.8); }
+    .fish-card.t5 { border-color: var(--gold); box-shadow: 0 0 18px rgba(247, 201, 75, 0.55); }
+
+    .snap-banner {
+        position: absolute; left: 0; right: 0; top: 42%; text-align: center;
+        font-size: 2.3rem; font-weight: 900; letter-spacing: 1px;
+        color: #fff; text-shadow: 0 0 14px var(--crimson), 0 0 28px var(--crimson), 0 3px 0 #7a001a;
+        opacity: 0; pointer-events: none; z-index: 4;
+    }
+    .snap-banner.show { animation: snapPop 1s ease-out; }
+    @keyframes snapPop {
+        0% { opacity: 0; transform: scale(0.4) rotate(-8deg); }
+        18% { opacity: 1; transform: scale(1.18) rotate(3deg); }
+        45% { transform: scale(1) rotate(0deg); }
+        80% { opacity: 1; }
+        100% { opacity: 0; transform: scale(1.05); }
+    }
+
+    .float-win {
+        position: absolute; left: 0; right: 0; top: 36%; text-align: center;
+        font-size: 1.5rem; font-weight: 900; color: var(--gold2);
+        text-shadow: 0 0 12px rgba(247, 201, 75, 0.8), 0 2px 0 rgba(0, 0, 0, 0.6);
+        opacity: 0; pointer-events: none; z-index: 4;
+    }
+    .float-win small { display: block; font-size: 0.72rem; color: var(--cyan2); font-weight: 700; margin-top: 2px; text-shadow: none; }
+    .float-win.show { animation: floatUp 1.25s ease-out; }
+    @keyframes floatUp {
+        0% { opacity: 0; transform: translateY(14px) scale(0.8); }
+        20% { opacity: 1; transform: translateY(0) scale(1.08); }
+        70% { opacity: 1; transform: translateY(-8px) scale(1); }
+        100% { opacity: 0; transform: translateY(-24px) scale(0.98); }
+    }
+
+    /* ---------- Status ---------- */
+    .status-row { display: flex; align-items: center; gap: 8px; }
+    .status-text {
+        flex: 1; min-width: 0; font-size: 0.7rem; line-height: 1.4; color: var(--sub);
+        background: rgba(7, 32, 58, 0.7); border: 1px solid var(--line);
+        border-radius: 12px; padding: 8px 10px; min-height: 40px;
+        display: flex; align-items: center;
+    }
+    .status-text.gold { color: var(--gold2); border-color: rgba(247, 201, 75, 0.5); }
+    .paytag {
+        flex: 0 0 auto; min-width: 68px; text-align: center;
+        padding: 8px 10px; border-radius: 12px;
+        background: rgba(7, 32, 58, 0.85); border: 1px solid var(--line);
+        font-size: 0.92rem; font-weight: 900; color: var(--gold2);
+    }
+    .paytag.flash { animation: payFlash 0.6s ease; }
+    @keyframes payFlash { 0% { transform: scale(1); box-shadow: 0 0 0 rgba(247, 201, 75, 0); } 35% { transform: scale(1.12); box-shadow: 0 0 18px rgba(247, 201, 75, 0.7); } 100% { transform: scale(1); } }
+
+    /* ---------- Auto cashout ---------- */
+    .auto-bar {
+        display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+        padding: 7px 8px; border-radius: 12px;
+        background: rgba(7, 32, 58, 0.7); border: 1px solid var(--line);
+    }
+    .auto-label { font-size: 0.62rem; font-weight: 800; color: var(--sub); margin-right: 2px; white-space: nowrap; }
+    .auto-opt {
+        flex: 1 0 auto; min-width: 34px; padding: 5px 4px; border-radius: 8px; cursor: pointer;
+        font-size: 0.6rem; font-weight: 800; color: var(--sub);
+        background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+        transition: all 0.12s ease;
+    }
+    .auto-opt.on { color: #201600; background: linear-gradient(180deg, var(--gold2), var(--gold)); border-color: var(--gold); box-shadow: 0 0 10px rgba(247, 201, 75, 0.45); }
+
+    /* ---------- Actions ---------- */
+    .actions { display: grid; grid-template-columns: 1fr 1.05fr; gap: 8px; }
+    .cast-btn, .cash-btn {
+        padding: 14px 8px; border-radius: 15px; border: none; cursor: pointer;
+        font-size: 0.86rem; font-weight: 900; letter-spacing: -0.2px;
+        transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.2s ease;
+        white-space: nowrap;
+    }
+    .cast-btn {
+        color: #032226;
+        background: linear-gradient(180deg, var(--cyan2) 0%, var(--cyan) 45%, var(--teal) 100%);
+        box-shadow: 0 5px 0 #0d6e6a, 0 8px 18px rgba(56, 232, 224, 0.3);
+    }
+    .cash-btn {
+        color: #2a1a00;
+        background: linear-gradient(180deg, var(--gold2) 0%, var(--gold) 50%, #d9a520 100%);
+        box-shadow: 0 5px 0 #8a6210, 0 8px 18px rgba(247, 201, 75, 0.25);
+    }
+    .cash-btn.ready { animation: readyGlow 0.9s infinite alternate; }
+    @keyframes readyGlow { from { box-shadow: 0 5px 0 #8a6210, 0 0 10px rgba(247, 201, 75, 0.35); } to { box-shadow: 0 5px 0 #8a6210, 0 0 24px rgba(247, 201, 75, 0.8); } }
+    .cast-btn:active:not(:disabled), .cash-btn:active:not(:disabled) { transform: translateY(2px); }
+    .cast-btn:disabled, .cash-btn:disabled { filter: grayscale(0.7) brightness(0.62); cursor: not-allowed; box-shadow: none; }
+
+    /* ---------- Bet panel ---------- */
+    .bet-panel {
+        display: flex; flex-direction: column; gap: 6px;
+        padding: 8px 10px; border-radius: 14px;
+        background: rgba(7, 32, 58, 0.7); border: 1px solid var(--line);
+    }
+    .bet-row { display: flex; align-items: center; gap: 5px; }
+    .bet-label { font-size: 0.62rem; color: var(--sub); font-weight: 700; }
+    #betText { font-size: 0.86rem; font-weight: 900; color: var(--gold2); margin-right: auto; padding-left: 2px; }
+    .adjust {
+        padding: 6px 8px; border-radius: 8px; cursor: pointer;
+        font-size: 0.62rem; font-weight: 800; color: var(--text);
+        background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line);
+    }
+    .adjust:active { transform: scale(0.95); }
+    .preset-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .preset {
+        padding: 8px 4px; border-radius: 9px; cursor: pointer;
+        font-size: 0.68rem; font-weight: 800; color: var(--sub);
+        background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+        transition: all 0.12s ease;
+    }
+    .preset.active { color: #032226; background: linear-gradient(180deg, var(--cyan2), var(--cyan)); border-color: var(--cyan); }
+
+    /* ---------- Stats ---------- */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .stat {
+        display: flex; flex-direction: column; gap: 2px; align-items: center;
+        padding: 7px 3px; border-radius: 11px; text-align: center;
+        background: rgba(7, 32, 58, 0.75); border: 1px solid var(--line);
+    }
+    .stat-label { font-size: 0.52rem; color: var(--sub); white-space: nowrap; }
+    .stat-val { font-size: 0.78rem; font-weight: 800; color: var(--text); white-space: nowrap; }
+    .stat-val.gold { color: var(--gold2); }
+    .stat-val.up { color: var(--green); }
+    .stat-val.down { color: var(--crimson2); }
+
+    /* ---------- History ---------- */
+    .history-wrap { padding: 8px 10px; border-radius: 14px; background: rgba(7, 32, 58, 0.6); border: 1px solid var(--line); }
+    .history-title { font-size: 0.58rem; color: var(--sub); font-weight: 800; margin-bottom: 5px; }
+    .history-tape { display: flex; flex-wrap: wrap; gap: 4px; min-height: 24px; }
+    .hist {
+        padding: 4px 7px; border-radius: 8px; font-size: 0.6rem; font-weight: 800;
+        background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); color: var(--sub);
+        white-space: nowrap;
+    }
+    .hist.w { color: var(--cyan2); border-color: rgba(56, 232, 224, 0.5); background: rgba(56, 232, 224, 0.08); }
+    .hist.big { color: var(--gold2); border-color: rgba(247, 201, 75, 0.65); background: rgba(247, 201, 75, 0.12); }
+    .hist.jackpot { color: #fff; border-color: var(--gold); background: linear-gradient(90deg, rgba(247, 201, 75, 0.45), rgba(255, 122, 77, 0.35)); box-shadow: 0 0 10px rgba(247, 201, 75, 0.5); }
+    .hist.bust { color: var(--crimson2); border-color: rgba(255, 64, 96, 0.55); background: rgba(255, 64, 96, 0.12); }
+    .hist.miss { color: var(--sub); border-style: dashed; }
+
+    /* ---------- Pay table ---------- */
+    .pay-section { padding: 10px 10px 12px; border-radius: 14px; background: rgba(7, 32, 58, 0.6); border: 1px solid var(--line); }
+    .pay-title { font-size: 0.72rem; font-weight: 800; color: var(--gold2); margin-bottom: 7px; }
+    .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .pay-card {
+        display: flex; align-items: center; gap: 6px;
+        padding: 5px 6px; border-radius: 9px;
+        background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(18, 70, 107, 0.7);
+        font-size: 0.56rem; line-height: 1.3;
+    }
+    .pay-card .pc-emoji { font-size: 0.95rem; flex: 0 0 auto; }
+    .pay-card .pc-body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .pay-card .pc-name { font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pay-card .pc-sub { color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pay-card .pc-mult { font-weight: 900; color: var(--gold2); font-size: 0.64rem; white-space: nowrap; }
+    .pay-card.jackpot { border-color: rgba(247, 201, 75, 0.75); background: rgba(247, 201, 75, 0.1); }
+    .pay-note { margin-top: 8px; font-size: 0.6rem; color: var(--sub); line-height: 1.55; }
+    .pay-note b { color: var(--gold2); }
+
+    .footer-note { text-align: center; font-size: 0.54rem; color: #3d6a85; padding: 4px 0 2px; }
+
+    /* ---------- Overlays ---------- */
+    #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 90; }
+    #screenFlash { position: fixed; inset: 0; pointer-events: none; z-index: 85; opacity: 0; background: radial-gradient(circle at 50% 45%, rgba(255, 233, 166, 0.85), rgba(255, 233, 166, 0) 70%); }
+    #screenFlash.on { animation: flash 0.5s ease-out; }
+    @keyframes flash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+
+    .win-overlay {
+        position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        pointer-events: none; z-index: 80; opacity: 0; transform: scale(0.85);
+        transition: opacity 0.2s ease, transform 0.2s ease; text-align: center; padding: 20px;
+        background: radial-gradient(circle at 50% 50%, rgba(2, 9, 19, 0.72), rgba(2, 9, 19, 0) 70%);
+    }
+    .win-overlay.show { opacity: 1; transform: scale(1); }
+    .wo-title { font-size: 2.1rem; font-weight: 900; letter-spacing: 1px; color: var(--gold2); text-shadow: 0 0 18px rgba(247, 201, 75, 0.9), 0 3px 0 rgba(0, 0, 0, 0.6); }
+    .wo-amount { font-size: 2.4rem; font-weight: 900; color: #fff; text-shadow: 0 0 18px rgba(56, 232, 224, 0.8); margin-top: 4px; }
+    .wo-mult { font-size: 0.92rem; font-weight: 800; color: var(--cyan2); margin-top: 4px; }
+
+    .overlay {
+        position: fixed; inset: 0; background: rgba(1, 5, 12, 0.82);
+        display: none; align-items: center; justify-content: center; z-index: 100; padding: 18px;
+    }
+    .overlay.show { display: flex; }
+    .modal {
+        width: 100%; max-width: 400px; max-height: 84vh; overflow-y: auto;
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        border: 1px solid var(--line2); border-radius: 18px; padding: 18px 16px 14px;
+        text-align: center; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+    }
+    .modal h3 { font-size: 0.98rem; color: var(--gold2); margin-bottom: 8px; }
+    .modal p { font-size: 0.7rem; color: var(--sub); line-height: 1.55; margin-bottom: 8px; }
+    .modal ul { font-size: 0.66rem; color: var(--text); line-height: 1.62; text-align: left; padding-left: 14px; display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .modal ul b { color: var(--gold2); }
+    .modal ul li::marker { color: var(--cyan); }
+    .ad-track { height: 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin: 10px 0 8px; }
+    .ad-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--gold)); transition: width 0.1s linear; }
+    #adTime { font-size: 0.66rem; color: var(--sub); margin-bottom: 10px; }
+    .modal-btn {
+        width: 100%; padding: 12px; border-radius: 12px; border: none; cursor: pointer;
+        font-size: 0.8rem; font-weight: 900; color: #2a1a00;
+        background: linear-gradient(180deg, var(--gold2), var(--gold));
+        margin-top: 4px;
+    }
+    .modal-btn.ghost { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line2); color: var(--sub); margin-top: 8px; }
+    .rules-table { width: 100%; border-collapse: collapse; font-size: 0.58rem; margin: 6px 0 10px; text-align: left; }
+    .rules-table th, .rules-table td { padding: 3px 4px; border-bottom: 1px solid rgba(18, 70, 107, 0.6); }
+    .rules-table th { color: var(--sub); font-weight: 700; }
+    .rules-table td.g { color: var(--gold2); font-weight: 800; }
+
+    @media (max-width: 420px) {
+        body { padding: 8px 6px 22px; }
+        .container { gap: 8px; }
+        .stage-wrap { height: 306px; }
+        .h-title b { font-size: 0.78rem; }
+        .h-title small { display: none; }
+        .hud-card b { font-size: 0.94rem; }
+        .cast-btn, .cash-btn { font-size: 0.78rem; padding: 13px 4px; }
+        .stat-val { font-size: 0.7rem; }
+        .stat-label { font-size: 0.48rem; }
+        .auto-label { width: 100%; }
+        .pay-grid { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="screenFlash"></div>
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="h-left">
+            <a class="lobby-btn" href="../index.html">🏠 로비</a>
+            <div class="h-title"><b>🎣 황금 낚시 잭팟</b><small>GOLDEN ANGLER DEEP SEA CASH</small></div>
+        </div>
+        <div class="h-right">
+            <button class="icon-btn" id="soundBtn" title="사운드">🔊</button>
+            <div class="wallet"><span>🪙</span><span id="balanceText">10,000</span></div>
+        </div>
+    </div>
+
+    <!-- Sub bar -->
+    <div class="subbar">
+        <button class="free-btn" id="freeBtn">📺 무료 칩 +5,000</button>
+        <button class="toggle-btn" id="rulesBtn">❔ 배당표·규칙</button>
+    </div>
+
+    <!-- HUD -->
+    <div class="hud">
+        <div class="hud-card">
+            <small>🌊 수심</small>
+            <b id="hudDepth">0m</b>
+            <span id="hudDepthSub">표층 · 대기</span>
+        </div>
+        <div class="hud-card cash" id="cashBadge">
+            <small>💰 건져 올리기</small>
+            <b id="hudMult">×—</b>
+            <span id="hudMultSub">베팅 후 캐스팅</span>
+        </div>
+        <div class="hud-card danger" id="riskBadge">
+            <small>💥 다음 릴링 위험</small>
+            <b id="hudRisk">—</b>
+            <span id="hudRiskSub">줄 끊어짐 확률</span>
+        </div>
+    </div>
+
+    <!-- Sea stage -->
+    <div class="stage-wrap" id="stageWrap">
+        <canvas id="sea"></canvas>
+        <div class="fish-card" id="fishCard">
+            <div class="fc-emoji" id="fcEmoji">🐟</div>
+            <div class="fc-info">
+                <div class="fc-name" id="fcName">—</div>
+                <div class="fc-formula" id="fcFormula">—</div>
+            </div>
+            <div class="fc-mult" id="fcMult">×—</div>
+        </div>
+        <div class="snap-banner" id="snapBanner">SNAP! 💥</div>
+        <div class="float-win" id="floatWin"></div>
+    </div>
+
+    <!-- Status -->
+    <div class="status-row">
+        <div class="status-text" id="statusText">베팅을 고르고 🎣 캐스팅으로 낚싯줄을 내리세요</div>
+        <div class="paytag" id="payTag">0</div>
+    </div>
+
+    <!-- Auto cashout -->
+    <div class="auto-bar" id="autoBar">
+        <span class="auto-label">🤖 자동 캐시아웃</span>
+        <button class="auto-opt on" data-auto="0">OFF</button>
+        <button class="auto-opt" data-auto="1.5">×1.5</button>
+        <button class="auto-opt" data-auto="2">×2</button>
+        <button class="auto-opt" data-auto="3">×3</button>
+        <button class="auto-opt" data-auto="5">×5</button>
+        <button class="auto-opt" data-auto="10">×10</button>
+        <button class="auto-opt" data-auto="20">×20</button>
+        <button class="auto-opt" data-auto="50">×50</button>
+        <button class="auto-opt" data-auto="100">×100</button>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+        <button class="cast-btn" id="castBtn">🎣 캐스팅 (500)</button>
+        <button class="cash-btn" id="cashBtn" disabled>💰 건져 올리기</button>
+    </div>
+
+    <!-- Bet panel -->
+    <div class="bet-panel">
+        <div class="bet-row">
+            <span class="bet-label">베팅</span>
+            <b id="betText">500</b>
+            <button class="adjust" data-adj="half">½</button>
+            <button class="adjust" data-adj="double">2X</button>
+            <button class="adjust" data-adj="max">MAX</button>
+            <button class="adjust" data-adj="allin">ALL IN</button>
+        </div>
+        <div class="preset-row">
+            <button class="preset" data-bet="100">100</button>
+            <button class="preset" data-bet="500">500</button>
+            <button class="preset" data-bet="1000">1K</button>
+            <button class="preset" data-bet="5000">5K</button>
+            <button class="preset" data-bet="10000">10K</button>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+        <div class="stat"><span class="stat-label">총 라운드</span><span class="stat-val" id="statRounds">0</span></div>
+        <div class="stat"><span class="stat-label">성공</span><span class="stat-val gold" id="statWins">0</span></div>
+        <div class="stat"><span class="stat-label">승률</span><span class="stat-val" id="statRate">0.0%</span></div>
+        <div class="stat"><span class="stat-label">순손익</span><span class="stat-val" id="statNet">0</span></div>
+        <div class="stat"><span class="stat-label">최고 배수</span><span class="stat-val gold" id="statMaxMult">0x</span></div>
+        <div class="stat"><span class="stat-label">최대 당첨</span><span class="stat-val gold" id="statMaxWin">0</span></div>
+        <div class="stat"><span class="stat-label">최고 수심</span><span class="stat-val gold" id="statMaxDepth">—</span></div>
+        <div class="stat"><span class="stat-label">줄 끊어짐</span><span class="stat-val" id="statSnaps">0</span></div>
+    </div>
+
+    <!-- History -->
+    <div class="history-wrap">
+        <div class="history-title">📜 최근 12라운드</div>
+        <div class="history-tape" id="historyTape"></div>
+    </div>
+
+    <!-- Pay table -->
+    <div class="pay-section">
+        <div class="pay-title">🪝 심해 어종 배수표 · 수심별 줄 끊어짐 위험도</div>
+        <div class="pay-grid" id="payGrid"></div>
+        <div class="pay-note" id="payNote"></div>
+    </div>
+
+    <div class="footer-note">🎣 Golden Angler Deep Sea Cash · 63rd Mini Game · Powered by RoyMing-Lab</div>
+</div>
+
+<!-- Win overlay -->
+<div class="win-overlay" id="winOverlay">
+    <div class="wo-title" id="woTitle">BIG WIN</div>
+    <div class="wo-amount" id="woAmount">+0</div>
+    <div class="wo-mult" id="woMult">0.00x</div>
+</div>
+
+<!-- Ad modal -->
+<div class="overlay" id="adOverlay">
+    <div class="modal">
+        <h3>📺 보상형 광고 시청</h3>
+        <p>5초 후 <b style="color:var(--gold2)">+5,000칩</b>이 무료로 충전됩니다.<br>중간에 건너뛰면 지급되지 않아요.</p>
+        <div class="ad-track"><div class="ad-fill" id="adFill"></div></div>
+        <div id="adTime">5초 후 충전 완료...</div>
+        <button class="modal-btn ghost" id="adSkipBtn">건너뛰기 (미지급)</button>
+    </div>
+</div>
+
+<!-- Relief modal -->
+<div class="overlay" id="reliefOverlay">
+    <div class="modal">
+        <h3>🚨 긴급 구호금</h3>
+        <p>보유 칩이 100칩 미만이에요.<br>낚시를 이어갈 수 있도록 <b style="color:var(--gold2)">+2,000칩</b>을 드립니다.</p>
+        <button class="modal-btn" id="reliefBtn">구호금 받고 계속하기</button>
+        <button class="modal-btn ghost" id="reliefAdBtn">📺 광고 보고 +5,000 더 받기</button>
+    </div>
+</div>
+
+<!-- Rules modal -->
+<div class="overlay" id="rulesOverlay">
+    <div class="modal">
+        <h3>🎣 황금 낚시 잭팟 규칙</h3>
+        <ul>
+            <li><b>① 베팅 → 🎣 캐스팅</b>: 낚싯줄을 내리면 <b>84.21%</b> 확률로 어종이 입질합니다. 실패하면 🪝 빈 바늘 — 베팅 몰수.</li>
+            <li><b>② 매 단계 선택</b>: <b>💰 건져 올리기</b>(지금 배수로 확정 지급) 또는 <b>🔄 더 깊이 릴링</b>(한 단계 더 깊은 희귀 어종 도전).</li>
+            <li><b>③ 줄 끊어짐(SNAP!)</b>: 더 깊이 내려갈수록 위험이 커지고, 줄이 끊어지면 <b>즉시 베팅 몰수</b>.</li>
+            <li><b>④ 배수 = 어종 기본 배수 × 깊이 단계 배수</b>: 표층 ×1.0 · 중층 ×1.5 · 심해 ×3.0 · 해구 ×8.0 · 초심해 ×24.0. 최대 <b>×255.36 황금 보물상자 JACKPOT</b>.</li>
+            <li><b>⑤ 공정 배당</b>: 수심마다 <b>위험도 p = 1 − M_현재 / M_다음</b>로 설계되어 어느 수심에서 멈추든·자동 캐시아웃을 쓰든 이론 <b>RTP 96.00%</b> (최적 정지 상한도 96.00% — 100% 초과 구간 0).</li>
+            <li><b>⑥ BIG WIN 15x · MEGA WIN 50x · JACKPOT 200x</b> (d9 · d11 · d12 도달). 잔고 100칩 미만이면 구호금 +2,000칩.</li>
+        </ul>
+        <div id="rulesTable"></div>
+        <button class="modal-btn" id="rulesClose">닫기</button>
+    </div>
+</div>
+
+<script src="../shared/wallet.js"></script>
+<script>
+/* ===== CORE_START ===== */
+'use strict';
+
+var GA = (function () {
+    var MAXD = 12;
+    /* 어종 테이블: base = 기본 배수×100, df = 깊이 단계 배수×100, m = 수심(m) */
+    var FISH = [null,
+        { name: '깜짝이', emoji: '🐟', base: 114, df: 100, m: 10 },
+        { name: '정어리 떼', emoji: '🐠', base: 127, df: 100, m: 25 },
+        { name: '복어', emoji: '🐡', base: 148, df: 100, m: 45 },
+        { name: '참치', emoji: '🐟', base: 130, df: 150, m: 80 },
+        { name: '만새기', emoji: '🐠', base: 186, df: 150, m: 150 },
+        { name: '청상아리', emoji: '🦈', base: 266, df: 150, m: 250 },
+        { name: '아귀', emoji: '🐡', base: 203, df: 300, m: 600 },
+        { name: '대왕오징어', emoji: '🦑', base: 327, df: 300, m: 1200 },
+        { name: '심해 상어', emoji: '🦈', base: 583, df: 300, m: 2500 },
+        { name: '황금 메갈로돈', emoji: '🦈', base: 438, df: 800, m: 5000 },
+        { name: '메갈로돈 킹', emoji: '👑', base: 992, df: 800, m: 8000 },
+        { name: '황금 보물상자', emoji: '💰', base: 1064, df: 2400, m: 11000 }
+    ];
+    var TIERS = [
+        { name: '표층', emoji: '☀️', color: '#5fe8ff', range: '1~3단계' },
+        { name: '중층', emoji: '🌗', color: '#4fb8ff', range: '4~6단계' },
+        { name: '심해', emoji: '🌑', color: '#7a7dff', range: '7~9단계' },
+        { name: '해구', emoji: '🕳️', color: '#ff9b4a', range: '10~11단계' },
+        { name: '초심해', emoji: '♾️', color: '#ffd85c', range: '12단계' }
+    ];
+    var TIER_OF = [0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 4];   /* 수심 d → 티어 idx */
+
+    /* 배수×100 (정수). M_d = base × df / 100 */
+    var MC = [0];
+    for (var i = 1; i <= MAXD; i++) MC[i] = (FISH[i].base * FISH[i].df) / 100;
+    /* 캐스팅 입질 확률 Q0 = 0.96 / M1 */
+    var Q0 = 96 / MC[1];
+    /* 수심 d → d+1 릴링 시 줄 끊어짐 확률 p_d = 1 − M_d / M_{d+1} */
+    var HAZ = [0];
+    for (var d = 1; d < MAXD; d++) HAZ[d] = 1 - MC[d] / MC[d + 1];
+    HAZ[MAXD] = 0;
+
+    function multOf(d) { return MC[d] / 100; }
+    function hazardOf(d) { return d >= 1 && d < MAXD ? HAZ[d] : 0; }
+    function payoutFor(stake, mc) { return Math.floor((stake * mc) / 100); }
+    function castBite() { return Math.random() < Q0; }
+    function reelSnap(d) { return Math.random() < HAZ[d]; }
+
+    /* 한 라운드 진행 CORE (교차검증/시뮬레이션용).
+       decide(depth, mc) 가 true 를 돌려주면 그 수심에서 캐시아웃. 없으면 d12 까지 릴링. */
+    function playRound(stake, decide) {
+        if (!castBite()) return { depth: 0, snapped: true, where: 'cast', mc: 0, payout: 0 };
+        var d = 1;
+        while (true) {
+            if (!decide || decide(d, MC[d]) || d >= MAXD) {
+                return { depth: d, snapped: false, where: 'cashout', mc: MC[d], payout: payoutFor(stake, MC[d]) };
+            }
+            if (reelSnap(d)) return { depth: d, snapped: true, where: 'reel', mc: 0, payout: 0 };
+            d++;
+        }
+    }
+
+    return {
+        MAXD: MAXD, FISH: FISH, TIERS: TIERS, TIER_OF: TIER_OF, MC: MC, Q0: Q0, HAZ: HAZ,
+        multOf: multOf, hazardOf: hazardOf, payoutFor: payoutFor,
+        castBite: castBite, reelSnap: reelSnap, playRound: playRound
+    };
+})();
+/* ===== CORE_END ===== */
+
+const $ = id => document.getElementById(id);
+const STORE_STATS = 'ga_angler_stats_v1';
+const STORE_HISTORY = 'ga_angler_history_v1';
+const STORE_BET = 'ga_angler_bet_v1';
+const STORE_SOUND = 'ga_angler_sound_v1';
+const HISTORY_MAX = 12;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+const fmtMeters = m => m >= 1000 ? (m / 1000).toFixed(m % 1000 === 0 ? 0 : 1).replace(/\.0$/, '') + 'km' : m + 'm';
+const fmtMetersFull = m => m.toLocaleString('ko-KR') + 'm';
+
+const balanceText = $('balanceText');
+const walletEl = document.querySelector('.wallet');
+const castBtn = $('castBtn');
+const cashBtn = $('cashBtn');
+const statusEl = $('statusText');
+const payTag = $('payTag');
+const floatWin = $('floatWin');
+const betText = $('betText');
+const historyTape = $('historyTape');
+const payGrid = $('payGrid');
+const payNote = $('payNote');
+const stageWrap = $('stageWrap');
+const fishCardEl = $('fishCard');
+const soundBtn = $('soundBtn');
+const snapBanner = $('snapBanner');
+
+let balance = 10000;
+let bet = 500;
+let busy = false;
+let inRound = false;
+let depth = 0;
+let roundStake = 0;
+let roundMaxDepth = 0;
+let autoTarget = 0;      // 0 = OFF, 그 외 = 배수 (예: 2 → ×2)
+let roundToken = 0;
+let stats = { rounds: 0, wins: 0, net: 0, maxMult: 0, maxWin: 0, maxDepth: 0, snaps: 0, jackpots: 0 };
+let history = [];
+
+/* ---------------- Sound (Web Audio) ---------------- */
+const SFX = (() => {
+    let ctx = null;
+    let muted = false;
+    try { muted = localStorage.getItem(STORE_SOUND) === '1'; } catch (e) {}
+
+    function ensure() {
+        if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try { ctx = new AC(); } catch (e) { return null; }
+        return ctx;
+    }
+    function tone(freq, dur, type, gain, when, slideTo) {
+        if (muted) return;
+        const c = ensure(); if (!c) return;
+        try {
+            const t0 = c.currentTime + (when || 0);
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, t0);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + dur);
+            const peak = gain === undefined ? 0.05 : gain;
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(peak, t0 + Math.min(0.02, dur * 0.3));
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(g); g.connect(c.destination);
+            osc.start(t0); osc.stop(t0 + dur + 0.03);
+        } catch (e) {}
+    }
+    function noise(dur, gain, when, freq, q) {
+        if (muted) return;
+        const c = ensure(); if (!c) return;
+        try {
+            const t0 = c.currentTime + (when || 0);
+            const len = Math.max(1, Math.floor(c.sampleRate * dur));
+            const buf = c.createBuffer(1, len, c.sampleRate);
+            const dd = buf.getChannelData(0);
+            let ns = 1234567;   // 전용 LCG (Math.random 은 낚시 확률 전용으로 남겨둔다)
+            for (let i = 0; i < len; i++) {
+                ns = (Math.imul(ns, 1664525) + 1013904223) >>> 0;
+                dd[i] = ((ns / 4294967296) * 2 - 1) * (1 - i / len);
+            }
+            const src = c.createBufferSource(); src.buffer = buf;
+            const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq || 1800; bp.Q.value = q || 1;
+            const g = c.createGain(); g.gain.value = gain || 0.1;
+            src.connect(bp); bp.connect(g); g.connect(c.destination);
+            src.start(t0);
+        } catch (e) {}
+    }
+
+    return {
+        get muted() { return muted; },
+        ensure: ensure,
+        toggle() {
+            muted = !muted;
+            try { localStorage.setItem(STORE_SOUND, muted ? '1' : '0'); } catch (e) {}
+            if (!muted) { ensure(); tone(880, 0.08, 'sine', 0.05); }
+            return muted;
+        },
+        click() { tone(760, 0.045, 'square', 0.028); },
+        bet() { tone(1040, 0.05, 'triangle', 0.045); tone(780, 0.07, 'triangle', 0.04, 0.05); },
+        cast() {
+            noise(0.36, 0.07, 0, 900, 0.8);
+            tone(520, 0.3, 'sine', 0.04, 0.04, 130);
+            noise(0.14, 0.09, 0.34, 320, 0.6);
+            tone(180, 0.2, 'sine', 0.05, 0.36, 90);
+        },
+        bite() { tone(700, 0.09, 'triangle', 0.06); tone(980, 0.12, 'triangle', 0.06, 0.08); tone(1320, 0.16, 'sine', 0.05, 0.17); },
+        reel() {
+            for (let i = 0; i < 4; i++) { noise(0.028, 0.07, i * 0.065, 1650, 2.4); tone(420 - i * 30, 0.03, 'square', 0.022, i * 0.065, 320 - i * 20); }
+        },
+        tension() { tone(180, 0.28, 'sawtooth', 0.025, 0, 300); noise(0.2, 0.035, 0, 700, 2); },
+        snap() {
+            noise(0.16, 0.17, 0, 2200, 1.2);
+            tone(120, 0.3, 'sawtooth', 0.08, 0.02, 44);
+            tone(70, 0.35, 'sine', 0.07, 0.06, 40);
+        },
+        miss() { tone(300, 0.14, 'triangle', 0.05, 0, 190); noise(0.2, 0.05, 0.02, 500, 1); tone(150, 0.2, 'sine', 0.04, 0.14, 100); },
+        cashout() {
+            [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, 'triangle', 0.06, i * 0.08));
+            noise(0.25, 0.04, 0.05, 2500, 1);
+        },
+        bigWin() {
+            [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.18, 'triangle', 0.07, i * 0.09));
+            tone(1568, 0.5, 'sine', 0.06, 0.48);
+        },
+        jackpot() {
+            [392, 523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.2, 'triangle', 0.07, i * 0.085));
+            [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.5, 'sine', 0.05, 0.75 + i * 0.11));
+            noise(0.5, 0.06, 0.02, 3000, 1);
+        },
+        reward() { tone(880, 0.1, 'triangle', 0.06); tone(1320, 0.16, 'sine', 0.06, 0.1); },
+        relief() { tone(660, 0.12, 'sine', 0.05); tone(990, 0.18, 'sine', 0.05, 0.12); },
+        bad() { tone(220, 0.18, 'sawtooth', 0.05, 0, 110); }
+    };
+})();
+
+/* ---------------- Sea scene (Canvas) ---------------- */
+const seaCvs = $('sea');
+const sctx = seaCvs.getContext('2d');
+let SW = 0, SH = 0, SDPR = 1;
+
+const scene = {
+    depthShown: 0,
+    phase: 'idle',      // idle | casting | hooked | reeling | snap | catch | miss
+    shake: 0,
+    flash: 0,
+    flashCol: '255,80,90',
+    bitePulse: 0,
+    catchGlow: 0
+};
+
+let _cseed = 0x9e3779b9 >>> 0;
+function crand() {
+    _cseed = (Math.imul(_cseed, 1664525) + 1013904223) >>> 0;
+    return _cseed / 4294967296;
+}
+
+const bubbles = [];
+for (let i = 0; i < 46; i++) {
+    bubbles.push({
+        x: crand(), y: crand(), r: 0.6 + crand() * 2.2,
+        sp: 4 + crand() * 16, ph: crand() * 6.283, a: 0.10 + crand() * 0.30
+    });
+}
+
+function sizeSea() {
+    const r = stageWrap.getBoundingClientRect();
+    SW = Math.max(200, r.width);
+    SH = Math.max(180, r.height);
+    SDPR = Math.min(window.devicePixelRatio || 1, 2);
+    seaCvs.width = Math.round(SW * SDPR);
+    seaCvs.height = Math.round(SH * SDPR);
+    sctx.setTransform(SDPR, 0, 0, SDPR, 0, 0);
+}
+window.addEventListener('resize', sizeSea);
+
+const SEA_TOP = 26;
+function seaBottom() { return SH - 28; }
+function yForDepth(d) { return SEA_TOP + (Math.max(0, Math.min(GA.MAXD, d)) / GA.MAXD) * (seaBottom() - SEA_TOP); }
+
+let lastFrame = 0;
+function drawSea(now) {
+    requestAnimationFrame(drawSea);
+    if (!SW || !SH) return;
+    const t = now / 1000;
+    const dt = Math.min(0.05, lastFrame ? (now - lastFrame) / 1000 : 0.016);
+    lastFrame = now;
+    const W = SW, H = SH;
+
+    sctx.save();
+    sctx.clearRect(0, 0, W, H);
+    if (scene.shake > 0.01) {
+        sctx.translate((crand() - 0.5) * 14 * scene.shake, (crand() - 0.5) * 14 * scene.shake);
+        scene.shake *= Math.pow(0.02, dt);
+    }
+
+    /* 1. Deep-sea gradient */
+    const g = sctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#12586f');
+    g.addColorStop(0.14, '#0c3d58');
+    g.addColorStop(0.32, '#082744');
+    g.addColorStop(0.55, '#04172d');
+    g.addColorStop(0.8, '#020c1c');
+    g.addColorStop(1, '#01050d');
+    sctx.fillStyle = g;
+    sctx.fillRect(-24, -24, W + 48, H + 48);
+
+    /* 2. Sun rays near surface */
+    sctx.save();
+    sctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 5; i++) {
+        const rx = W * (0.10 + i * 0.19) + Math.sin(t * 0.35 + i * 1.3) * 12;
+        const rw = 12 + (i % 3) * 6;
+        const rg = sctx.createLinearGradient(0, 0, 0, H * 0.5);
+        rg.addColorStop(0, 'rgba(120,240,230,0.12)');
+        rg.addColorStop(1, 'rgba(120,240,230,0)');
+        sctx.fillStyle = rg;
+        sctx.beginPath();
+        sctx.moveTo(rx, 0); sctx.lineTo(rx + rw, 0);
+        sctx.lineTo(rx + rw * 2.4 + 26, H * 0.5); sctx.lineTo(rx - 26, H * 0.5);
+        sctx.closePath(); sctx.fill();
+    }
+    sctx.restore();
+
+    /* 3. Depth ruler (left) + tier boundary lines/labels */
+    const starts = [1, 4, 7, 10, 12];
+    const ends = [3, 6, 9, 11, 12];
+    sctx.font = '700 8.5px -apple-system, "Noto Sans KR", sans-serif';
+    sctx.textBaseline = 'middle';
+    for (let i = 0; i < GA.TIERS.length; i++) {
+        const tr = GA.TIERS[i];
+        const yTop = yForDepth(starts[i]) ;
+        const yEnd = yForDepth(ends[i]);
+        if (i > 0) {
+            sctx.save();
+            sctx.strokeStyle = 'rgba(120, 210, 240, 0.16)';
+            sctx.setLineDash([4, 5]);
+            sctx.lineWidth = 1;
+            sctx.beginPath(); sctx.moveTo(0, yTop); sctx.lineTo(W, yTop); sctx.stroke();
+            sctx.restore();
+        }
+        sctx.save();
+        sctx.textAlign = 'right';
+        sctx.fillStyle = 'rgba(160, 225, 245, 0.42)';
+        sctx.fillText(tr.emoji + ' ' + tr.name, W - 7, i === 4 ? (yTop + yEnd) / 2 + 4 : yTop + 8);
+        sctx.restore();
+    }
+    /* ruler ticks + meters */
+    for (let d = 1; d <= GA.MAXD; d++) {
+        const y = yForDepth(d);
+        sctx.strokeStyle = 'rgba(160, 225, 245, 0.30)';
+        sctx.lineWidth = 1;
+        sctx.beginPath(); sctx.moveTo(8, y); sctx.lineTo(d % 1 === 0 ? 14 : 11, y); sctx.stroke();
+        sctx.textAlign = 'left';
+        sctx.fillStyle = 'rgba(160, 225, 245, 0.50)';
+        sctx.font = '600 8px -apple-system, "Noto Sans KR", sans-serif';
+        const txt = GA.FISH[d].m >= 1000 ? (GA.FISH[d].m / 1000).toFixed(GA.FISH[d].m % 1000 === 0 ? 0 : 1) + 'k' : String(GA.FISH[d].m);
+        sctx.fillText(txt, 17, y);
+    }
+    /* ruler vertical line */
+    sctx.strokeStyle = 'rgba(160, 225, 245, 0.22)';
+    sctx.beginPath(); sctx.moveTo(8, yForDepth(1)); sctx.lineTo(8, yForDepth(GA.MAXD)); sctx.stroke();
+
+    /* 4. Bubbles / plankton */
+    for (let i = 0; i < bubbles.length; i++) {
+        const b = bubbles[i];
+        b.y -= (b.sp * dt) / H;
+        if (b.y < 0.01) { b.y = 1.0; b.x = crand(); }
+        const bx = (b.x + Math.sin(t * 0.8 + b.ph) * 0.012) * W;
+        const by = b.y * H;
+        sctx.beginPath();
+        sctx.arc(bx, by, b.r, 0, 6.283);
+        sctx.fillStyle = 'rgba(150, 235, 250, ' + (b.a * 0.55).toFixed(3) + ')';
+        sctx.fill();
+    }
+
+    /* 5. Surface wave + boat */
+    sctx.beginPath();
+    sctx.moveTo(0, 22);
+    for (let x = 0; x <= W; x += 8) {
+        sctx.lineTo(x, 22 + Math.sin(x * 0.045 + t * 1.8) * 3.0 + Math.sin(x * 0.021 - t * 1.1) * 1.6);
+    }
+    sctx.strokeStyle = 'rgba(150, 240, 255, 0.6)';
+    sctx.lineWidth = 1.5;
+    sctx.stroke();
+    const boatX = W * 0.22, boatY = 15 + Math.sin(t * 1.8) * 1.6;
+    sctx.font = '20px "Noto Color Emoji", "Segoe UI Emoji", sans-serif';
+    sctx.textAlign = 'center'; sctx.textBaseline = 'middle';
+    sctx.fillText('🚤', boatX, boatY);
+    /* rod */
+    sctx.strokeStyle = 'rgba(200, 230, 245, 0.85)';
+    sctx.lineWidth = 1.8;
+    sctx.beginPath(); sctx.moveTo(boatX + 15, boatY - 3); sctx.lineTo(boatX + 34, boatY - 15); sctx.stroke();
+    const rodTipX = boatX + 34, rodTipY = boatY - 15;
+
+    /* 6. Fishing line + fish/hook */
+    const curD = scene.depthShown;
+    const hy0 = yForDepth(curD);
+    const bob = scene.phase === 'idle' ? Math.sin(t * 2.2) * 2.2 : (scene.phase === 'snap' ? Math.sin(t * 42) * 3 * scene.shake : Math.sin(t * 1.6) * 1.2);
+    const hx = W * 0.5 + (scene.phase === 'idle' ? Math.sin(t * 1.1) * 3 : (scene.phase === 'snap' ? Math.sin(t * 50) * 5 * scene.shake : Math.sin(t * 1.3) * 1.5));
+    const hy = hy0 + bob;
+
+    sctx.save();
+    sctx.strokeStyle = 'rgba(210, 240, 255, 0.62)';
+    sctx.lineWidth = 1.3;
+    sctx.beginPath();
+    sctx.moveTo(rodTipX, rodTipY);
+    const ctrlX = (rodTipX + hx) / 2 + Math.sin(t * 1.1) * 10;
+    const ctrlY = (rodTipY + hy) / 2;
+    sctx.quadraticCurveTo(ctrlX, ctrlY, hx, hy);
+    sctx.stroke();
+    sctx.restore();
+
+    const showFish = scene.phase === 'hooked' || scene.phase === 'reeling' || scene.phase === 'catch' || scene.phase === 'casting';
+    if (inRound && depth >= 1 && showFish) {
+        const f = GA.FISH[Math.min(GA.MAXD, Math.max(1, depth))];
+        const tr = GA.TIERS[GA.TIER_OF[Math.min(GA.MAXD, Math.max(1, depth))]];
+        const isJack = depth === GA.MAXD;
+        const pulse = 1 + Math.sin(t * (scene.phase === 'hooked' ? 5 : 2.4)) * (scene.phase === 'hooked' ? 0.10 : 0.05);
+        const rad = (isJack ? 40 : 29) * pulse;
+        const glow = sctx.createRadialGradient(hx, hy, 2, hx, hy, rad);
+        glow.addColorStop(0, hexA(tr.color, isJack ? 0.55 : 0.34));
+        glow.addColorStop(1, hexA(tr.color, 0));
+        sctx.fillStyle = glow;
+        sctx.beginPath(); sctx.arc(hx, hy, rad, 0, 6.283); sctx.fill();
+        sctx.font = (isJack ? 36 : 29) + 'px "Noto Color Emoji", "Segoe UI Emoji", sans-serif';
+        sctx.textAlign = 'center'; sctx.textBaseline = 'middle';
+        sctx.fillText(f.emoji, hx, hy + 1);
+        /* current depth label */
+        if (!isJack) {
+            sctx.font = '700 9.5px -apple-system, "Noto Sans KR", sans-serif';
+            sctx.fillStyle = 'rgba(255, 233, 166, 0.92)';
+            sctx.textAlign = 'center';
+            sctx.fillText('수심 ' + fmtMetersFull(f.m) + ' · ×' + GA.multOf(depth).toFixed(2), hx, Math.min(hy - 34, seaBottom() - 4) < 30 ? hy + 30 : hy - 34);
+        }
+    } else if (scene.phase === 'idle' || scene.phase === 'miss') {
+        sctx.font = '17px "Noto Color Emoji", "Segoe UI Emoji", sans-serif';
+        sctx.textAlign = 'center'; sctx.textBaseline = 'middle';
+        sctx.fillText('🪝', hx, hy + 2);
+    }
+
+    /* 7. Tension (risk) bar at bottom */
+    const riskVal = (inRound && depth >= 1 && depth < GA.MAXD) ? GA.HAZ[depth] : 0;
+    const bx = 46, bw = W - 92, by = H - 17, bh = 6;
+    sctx.fillStyle = 'rgba(255,255,255,0.10)';
+    roundRect(sctx, bx, by, bw, bh, 3); sctx.fill();
+    if (riskVal > 0) {
+        const col = riskVal < 0.2 ? '#3fe0a0' : (riskVal < 0.4 ? '#ffc84a' : '#ff5a6e');
+        sctx.fillStyle = col;
+        roundRect(sctx, bx, by, Math.max(4, bw * riskVal), bh, 3); sctx.fill();
+    }
+    sctx.font = '700 8.5px -apple-system, "Noto Sans KR", sans-serif';
+    sctx.textAlign = 'left'; sctx.textBaseline = 'middle';
+    sctx.fillStyle = 'rgba(160, 225, 245, 0.75)';
+    sctx.fillText('줄 텐션', 8, H - 14);
+    sctx.textAlign = 'right';
+    sctx.fillStyle = riskVal > 0 ? (riskVal < 0.2 ? '#3fe0a0' : (riskVal < 0.4 ? '#ffc84a' : '#ff8c9c')) : 'rgba(160,225,245,0.5)';
+    sctx.fillText(riskVal > 0 ? ('위험 ' + (riskVal * 100).toFixed(1) + '%') : '대기', W - 8, H - 14);
+
+    /* 8. Flash */
+    if (scene.flash > 0.01) {
+        sctx.fillStyle = 'rgba(' + scene.flashCol + ',' + (scene.flash * 0.55).toFixed(3) + ')';
+        sctx.fillRect(-24, -24, W + 48, H + 48);
+        scene.flash *= Math.pow(0.02, dt);
+    }
+    sctx.restore();
+}
+function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+}
+function hexA(hex, a) {
+    const h = hex.replace('#', '');
+    const r = parseInt(h.substring(0, 2), 16), gg = parseInt(h.substring(2, 4), 16), b = parseInt(h.substring(4, 6), 16);
+    return 'rgba(' + r + ',' + gg + ',' + b + ',' + a + ')';
+}
+
+/* depth tween */
+let tweenSeq = 0;
+function tweenDepth(to, ms) {
+    const my = ++tweenSeq;
+    return new Promise(res => {
+        const from = scene.depthShown;
+        const t0 = performance.now();
+        function step(now) {
+            if (my !== tweenSeq) return res();
+            const p = Math.min(1, (now - t0) / Math.max(1, ms));
+            const e = 1 - Math.pow(1 - p, 3);
+            scene.depthShown = from + (to - from) * e;
+            if (p < 1) requestAnimationFrame(step); else res();
+        }
+        requestAnimationFrame(step);
+    });
+}
+
+/* ---------------- Wallet / Stats ---------------- */
+function loadBalance() { return Wallet.getBalance(); }
+function saveBalance() { Wallet.setBalance(Math.round(balance)); }
+function renderBalance(pop) {
+    balanceText.textContent = fmt(balance);
+    if (pop) {
+        walletEl.classList.remove('pop');
+        void walletEl.offsetWidth;
+        walletEl.classList.add('pop');
+    }
+}
+function addChips(n) {
+    balance += Math.round(n);
+    saveBalance();
+    renderBalance(true);
+}
+
+function loadStats() {
+    try {
+        const s = JSON.parse(localStorage.getItem(STORE_STATS) || 'null');
+        if (s && typeof s === 'object') {
+            stats.rounds = +s.rounds || 0;
+            stats.wins = +s.wins || 0;
+            stats.net = +s.net || 0;
+            stats.maxMult = +s.maxMult || 0;
+            stats.maxWin = +s.maxWin || 0;
+            stats.maxDepth = +s.maxDepth || 0;
+            stats.snaps = +s.snaps || 0;
+            stats.jackpots = +s.jackpots || 0;
+        }
+        const h = JSON.parse(localStorage.getItem(STORE_HISTORY) || 'null');
+        if (Array.isArray(h)) h.slice(-HISTORY_MAX).forEach(item => history.push(item));
+    } catch (e) {}
+}
+function saveStats() {
+    try {
+        localStorage.setItem(STORE_STATS, JSON.stringify(stats));
+        localStorage.setItem(STORE_HISTORY, JSON.stringify(history.slice(-HISTORY_MAX)));
+    } catch (e) {}
+}
+function renderStats() {
+    $('statRounds').textContent = stats.rounds.toLocaleString('ko-KR');
+    $('statWins').textContent = stats.wins.toLocaleString('ko-KR');
+    const rate = stats.rounds > 0 ? (stats.wins / stats.rounds) * 100 : 0;
+    $('statRate').textContent = rate.toFixed(1) + '%';
+    const netEl = $('statNet');
+    netEl.textContent = (stats.net >= 0 ? '+' : '−') + fmt(Math.abs(stats.net));
+    netEl.className = 'stat-val ' + (stats.net > 0 ? 'up' : stats.net < 0 ? 'down' : '');
+    $('statMaxMult').textContent = stats.maxMult > 0 ? stats.maxMult.toFixed(2) + 'x' : '0x';
+    $('statMaxWin').textContent = fmt(stats.maxWin);
+    const mdEl = $('statMaxDepth');
+    mdEl.textContent = stats.maxDepth > 0 ? fmtMetersFull(GA.FISH[Math.min(GA.MAXD, stats.maxDepth)].m) : '—';
+    mdEl.title = '황금 보물상자 잭팟 ' + (stats.jackpots || 0) + '회';
+    $('statSnaps').textContent = stats.snaps.toLocaleString('ko-KR');
+}
+function renderHistoryTape() {
+    historyTape.innerHTML = '';
+    history.slice(-HISTORY_MAX).forEach(h => {
+        const d = document.createElement('div');
+        let cls = 'hist';
+        if (h.kind === 'jackpot') cls += ' jackpot';
+        else if (h.kind === 'snap') cls += ' bust';
+        else if (h.kind === 'miss') cls += ' miss';
+        else if (h.win > 0) cls += (h.mult >= 15 ? ' big' : ' w');
+        d.className = cls;
+        d.dataset.win = String(Math.round(h.win || 0));
+        d.dataset.mult = String(h.mult || 0);
+        d.dataset.kind = h.kind || '';
+        d.dataset.depth = String(h.depth || 0);
+        d.textContent = h.kind === 'jackpot' ? ('💰 +' + fmt(h.win))
+            : h.kind === 'snap' ? '💥 SNAP'
+            : h.kind === 'miss' ? '🪝 빈바늘'
+            : ('+' + fmt(h.win));
+        d.title = h.kind === 'jackpot' ? ('💰 황금 보물상자 JACKPOT +' + fmt(h.win) + ' (' + (h.mult || 0).toFixed(2) + 'x · 수심 ' + fmtMetersFull(GA.FISH[Math.min(GA.MAXD, h.depth || 12)].m) + ')')
+            : h.kind === 'snap' ? ('💥 SNAP! 줄 끊어짐 — 베팅 몰수 (d' + (h.depth || 0) + '에서)')
+            : h.kind === 'miss' ? '🪝 빈 바늘 — 헛캐스팅 (베팅 몰수)'
+            : ('+' + fmt(h.win) + ' (' + (h.mult || 0).toFixed(2) + 'x · d' + (h.depth || 0) + ')');
+        historyTape.appendChild(d);
+    });
+}
+function addHistory(pay, kind, mc, maxDepth) {
+    history.push({ win: pay, mult: Math.round(mc) / 100, kind: kind, depth: maxDepth });
+    if (history.length > HISTORY_MAX) history = history.slice(-HISTORY_MAX);
+    renderHistoryTape();
+}
+
+/* ---------------- UI helpers ---------------- */
+function setStatus(text, gold) {
+    statusEl.textContent = text;
+    statusEl.classList.toggle('gold', !!gold);
+}
+function flashPayTag(text) {
+    payTag.textContent = text;
+    payTag.classList.remove('flash');
+    void payTag.offsetWidth;
+    payTag.classList.add('flash');
+}
+function showFloat(main, sub) {
+    floatWin.innerHTML = '';
+
+    floatWin.textContent = main;
+    if (sub) { const s = document.createElement('small'); s.textContent = sub; floatWin.appendChild(s); }
+    floatWin.classList.remove('show');
+    void floatWin.offsetWidth;
+    floatWin.classList.add('show');
+}
+function flashScreen() {
+    const f = $('screenFlash');
+    f.classList.remove('on');
+    void f.offsetWidth;
+    f.classList.add('on');
+}
+function fmtMult(mc) { return (mc / 100).toFixed(2); }
+
+function renderBet() {
+    betText.textContent = fmt(bet);
+    document.querySelectorAll('.preset').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.bet, 10) === bet);
+    });
+}
+
+let fishCardTimer = null;
+function showFishCard(d) {
+    const f = GA.FISH[d];
+    const tr = GA.TIERS[GA.TIER_OF[d]];
+    $('fcEmoji').textContent = f.emoji;
+    $('fcName').textContent = f.name + ' · ' + tr.emoji + ' ' + tr.name;
+    $('fcFormula').textContent = '기본 ×' + (f.base / 100).toFixed(2) + ' × 깊이 ×' + (f.df / 100).toFixed(2) + ' = ×' + (GA.MC[d] / 100).toFixed(2);
+    $('fcMult').textContent = '×' + (GA.MC[d] / 100).toFixed(2);
+    fishCardEl.className = 'fish-card show t' + (GA.TIER_OF[d] + 1);
+    fishCardEl.dataset.depth = String(d);
+    clearTimeout(fishCardTimer);
+    fishCardTimer = setTimeout(() => { fishCardEl.classList.remove('show'); }, 1500);
+}
+function hideFishCard() {
+    clearTimeout(fishCardTimer);
+    fishCardEl.classList.remove('show');
+}
+
+function renderHud() {
+    const dEl = $('hudDepth'), dSub = $('hudDepthSub');
+    const mEl = $('hudMult'), mSub = $('hudMultSub');
+    const rEl = $('hudRisk'), cashBadge = $('cashBadge'), riskBadge = $('riskBadge');
+    stageWrap.dataset.depth = String(depth);
+    stageWrap.dataset.phase = scene.phase;
+    if (inRound && depth >= 1) {
+        const f = GA.FISH[depth];
+        const tr = GA.TIERS[GA.TIER_OF[depth]];
+        const mc = GA.MC[depth];
+        dEl.textContent = fmtMetersFull(f.m);
+        dSub.textContent = tr.emoji + ' ' + tr.name + ' · ' + depth + '/' + GA.MAXD + '단계';
+        mEl.textContent = '×' + fmtMult(mc);
+        mSub.textContent = '기본 ×' + (f.base / 100).toFixed(2) + ' × 깊이 ×' + (f.df / 100).toFixed(2);
+        cashBadge.classList.toggle('hot', mc >= 1500);
+        cashBadge.classList.toggle('jack', mc >= 20000);
+        if (depth >= GA.MAXD) {
+            rEl.textContent = '🏆 최종';
+            $('hudRiskSub').textContent = '초심해 — 더 깊이 없음';
+            riskBadge.classList.remove('mid', 'high');
+        } else {
+            const hz = GA.HAZ[depth];
+            rEl.textContent = (hz * 100).toFixed(1) + '%';
+            $('hudRiskSub').textContent = '줄 끊어짐 · 다음 ×' + fmtMult(GA.MC[depth + 1]);
+            riskBadge.classList.toggle('mid', hz >= 0.2 && hz < 0.4);
+            riskBadge.classList.toggle('high', hz >= 0.4);
+        }
+    } else {
+        dEl.textContent = '0m';
+        dSub.textContent = '표층 · 대기';
+        mEl.textContent = '×—';
+        mSub.textContent = '베팅 후 캐스팅';
+        cashBadge.classList.remove('hot', 'jack');
+        rEl.textContent = '—';
+        $('hudRiskSub').textContent = '줄 끊어짐 확률';
+        riskBadge.classList.remove('mid', 'high');
+    }
+}
+
+function renderControls() {
+    if (busy) {
+        castBtn.disabled = true;
+        castBtn.textContent = inRound ? '🔄 더 깊이 릴링...' : '🎣 캐스팅 중...';
+        cashBtn.disabled = true;
+        cashBtn.classList.remove('ready');
+        cashBtn.textContent = '💰 건져 올리기';
+    } else if (inRound) {
+        if (depth >= GA.MAXD) {
+            castBtn.disabled = true;
+            castBtn.textContent = '♾️ 최심해 도달!';
+        } else {
+            castBtn.disabled = false;
+            castBtn.textContent = '🔄 더 깊이 릴링';
+        }
+        const mc = GA.MC[depth];
+        cashBtn.disabled = false;
+        cashBtn.textContent = '💰 건져 올리기 ×' + fmtMult(mc);
+        cashBtn.classList.add('ready');
+    } else {
+        castBtn.disabled = false;
+        castBtn.textContent = '🎣 캐스팅 (' + fmt(bet) + ')';
+        cashBtn.disabled = true;
+        cashBtn.textContent = '💰 건져 올리기';
+        cashBtn.classList.remove('ready');
+    }
+}
+function updateControls() {
+    renderControls();
+    renderHud();
+}
+
+/* ---------------- Confetti (local LCG) ---------------- */
+const cvs = $('confetti');
+const cctx = cvs.getContext('2d');
+let particles = [];
+let confettiRunning = false;
+function sizeCanvas() { cvs.width = window.innerWidth; cvs.height = window.innerHeight; }
+sizeCanvas();
+window.addEventListener('resize', sizeCanvas);
+const CONFETTI_COLORS = ['#ffd35c', '#ffe066', '#38e8e0', '#9cfffb', '#ff7a4d', '#ffffff', '#f7c94b'];
+function confettiBurst(n) {
+    for (let i = 0; i < n; i++) {
+        particles.push({
+            x: window.innerWidth / 2 + (crand() - 0.5) * window.innerWidth * 0.62,
+            y: window.innerHeight * 0.32 + (crand() - 0.5) * 90,
+            vx: (crand() - 0.5) * 8,
+            vy: -crand() * 10 - 3,
+            size: 4 + crand() * 6,
+            rot: crand() * 360,
+            vr: (crand() - 0.5) * 14,
+            color: CONFETTI_COLORS[Math.floor(crand() * CONFETTI_COLORS.length)],
+            life: 1
+        });
+    }
+    if (!confettiRunning) { confettiRunning = true; requestAnimationFrame(confettiFrame); }
+}
+function confettiFrame() {
+    cctx.clearRect(0, 0, cvs.width, cvs.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy;
+        p.vy += 0.42;
+        p.vx *= 0.995;
+        p.rot += p.vr;
+        p.life -= 0.009;
+        if (p.life <= 0 || p.y > window.innerHeight + 40) { particles.splice(i, 1); continue; }
+        cctx.save();
+        cctx.translate(p.x, p.y);
+        cctx.rotate(p.rot * Math.PI / 180);
+        cctx.globalAlpha = Math.max(0, p.life);
+        cctx.fillStyle = p.color;
+        cctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * (0.5 + 0.5 * Math.abs(Math.cos(p.rot))));
+        cctx.restore();
+    }
+    if (particles.length > 0) requestAnimationFrame(confettiFrame);
+    else { confettiRunning = false; cctx.clearRect(0, 0, cvs.width, cvs.height); }
+}
+
+/* ---------------- Win overlay ---------------- */
+let winOverlayTimer = null;
+function showBanner(title, amount, sub, holdMs) {
+    $('woTitle').textContent = title;
+    $('woAmount').textContent = amount;
+    $('woMult').textContent = sub || '';
+    const ov = $('winOverlay');
+    ov.classList.add('show');
+    clearTimeout(winOverlayTimer);
+    winOverlayTimer = setTimeout(() => ov.classList.remove('show'), holdMs || 1600);
+}
+function showWinOverlay(pay, stake, mc, kind) {
+    const x = mc / 100;
+    let title = '', tier = '';
+    if (x >= 200) { title = '👑 JACKPOT'; tier = 'jack'; }
+    else if (x >= 50) { title = '💥 MEGA WIN'; tier = 'mega'; }
+    else if (x >= 15) { title = '🔥 BIG WIN'; tier = 'big'; }
+    if (!title) return '';
+    const sub = x.toFixed(2) + 'x 베팅 · ' + (kind === 'jackpot' ? '💰 초심해 황금 보물상자'
+        : (GA.FISH[Math.min(GA.MAXD, depth || 1)].name + ' · 수심 ' + fmtMetersFull(GA.FISH[Math.min(GA.MAXD, depth || 1)].m)));
+    showBanner(title, '+' + fmt(pay), sub, tier === 'big' ? 1500 : 2300);
+    if (tier === 'jack') { SFX.jackpot(); confettiBurst(170); flashScreen(); }
+    else if (tier === 'mega') { SFX.jackpot(); confettiBurst(120); flashScreen(); }
+    else { SFX.bigWin(); confettiBurst(70); }
+    return tier;
+}
+
+/* ---------------- Ad / relief ---------------- */
+let adRunning = false;
+let adToken = 0;
+function openAd() {
+    if (adRunning) return;
+    adRunning = true;
+    SFX.ensure();
+    const fill = $('adFill');
+    const timeEl = $('adTime');
+    fill.style.width = '0%';
+    timeEl.textContent = '5초 후 충전 완료...';
+    $('adOverlay').classList.add('show');
+    const my = ++adToken;
+    const t0 = performance.now();
+    const tick = () => {
+        if (my !== adToken) return;
+        const el = performance.now() - t0;
+        const p = Math.min(el / 5000, 1);
+        fill.style.width = (p * 100).toFixed(1) + '%';
+        const left = Math.ceil((5000 - el) / 1000);
+        timeEl.textContent = left > 0 ? left + '초 후 충전 완료...' : '충전 중...';
+        if (p < 1) { setTimeout(tick, 100); return; }
+        adRunning = false;
+        $('adOverlay').classList.remove('show');
+        addChips(5000);
+        SFX.reward();
+        confettiBurst(40);
+        setStatus('📺 광고 시청 완료! 무료 칩 +5,000 충전', true);
+    };
+    setTimeout(tick, 120);
+}
+function skipAd() {
+    if (!adRunning) return;
+    adToken++;
+    adRunning = false;
+    $('adOverlay').classList.remove('show');
+    setStatus('광고를 건너뛰었습니다 — 무료 칩은 지급되지 않습니다');
+    SFX.bad();
+}
+function showRelief() {
+    if (Math.floor(balance) >= 100) return;
+    $('reliefOverlay').classList.add('show');
+}
+function claimRelief() {
+    addChips(2000);
+    $('reliefOverlay').classList.remove('show');
+    SFX.relief();
+    confettiBurst(45);
+    setStatus('🚨 긴급 구호금 +2,000칩 지급 완료', true);
+}
+
+/* ---------------- Round flow ---------------- */
+function afterArrive(note) {
+    busy = false;
+    updateControls();
+    const mc = GA.MC[depth];
+    const f = GA.FISH[depth];
+    if (depth >= GA.MAXD) {
+        setStatus((note || '') + f.emoji + ' ' + f.name + ' — 💰 건져 올리기 ×' + fmtMult(mc) + ' (+' + fmt(GA.payoutFor(roundStake, mc)) + ') 최종 심연! 더 깊이는 없습니다', true);
+    } else {
+        const hzTxt = '줄 끊어짐 위험 ' + (GA.HAZ[depth] * 100).toFixed(1) + '%';
+        setStatus((note || '') + f.emoji + ' ' + f.name + ' — 💰 건져 올리기 ×' + fmtMult(mc) + ' (+' + fmt(GA.payoutFor(roundStake, mc)) + ') 또는 🔄 더 깊이 릴링 (' + hzTxt + ')', true);
+    }
+    if (autoTarget > 0 && depth < GA.MAXD && (mc / 100) >= autoTarget) {
+        setStatus('🤖 자동 캐시아웃 ×' + autoTarget + ' 발동! (' + f.name + ' · ×' + fmtMult(mc) + ')', true);
+        const token = roundToken;
+        setTimeout(() => {
+            if (token === roundToken && inRound && !busy) cashOut();
+        }, 420);
+    } else if (autoTarget > 0 && depth >= GA.MAXD && (mc / 100) >= autoTarget) {
+        setStatus('🤖 자동 캐시아웃 ×' + autoTarget + ' 발동! 💰 황금 보물상자 ×' + fmtMult(mc), true);
+        const token = roundToken;
+        setTimeout(() => {
+            if (token === roundToken && inRound && !busy) cashOut();
+        }, 420);
+    }
+}
+
+function finishRound(pay, kind, mc) {
+    const stake = roundStake;
+    const reached = roundMaxDepth;
+    inRound = false;
+    busy = false;
+    scene.phase = 'idle';
+    hideFishCard();
+    if (pay > 0) {
+        addChips(pay);
+        stats.wins++;
+        if (pay > stats.maxWin) stats.maxWin = pay;
+        const x = pay / stake;
+        if (x > stats.maxMult) stats.maxMult = x;
+        if (kind === 'jackpot') stats.jackpots++;
+    }
+    if (kind === 'snap') stats.snaps++;
+    if (reached > stats.maxDepth) stats.maxDepth = reached;
+    stats.net += pay;
+    addHistory(pay, kind, mc, reached);
+    saveStats();
+    renderStats();
+    flashPayTag(fmt(pay));
+    updateControls();
+
+    if (kind === 'miss') {
+        SFX.miss();
+        setStatus('🪝 빈 바늘! 미끼만 털렸습니다 — 베팅 ' + fmt(stake) + '칩 몰수 · 다음 라운드에 도전하세요', false);
+        showFloat('🪝 EMPTY', '헛캐스팅 · 베팅 몰수');
+    } else if (kind === 'snap') {
+        SFX.snap();
+        setStatus('💥 SNAP! 줄이 끊어졌습니다! 베팅 ' + fmt(stake) + '칩 몰수 — 다음 라운드에 도전하세요', false);
+        showFloat('💥 SNAP!', '줄 끊어짐 · 베팅 몰수');
+    } else if (kind === 'jackpot') {
+        setStatus('💰 황금 보물상자 JACKPOT! +' + fmt(pay) + '칩 (×' + fmtMult(mc) + ' · 초심해 11,000m)', true);
+        showWinOverlay(pay, stake, mc, 'jackpot');
+    } else {
+        SFX.cashout();
+        setStatus('💰 건져 올리기! +' + fmt(pay) + '칩 (×' + fmtMult(mc) + ' · ' + GA.FISH[Math.min(GA.MAXD, reached)].name + ' · 수심 ' + fmtMetersFull(GA.FISH[Math.min(GA.MAXD, reached)].m) + ')', true);
+        const tier = showWinOverlay(pay, stake, mc, 'cashout');
+        if (!tier) showFloat('💰 +' + fmt(pay), '×' + fmtMult(mc) + ' · ' + GA.FISH[Math.min(GA.MAXD, reached)].name);
+    }
+    if (balance < 100) { SFX.bad(); showRelief(); }
+}
+
+async function cast() {
+    if (busy) return;
+    if (document.querySelector('.overlay.show')) return;
+    SFX.ensure();
+    if (bet < 100) bet = 100;
+    if (bet > balance) {
+        SFX.bad();
+        if (balance < 100) showRelief();
+        else setStatus('보유 칩이 부족합니다 — 베팅을 낮춰주세요', false);
+        return;
+    }
+    const stake = bet;
+    roundStake = stake;
+    roundMaxDepth = 0;
+    depth = 0;
+    inRound = true;
+    balance -= stake;
+    saveBalance();
+    renderBalance(true);
+    stats.rounds++;
+    stats.net -= stake;
+    renderStats();
+    SFX.bet();
+    busy = true;
+    const token = ++roundToken;
+    scene.phase = 'casting';
+    scene.depthShown = 0;
+    hideFishCard();
+    updateControls();
+    payTag.textContent = '0';
+    setStatus('🎣 낚싯줄을 내리는 중...', false);
+
+    const bite = GA.castBite();
+    SFX.cast();
+    await tweenDepth(0.55, 260);
+    if (token !== roundToken) return;
+    await tweenDepth(1, 300);
+    if (token !== roundToken) return;
+
+    if (!bite) {
+        scene.phase = 'miss';
+        renderHud();
+        setStatus('🪝 ...아무것도 걸리지 않았습니다 — 빈 바늘!', false);
+        await sleep(260);
+        if (token !== roundToken) return;
+        await tweenDepth(0, 300);
+        if (token !== roundToken) return;
+        finishRound(0, 'miss', 0);
+        return;
+    }
+
+    depth = 1;
+    roundMaxDepth = 1;
+    scene.phase = 'hooked';
+    scene.bitePulse = 1;
+    SFX.bite();
+    showFishCard(1);
+    flashScreen();
+    await sleep(240);
+    if (token !== roundToken) return;
+    afterArrive('🎣 입질! ');
+}
+
+async function reelDeeper() {
+    if (busy || !inRound) return;
+    if (document.querySelector('.overlay.show')) return;
+    if (depth >= GA.MAXD) return;
+    SFX.ensure();
+    busy = true;
+    const token = ++roundToken;
+    updateControls();
+    const snap = GA.reelSnap(depth);
+    SFX.reel();
+
+    scene.phase = 'reeling';
+    renderHud();
+    setStatus('🔄 더 깊이 릴링... 줄을 감아 내립니다 (' + (GA.HAZ[depth] * 100).toFixed(1) + '%)', false);
+    SFX.tension();
+    scene.depthShown = depth;
+    await tweenDepth(depth + 0.25, 170);
+    if (token !== roundToken) return;
+    scene.depthShown = depth + 0.25;
+
+    if (snap) {
+        scene.phase = 'snap';
+        scene.shake = 1;
+        scene.flash = 1;
+        scene.flashCol = '255,70,90';
+        snapBanner.classList.remove('show');
+        void snapBanner.offsetWidth;
+        snapBanner.classList.add('show');
+        renderHud();
+        setStatus('💥 줄이 팽팽해지더니... SNAP! 끊어졌습니다!', false);
+        SFX.snap();
+        await sleep(180);
+        if (token !== roundToken) return;
+        await tweenDepth(0, 420);
+        if (token !== roundToken) return;
+        finishRound(0, 'snap', 0);
+        return;
+    }
+
+    depth++;
+    roundMaxDepth = Math.max(roundMaxDepth, depth);
+    scene.phase = 'hooked';
+    scene.bitePulse = 1;
+    SFX.bite();
+    await tweenDepth(depth, 230);
+    if (token !== roundToken) return;
+    showFishCard(depth);
+    if (depth === GA.MAXD) { flashScreen(); scene.flash = 0.7; scene.flashCol = '255,233,166'; }
+    await sleep(180);
+    if (token !== roundToken) return;
+    afterArrive(depth === GA.MAXD ? '🏆 초심해 도달! ' : '🎣 더 깊은 어종! ');
+}
+
+async function cashOut() {
+    if (!inRound || busy) return;
+    if (document.querySelector('.overlay.show')) return;
+    SFX.ensure();
+    busy = true;
+    const token = ++roundToken;
+    const mc = GA.MC[depth];
+    const pay = GA.payoutFor(roundStake, mc);
+    const kind = depth >= GA.MAXD ? 'jackpot' : 'cashout';
+    updateControls();
+    scene.phase = 'catch';
+    scene.catchGlow = 1;
+    setStatus('💰 낚싯줄을 감아 건져 올리는 중...', true);
+    SFX.cashout();
+    await tweenDepth(0, 520);
+    if (token !== roundToken) return;
+    finishRound(pay, kind, mc);
+}
+
+/* ---------------- Pay table ---------------- */
+function buildPayInfo() {
+    payGrid.innerHTML = '';
+    for (let d = 1; d <= GA.MAXD; d++) {
+        const f = GA.FISH[d];
+        const tr = GA.TIERS[GA.TIER_OF[d]];
+        const mc = GA.MC[d];
+        const hz = d < GA.MAXD ? (GA.HAZ[d] * 100).toFixed(1) + '%' : '—';
+        const card = document.createElement('div');
+        card.className = 'pay-card' + (d === GA.MAXD ? ' jackpot' : '');
+        card.dataset.depth = String(d);
+        const em = document.createElement('div'); em.className = 'pc-emoji'; em.textContent = f.emoji;
+        const body = document.createElement('div'); body.className = 'pc-body';
+        const nm = document.createElement('div'); nm.className = 'pc-name'; nm.textContent = 'd' + d + ' · ' + f.name + ' (' + fmtMetersFull(f.m) + ')';
+        const sb = document.createElement('div'); sb.className = 'pc-sub'; sb.textContent = tr.emoji + ' ' + tr.name + ' ×' + (f.df / 100).toFixed(2).replace(/\.0+$/, '') + ' · 위험 ' + hz;
+        body.appendChild(nm); body.appendChild(sb);
+        const mu = document.createElement('div'); mu.className = 'pc-mult'; mu.textContent = '×' + (mc / 100).toFixed(2);
+        card.appendChild(em); card.appendChild(body); card.appendChild(mu);
+        payGrid.appendChild(card);
+    }
+    payNote.innerHTML =
+        '배수 = <b>어종 기본 배수 × 깊이 단계 배수</b> (표층 ×1.0 · 중층 ×1.5 · 심해 ×3.0 · 해구 ×8.0 · 초심해 ×24.0). ' +
+        '<b>캐스팅 입질 84.21%</b> · 위험도 <b>p = 1 − M_현재 / M_다음</b> 로 설계되어 어느 수심에서 멈추든(최적 정지·자동 캐시아웃 포함) 이론 <b>RTP 96.00%</b> — 100% 초과 구간 0. ' +
+        '<b>🔥 BIG WIN 15x</b>(d9 ×17.49) · <b>💥 MEGA WIN 50x</b>(d11 ×79.36) · <b>👑 JACKPOT 200x</b>(d12 황금 보물상자 ×255.36).';
+    // rules modal table
+    const rt = $('rulesTable');
+    if (rt) {
+        let html = '<table class="rules-table"><tr><th>수심</th><th>어종</th><th>계산</th><th>배수</th><th>다음 위험</th></tr>';
+        for (let d = 1; d <= GA.MAXD; d++) {
+            const f = GA.FISH[d];
+            html += '<tr><td>' + fmtMetersFull(f.m) + '</td><td>' + f.emoji + ' ' + f.name + '</td><td>×' + (f.base / 100).toFixed(2) + ' × ' + (f.df / 100).toFixed(2).replace(/\.0+$/, '') + '</td><td class="g">×' + (GA.MC[d] / 100).toFixed(2) + '</td><td>' + (d < GA.MAXD ? (GA.HAZ[d] * 100).toFixed(1) + '%' : '—') + '</td></tr>';
+        }
+        html += '</table>';
+        rt.innerHTML = html;
+    }
+}
+
+/* ---------------- Bet controls ---------------- */
+function clampBet(v) {
+    v = Math.floor(v);
+    if (!isFinite(v) || v < 100) v = 100;
+    if (v > Math.max(100, Math.floor(balance))) v = Math.max(100, Math.floor(balance));
+    return v;
+}
+function setBet(v) {
+    if (inRound || busy) return;
+    bet = clampBet(v);
+    try { localStorage.setItem(STORE_BET, String(bet)); } catch (e) {}
+    renderBet();
+    renderControls();
+    SFX.click();
+}
+document.querySelectorAll('.preset').forEach(btn => {
+    btn.addEventListener('click', () => { SFX.ensure(); setBet(parseInt(btn.dataset.bet, 10)); });
+});
+document.querySelectorAll('.adjust').forEach(btn => {
+    btn.addEventListener('click', () => {
+        SFX.ensure();
+        if (inRound || busy) return;
+        const adj = btn.dataset.adj;
+        if (adj === 'half') setBet(Math.max(100, Math.floor(bet / 2)));
+        else if (adj === 'double') setBet(bet * 2);
+        else if (adj === 'max') {
+            const presets = [100, 500, 1000, 5000, 10000];
+            let pick = 100;
+            presets.forEach(p => { if (p <= balance) pick = p; });
+            setBet(pick);
+        } else if (adj === 'allin') {
+            setBet(balance);
+        }
+    });
+});
+document.querySelectorAll('.auto-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+        SFX.ensure();
+        autoTarget = parseFloat(btn.dataset.auto) || 0;
+        document.querySelectorAll('.auto-opt').forEach(b => b.classList.toggle('on', b === btn));
+        SFX.click();
+        setStatus(autoTarget > 0 ? ('🤖 자동 캐시아웃 목표 ×' + autoTarget + ' 설정') : '🤖 자동 캐시아웃 OFF', autoTarget > 0);
+        if (autoTarget > 0 && inRound && !busy && depth >= 1) {
+            if ((GA.MC[depth] / 100) >= autoTarget) cashOut();
+        }
+    });
+});
+
+/* ---------------- Wiring ---------------- */
+castBtn.addEventListener('click', () => {
+    SFX.ensure();
+    if (inRound) { if (!busy && depth >= GA.MAXD) return; reelDeeper(); }
+    else cast();
+});
+cashBtn.addEventListener('click', () => { SFX.ensure(); cashOut(); });
+soundBtn.addEventListener('click', () => {
+    const m = SFX.toggle();
+    soundBtn.textContent = m ? '🔇' : '🔊';
+});
+$('rulesBtn').addEventListener('click', () => { SFX.ensure(); $('rulesOverlay').classList.add('show'); });
+$('rulesClose').addEventListener('click', () => $('rulesOverlay').classList.remove('show'));
+$('freeBtn').addEventListener('click', () => openAd());
+$('adSkipBtn').addEventListener('click', () => skipAd());
+$('reliefBtn').addEventListener('click', () => claimRelief());
+$('reliefAdBtn').addEventListener('click', () => {
+    $('reliefOverlay').classList.remove('show');
+    openAd();
+});
+['adOverlay', 'reliefOverlay', 'rulesOverlay'].forEach(id => {
+    const ov = $(id);
+    ov.addEventListener('click', e => {
+        if (e.target === ov && id !== 'adOverlay') ov.classList.remove('show');
+    });
+});
+
+document.addEventListener('keydown', e => {
+    const modalOpen = !!document.querySelector('.overlay.show');
+    if (e.code === 'Escape') {
+        ['rulesOverlay', 'reliefOverlay'].forEach(id => $(id).classList.remove('show'));
+        return;
+    }
+    if (e.code === 'Space' || e.code === 'Enter') {
+        if (modalOpen) return;
+        e.preventDefault();
+        if (e.repeat) return;
+        SFX.ensure();
+        if (!inRound) cast();
+        else if (depth >= GA.MAXD) cashOut();
+        else reelDeeper();
+    } else if (e.code === 'KeyC') {
+        if (modalOpen) return;
+        if (e.repeat) return;
+        SFX.ensure();
+        cashOut();
+    }
+});
+
+/* ---------------- Wallet sync ---------------- */
+Wallet.subscribe(function (shared) {
+    if (busy || inRound) return;
+    if (shared === balance) return;
+    balance = shared;
+    renderBalance();
+    renderBet();
+    renderControls();
+});
+
+/* ---------------- Init ---------------- */
+buildPayInfo();
+sizeSea();
+requestAnimationFrame(drawSea);
+
+balance = loadBalance();
+const savedBet = parseInt(localStorage.getItem(STORE_BET) || '', 10);
+if (isFinite(savedBet) && savedBet >= 100) bet = savedBet;
+if (bet > balance && balance >= 100) bet = clampBet(balance);
+loadStats();
+renderBalance();
+renderBet();
+renderStats();
+renderHistoryTape();
+updateControls();
+if (SFX.muted) soundBtn.textContent = '🔇';
+if (balance < 100) showRelief();
+</script>
+</body>
+</html>
