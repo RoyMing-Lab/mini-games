@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🏴‍☠️ 해적 대포 잭팟 — Pirate Cannon Jackpot</title>
+<style>
+    :root {
+        --bg0: #03070e;
+        --bg1: #0a1626;
+        --panel: #0c1a2c;
+        --panel2: #132840;
+        --line: #1f3c58;
+        --line2: #35618a;
+        --gold: #d9a441;
+        --gold2: #ffd67a;
+        --gold3: #8f6a22;
+        --amber: #ff9f2e;
+        --crimson: #b3242e;
+        --crimson2: #ff5666;
+        --sea: #4fb6e0;
+        --text: #f1e8d6;
+        --sub: #8ea6be;
+        --green: #58e08a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body { max-width: 100%; overflow-x: hidden; }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", Roboto, sans-serif;
+        background:
+            radial-gradient(ellipse at 50% -10%, rgba(255, 159, 46, 0.13), transparent 55%),
+            radial-gradient(ellipse at 100% 110%, rgba(179, 36, 46, 0.15), transparent 50%),
+            linear-gradient(180deg, var(--bg1) 0%, var(--bg0) 100%);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        padding: 10px 8px 26px;
+    }
+
+    .container { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* ---------- Header ---------- */
+    .header {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        padding: 10px 12px;
+        background: linear-gradient(180deg, rgba(255, 159, 46, 0.12), rgba(12, 26, 44, 0.92));
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 214, 122, 0.08);
+    }
+    .h-left, .h-right { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+    .h-title { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+    .h-title b { font-size: 0.84rem; color: var(--gold2); letter-spacing: -0.2px; white-space: nowrap; }
+    .h-title small { font-size: 0.54rem; color: var(--sub); letter-spacing: 0.3px; white-space: nowrap; }
+    .lobby-btn {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 7px 10px; border-radius: 10px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--line);
+        color: var(--text); text-decoration: none; font-size: 0.72rem; font-weight: 700;
+        white-space: nowrap;
+    }
+    .lobby-btn:hover { border-color: var(--gold); color: var(--gold2); }
+    .icon-btn {
+        width: 32px; height: 32px; border-radius: 10px; cursor: pointer;
+        background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line);
+        color: var(--text); font-size: 0.9rem; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .wallet {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 6px 10px; border-radius: 10px;
+        background: linear-gradient(180deg, rgba(217, 164, 65, 0.18), rgba(217, 164, 65, 0.05));
+        border: 1px solid rgba(217, 164, 65, 0.5);
+        font-weight: 800; font-size: 0.82rem; color: var(--gold2); white-space: nowrap;
+        transition: transform 0.15s ease;
+    }
+    .wallet.pop { animation: pop 0.28s ease; }
+    @keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+    /* ---------- Sub bar ---------- */
+    .subbar { display: flex; gap: 8px; }
+    .free-btn, .toggle-btn {
+        flex: 1; padding: 9px 8px; border-radius: 12px; cursor: pointer;
+        font-size: 0.72rem; font-weight: 800; color: var(--text);
+        border: 1px solid var(--line2); background: rgba(19, 40, 64, 0.7);
+        transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .free-btn { border-color: rgba(217, 164, 65, 0.55); color: var(--gold2); background: linear-gradient(180deg, rgba(217, 164, 65, 0.14), rgba(19, 40, 64, 0.7)); }
+    .free-btn:active, .toggle-btn:active { transform: scale(0.97); }
+
+    /* ---------- HUD ---------- */
+    .hud { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 8px; }
+    .hud-card {
+        display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center;
+        padding: 8px 4px; border-radius: 14px; text-align: center;
+        background: linear-gradient(180deg, rgba(19, 40, 64, 0.85), rgba(12, 26, 44, 0.9));
+        border: 1px solid var(--line);
+        min-height: 66px; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hud-card small { font-size: 0.54rem; color: var(--sub); letter-spacing: 0.2px; white-space: nowrap; }
+    .hud-card b { font-size: 0.95rem; color: var(--text); line-height: 1.15; white-space: nowrap; }
+    .hud-card span { font-size: 0.53rem; color: var(--sub); line-height: 1.25; white-space: nowrap; }
+    .hud-card.cash b { color: var(--gold2); }
+    .hud-card.cash.hot { border-color: rgba(217, 164, 65, 0.8); box-shadow: 0 0 14px rgba(217, 164, 65, 0.32); }
+    .hud-card.cash.jack { border-color: var(--gold); box-shadow: 0 0 20px rgba(255, 214, 122, 0.55); animation: jackPulse 0.9s infinite alternate; }
+    @keyframes jackPulse { from { box-shadow: 0 0 10px rgba(255, 214, 122, 0.35); } to { box-shadow: 0 0 24px rgba(255, 214, 122, 0.8); } }
+    .hud-card.hits b { color: var(--amber); }
+
+    /* ---------- Ladder ---------- */
+    .ladder { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+    .lad {
+        display: flex; flex-direction: column; align-items: center; gap: 1px;
+        padding: 4px 1px; border-radius: 9px;
+        background: rgba(12, 26, 44, 0.8); border: 1px solid var(--line);
+        opacity: 0.5; transition: all 0.15s ease;
+    }
+    .lad b { font-size: 0.86rem; line-height: 1.05; }
+    .lad span { font-size: 0.44rem; color: var(--sub); white-space: nowrap; }
+    .lad.cur { opacity: 1; border-color: var(--crimson2); box-shadow: 0 0 10px rgba(255, 86, 102, 0.4); }
+    .lad.cur span { color: #ffb4b8; }
+    .lad.done { opacity: 1; border-color: rgba(217, 164, 65, 0.75); background: rgba(217, 164, 65, 0.16); }
+    .lad.done span { color: var(--gold2); }
+
+    /* ---------- Sea stage ---------- */
+    .stage-wrap {
+        position: relative; height: 300px; width: 100%;
+        border-radius: 16px; overflow: hidden;
+        border: 1px solid var(--line2);
+        background: #04101c;
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), inset 0 0 30px rgba(0, 0, 0, 0.4);
+    }
+    #sea { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+    .ship {
+        position: absolute; bottom: 26%; z-index: 3;
+        display: flex; flex-direction: column; align-items: center; gap: 3px;
+        transition: transform 0.25s ease, opacity 0.25s ease, filter 0.2s ease;
+    }
+    .ship.player { left: 9%; }
+    .ship.enemy { right: 9%; }
+    .s-badge {
+        width: 60px; height: 60px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 2rem; line-height: 1;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+    }
+    .ship.player .s-badge {
+        background: radial-gradient(circle at 50% 32%, rgba(255, 214, 122, 0.32), rgba(12, 26, 44, 0.88));
+        border: 2px solid var(--gold);
+    }
+    .ship.enemy .s-badge {
+        background: radial-gradient(circle at 50% 32%, rgba(255, 86, 102, 0.34), rgba(12, 26, 44, 0.88));
+        border: 2px solid var(--crimson2);
+    }
+    .s-tag {
+        font-size: 0.52rem; font-weight: 800; padding: 2px 7px; border-radius: 7px;
+        background: rgba(3, 7, 14, 0.72); border: 1px solid var(--line2); color: var(--gold2);
+        white-space: nowrap; max-width: 112px; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ship.player .s-tag { color: var(--gold2); }
+    .ship.enemy .s-tag { color: #ffc0c4; }
+
+    @keyframes recoil { 0% { transform: translateX(0); } 35% { transform: translateX(-9px) rotate(-4deg); } 100% { transform: translateX(0); } }
+    .ship.player.fire { animation: recoil 0.3s ease; }
+    .ship.enemy.fire { animation: recoil 0.3s ease; }
+    @keyframes hitShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(8px) rotate(6deg); } 45% { transform: translateX(-8px) rotate(-6deg); } 70% { transform: translateX(4px); } }
+    .ship.hit .s-badge { animation: hitShake 0.32s ease; filter: brightness(1.8) drop-shadow(0 0 14px rgba(255, 140, 80, 0.95)); border-color: #fff; }
+    .ship.sunk { transform: translateY(30px) rotate(38deg); opacity: 0.22; filter: grayscale(0.5); }
+    @keyframes enterIn { from { opacity: 0; transform: translateX(26px) scale(0.8); } to { opacity: 1; transform: none; } }
+    .ship.enemy.enter { animation: enterIn 0.32s ease; }
+
+    .clash-banner {
+        position: absolute; left: 0; right: 0; top: 8%; text-align: center;
+        font-size: 1.8rem; font-weight: 900; letter-spacing: 1px;
+        opacity: 0; pointer-events: none; z-index: 4;
+    }
+    .clash-banner.win { color: #fff; text-shadow: 0 0 14px var(--amber), 0 0 30px var(--amber), 0 3px 0 #5e3a08; }
+    .clash-banner.lose { color: #fff; text-shadow: 0 0 14px var(--crimson), 0 0 28px var(--crimson), 0 3px 0 #5a0a10; }
+    .clash-banner.show { animation: clashPop 0.9s ease-out; }
+    @keyframes clashPop {
+        0% { opacity: 0; transform: scale(0.4) rotate(-7deg); }
+        18% { opacity: 1; transform: scale(1.16) rotate(2deg); }
+        45% { transform: scale(1) rotate(0); }
+        80% { opacity: 1; }
+        100% { opacity: 0; transform: scale(1.05); }
+    }
+
+    .float-win {
+        position: absolute; left: 0; right: 0; top: 32%; text-align: center;
+        font-size: 1.45rem; font-weight: 900; color: var(--gold2);
+        text-shadow: 0 0 12px rgba(255, 214, 122, 0.85), 0 2px 0 rgba(0, 0, 0, 0.6);
+        opacity: 0; pointer-events: none; z-index: 4;
+    }
+    .float-win small { display: block; font-size: 0.7rem; color: #ffe7c0; font-weight: 700; margin-top: 2px; text-shadow: none; }
+    .float-win.show { animation: floatUp 1.25s ease-out; }
+    @keyframes floatUp {
+        0% { opacity: 0; transform: translateY(14px) scale(0.8); }
+        20% { opacity: 1; transform: translateY(0) scale(1.07); }
+        70% { opacity: 1; transform: translateY(-8px) scale(1); }
+        100% { opacity: 0; transform: translateY(-24px) scale(0.98); }
+    }
+
+    /* ---------- Status ---------- */
+    .status-row { display: flex; align-items: center; gap: 8px; }
+    .status-text {
+        flex: 1; min-width: 0; font-size: 0.68rem; line-height: 1.4; color: var(--sub);
+        background: rgba(12, 26, 44, 0.75); border: 1px solid var(--line);
+        border-radius: 12px; padding: 8px 10px; min-height: 40px;
+        display: flex; align-items: center;
+    }
+    .status-text.gold { color: var(--gold2); border-color: rgba(217, 164, 65, 0.5); }
+    .paytag {
+        flex: 0 0 auto; min-width: 68px; text-align: center;
+        padding: 8px 10px; border-radius: 12px;
+        background: rgba(12, 26, 44, 0.85); border: 1px solid var(--line);
+        font-size: 0.92rem; font-weight: 900; color: var(--gold2);
+    }
+    .paytag.flash { animation: payFlash 0.6s ease; }
+    @keyframes payFlash { 0% { transform: scale(1); box-shadow: 0 0 0 rgba(255, 214, 122, 0); } 35% { transform: scale(1.12); box-shadow: 0 0 18px rgba(255, 214, 122, 0.7); } 100% { transform: scale(1); } }
+
+    /* ---------- Auto cashout ---------- */
+    .auto-bar {
+        display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+        padding: 7px 8px; border-radius: 12px;
+        background: rgba(12, 26, 44, 0.75); border: 1px solid var(--line);
+    }
+    .auto-label { font-size: 0.62rem; font-weight: 800; color: var(--sub); margin-right: 2px; white-space: nowrap; }
+    .auto-opt {
+        flex: 1 0 auto; min-width: 34px; padding: 5px 4px; border-radius: 8px; cursor: pointer;
+        font-size: 0.6rem; font-weight: 800; color: var(--sub);
+        background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+        transition: all 0.12s ease;
+    }
+    .auto-opt.on { color: #201600; background: linear-gradient(180deg, var(--gold2), var(--gold)); border-color: var(--gold); box-shadow: 0 0 10px rgba(217, 164, 65, 0.45); }
+
+    /* ---------- Actions ---------- */
+    .actions { display: grid; grid-template-columns: 1fr 1.05fr; gap: 8px; }
+    .fire-btn, .cash-btn {
+        padding: 14px 8px; border-radius: 15px; border: none; cursor: pointer;
+        font-size: 0.86rem; font-weight: 900; letter-spacing: -0.2px;
+        transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.2s ease;
+        white-space: nowrap;
+    }
+    .fire-btn {
+        color: #fff2e6;
+        background: linear-gradient(180deg, #ff8a3c 0%, #d2451f 55%, #7a1a10 100%);
+        box-shadow: 0 5px 0 #5e140c, 0 8px 18px rgba(210, 69, 31, 0.35);
+    }
+    .cash-btn {
+        color: #2a1a00;
+        background: linear-gradient(180deg, var(--gold2) 0%, var(--gold) 50%, #a97d20 100%);
+        box-shadow: 0 5px 0 #7a5210, 0 8px 18px rgba(217, 164, 65, 0.25);
+    }
+    .cash-btn.ready { animation: readyGlow 0.9s infinite alternate; }
+    @keyframes readyGlow { from { box-shadow: 0 5px 0 #7a5210, 0 0 10px rgba(217, 164, 65, 0.35); } to { box-shadow: 0 5px 0 #7a5210, 0 0 24px rgba(255, 214, 122, 0.8); } }
+    .fire-btn:active:not(:disabled), .cash-btn:active:not(:disabled) { transform: translateY(2px); }
+    .fire-btn:disabled, .cash-btn:disabled { filter: grayscale(0.7) brightness(0.62); cursor: not-allowed; box-shadow: none; animation: none; }
+
+    /* ---------- Aim deck ---------- */
+    .aims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .aim-btn {
+        display: flex; flex-direction: column; align-items: center; gap: 1px;
+        padding: 8px 3px 7px; border-radius: 13px; cursor: pointer;
+        background: linear-gradient(180deg, rgba(19, 40, 64, 0.92), rgba(12, 26, 44, 0.96));
+        border: 1px solid var(--line2); color: var(--text);
+        transition: transform 0.08s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .aim-btn .ai-emoji { font-size: 1.15rem; line-height: 1.1; }
+    .aim-btn .ai-name { font-size: 0.72rem; font-weight: 900; }
+    .aim-btn .ai-tag { font-size: 0.5rem; color: var(--sub); }
+    .aim-btn .ai-prob { font-size: 0.62rem; font-weight: 800; color: var(--gold2); white-space: nowrap; }
+    .aim-btn .ai-next { font-size: 0.58rem; color: var(--sub); white-space: nowrap; }
+    .aim-btn:not(:disabled):hover { border-color: var(--gold); }
+    .aim-btn:not(:disabled):active { transform: scale(0.97); }
+    .aim-btn:disabled { filter: grayscale(0.6) brightness(0.62); cursor: not-allowed; }
+    .aim-btn.active { border-color: var(--gold); box-shadow: 0 0 12px rgba(217, 164, 65, 0.4); }
+
+    /* ---------- Bet panel ---------- */
+    .bet-panel {
+        display: flex; flex-direction: column; gap: 6px;
+        padding: 8px 10px; border-radius: 14px;
+        background: rgba(12, 26, 44, 0.75); border: 1px solid var(--line);
+    }
+    .bet-row { display: flex; align-items: center; gap: 5px; }
+    .bet-label { font-size: 0.62rem; color: var(--sub); font-weight: 700; }
+    #betText { font-size: 0.86rem; font-weight: 900; color: var(--gold2); margin-right: auto; padding-left: 2px; }
+    .adjust {
+        padding: 6px 8px; border-radius: 8px; cursor: pointer;
+        font-size: 0.62rem; font-weight: 800; color: var(--text);
+        background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line);
+    }
+    .adjust:active { transform: scale(0.95); }
+    .preset-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .preset {
+        padding: 8px 4px; border-radius: 9px; cursor: pointer;
+        font-size: 0.68rem; font-weight: 800; color: var(--sub);
+        background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+        transition: all 0.12s ease;
+    }
+    .preset.active { color: #201600; background: linear-gradient(180deg, var(--gold2), var(--gold)); border-color: var(--gold); }
+
+    /* ---------- Stats ---------- */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .stat {
+        display: flex; flex-direction: column; gap: 2px; align-items: center;
+        padding: 7px 3px; border-radius: 11px; text-align: center;
+        background: rgba(12, 26, 44, 0.78); border: 1px solid var(--line);
+    }
+    .stat-label { font-size: 0.52rem; color: var(--sub); white-space: nowrap; }
+    .stat-val { font-size: 0.76rem; font-weight: 800; color: var(--text); white-space: nowrap; }
+    .stat-val.gold { color: var(--gold2); }
+    .stat-val.up { color: var(--green); }
+    .stat-val.down { color: var(--crimson2); }
+
+    /* ---------- History ---------- */
+    .history-wrap { padding: 8px 10px; border-radius: 14px; background: rgba(12, 26, 44, 0.65); border: 1px solid var(--line); }
+    .history-title { font-size: 0.58rem; color: var(--sub); font-weight: 800; margin-bottom: 5px; }
+    .history-tape { display: flex; flex-wrap: wrap; gap: 4px; min-height: 24px; }
+    .hist {
+        padding: 4px 7px; border-radius: 8px; font-size: 0.6rem; font-weight: 800;
+        background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); color: var(--sub);
+        white-space: nowrap;
+    }
+    .hist.w { color: var(--gold2); border-color: rgba(217, 164, 65, 0.5); background: rgba(217, 164, 65, 0.08); }
+    .hist.big { color: var(--gold2); border-color: rgba(255, 214, 122, 0.7); background: rgba(217, 164, 65, 0.16); }
+    .hist.jackpot { color: #fff; border-color: var(--gold); background: linear-gradient(90deg, rgba(217, 164, 65, 0.5), rgba(179, 36, 46, 0.4)); box-shadow: 0 0 10px rgba(255, 214, 122, 0.5); }
+    .hist.bust { color: var(--crimson2); border-color: rgba(255, 86, 102, 0.55); background: rgba(255, 86, 102, 0.12); }
+
+    /* ---------- Pay table ---------- */
+    .pay-section { padding: 10px 10px 12px; border-radius: 14px; background: rgba(12, 26, 44, 0.65); border: 1px solid var(--line); }
+    .pay-title { font-size: 0.72rem; font-weight: 800; color: var(--gold2); margin-bottom: 7px; }
+    .pay-grid { display: flex; flex-direction: column; gap: 5px; }
+    .pay-card {
+        display: flex; flex-direction: column; gap: 3px;
+        padding: 6px 8px; border-radius: 10px;
+        background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(31, 60, 88, 0.8);
+    }
+    .pc-head { display: flex; align-items: center; gap: 6px; font-size: 0.64rem; }
+    .pc-head .pc-emoji { font-size: 1rem; line-height: 1; }
+    .pc-name { font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pc-rank { margin-left: auto; font-size: 0.52rem; color: var(--sub); white-space: nowrap; }
+    .pc-aims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+    .pc-aim {
+        padding: 3px 2px; border-radius: 7px; text-align: center; line-height: 1.35;
+        background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(31, 60, 88, 0.6);
+        font-size: 0.52rem; color: var(--sub);
+    }
+    .pc-aim b { display: block; color: var(--gold2); font-size: 0.58rem; white-space: nowrap; }
+    .pay-note { margin-top: 8px; font-size: 0.6rem; color: var(--sub); line-height: 1.55; }
+    .pay-note b { color: var(--gold2); }
+
+    .footer-note { text-align: center; font-size: 0.54rem; color: #4a617a; padding: 4px 0 2px; }
+
+    /* ---------- Overlays ---------- */
+    #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 90; }
+    #screenFlash { position: fixed; inset: 0; pointer-events: none; z-index: 85; opacity: 0; background: radial-gradient(circle at 50% 45%, rgba(255, 233, 166, 0.85), rgba(255, 233, 166, 0) 70%); }
+    #screenFlash.on { animation: flash 0.5s ease-out; }
+    @keyframes flash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+
+    .win-overlay {
+        position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        pointer-events: none; z-index: 80; opacity: 0; transform: scale(0.85);
+        transition: opacity 0.2s ease, transform 0.2s ease; text-align: center; padding: 20px;
+        background: radial-gradient(circle at 50% 50%, rgba(3, 7, 14, 0.74), rgba(3, 7, 14, 0) 70%);
+    }
+    .win-overlay.show { opacity: 1; transform: scale(1); }
+    .wo-title { font-size: 2.1rem; font-weight: 900; letter-spacing: 1px; color: var(--gold2); text-shadow: 0 0 18px rgba(255, 214, 122, 0.9), 0 3px 0 rgba(0, 0, 0, 0.6); }
+    .wo-amount { font-size: 2.4rem; font-weight: 900; color: #fff; text-shadow: 0 0 18px rgba(255, 159, 46, 0.85); margin-top: 4px; }
+    .wo-mult { font-size: 0.9rem; font-weight: 800; color: #ffe7c0; margin-top: 4px; }
+
+    .overlay {
+        position: fixed; inset: 0; background: rgba(2, 5, 10, 0.85);
+        display: none; align-items: center; justify-content: center; z-index: 100; padding: 18px;
+    }
+    .overlay.show { display: flex; }
+    .modal {
+        width: 100%; max-width: 400px; max-height: 84vh; overflow-y: auto;
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        border: 1px solid var(--line2); border-radius: 18px; padding: 18px 16px 14px;
+        text-align: center; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+    }
+    .modal h3 { font-size: 0.98rem; color: var(--gold2); margin-bottom: 8px; }
+    .modal p { font-size: 0.7rem; color: var(--sub); line-height: 1.55; margin-bottom: 8px; }
+    .modal ul { font-size: 0.66rem; color: var(--text); line-height: 1.62; text-align: left; padding-left: 14px; display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .modal ul b { color: var(--gold2); }
+    .modal ul li::marker { color: var(--amber); }
+    .ad-track { height: 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin: 10px 0 8px; }
+    .ad-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--amber), var(--gold2)); transition: width 0.1s linear; }
+    #adTime { font-size: 0.66rem; color: var(--sub); margin-bottom: 10px; }
+    .modal-btn {
+        width: 100%; padding: 12px; border-radius: 12px; border: none; cursor: pointer;
+        font-size: 0.8rem; font-weight: 900; color: #2a1a00;
+        background: linear-gradient(180deg, var(--gold2), var(--gold));
+        margin-top: 4px;
+    }
+    .modal-btn.ghost { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line2); color: var(--sub); margin-top: 8px; }
+    .rules-table { width: 100%; border-collapse: collapse; font-size: 0.56rem; margin: 6px 0 10px; text-align: left; }
+    .rules-table th, .rules-table td { padding: 3px 3px; border-bottom: 1px solid rgba(31, 60, 88, 0.6); white-space: nowrap; }
+    .rules-table th { color: var(--sub); font-weight: 700; }
+    .rules-table td.g { color: var(--gold2); font-weight: 800; }
+
+    @media (max-width: 420px) {
+        body { padding: 8px 6px 22px; }
+        .container { gap: 8px; }
+        .stage-wrap { height: 272px; }
+        .h-title b { font-size: 0.76rem; }
+        .h-title small { display: none; }
+        .hud-card b { font-size: 0.86rem; }
+        .fire-btn, .cash-btn { font-size: 0.78rem; padding: 13px 4px; }
+        .stat-val { font-size: 0.68rem; }
+        .stat-label { font-size: 0.48rem; }
+        .auto-label { width: 100%; }
+        .s-badge { width: 52px; height: 52px; font-size: 1.7rem; }
+        .clash-banner { font-size: 1.55rem; }
+        .float-win { top: 30%; }
+        .ship { bottom: 24%; }
+    }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="screenFlash"></div>
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="h-left">
+            <a class="lobby-btn" href="../index.html">🏠 로비</a>
+            <div class="h-title"><b>🏴‍☠️ 해적 대포 잭팟</b><small>PIRATE CANNON JACKPOT</small></div>
+        </div>
+        <div class="h-right">
+            <button class="icon-btn" id="soundBtn" title="사운드">🔊</button>
+            <div class="wallet"><span>🪙</span><span id="balanceText">10,000</span></div>
+        </div>
+    </div>
+
+    <!-- Sub bar -->
+    <div class="subbar">
+        <button class="free-btn" id="freeBtn">📺 무료 칩 +5,000</button>
+        <button class="toggle-btn" id="rulesBtn">❔ 배당표·규칙</button>
+    </div>
+
+    <!-- HUD -->
+    <div class="hud">
+        <div class="hud-card">
+            <small>🏴‍☠️ 현재 적선</small>
+            <b id="hudEnemy">🚤 나포선</b>
+            <span id="hudEnemySub">1/6 · SLOOP</span>
+        </div>
+        <div class="hud-card cash" id="cashBadge">
+            <small>💰 캐시아웃</small>
+            <b id="hudMult">×—</b>
+            <span id="hudMultSub">첫 명중 후 가능</span>
+        </div>
+        <div class="hud-card hits">
+            <small>⚓ 격침</small>
+            <b id="hudHits">0척</b>
+            <span id="hudHitsSub">최다 0척</span>
+        </div>
+    </div>
+
+    <!-- Ladder -->
+    <div class="ladder" id="ladder"></div>
+
+    <!-- Sea stage -->
+    <div class="stage-wrap" id="stageWrap" data-stage="0" data-hits="0" data-phase="ready">
+        <canvas id="sea"></canvas>
+        <div class="ship player" id="playerShip">
+            <div class="s-badge">🏴‍☠️</div>
+            <div class="s-tag">YOU · 해적선</div>
+        </div>
+        <div class="ship enemy" id="enemyShip">
+            <div class="s-badge" id="enemyEmoji">🚤</div>
+            <div class="s-tag" id="enemyTag">나포선</div>
+        </div>
+        <div class="clash-banner" id="clashBanner">💥 명중!</div>
+        <div class="float-win" id="floatWin"></div>
+    </div>
+
+    <!-- Status -->
+    <div class="status-row">
+        <div class="status-text" id="statusText">베팅을 고르고 🔥 출항·발포를 누르세요</div>
+        <div class="paytag" id="payTag">0</div>
+    </div>
+
+    <!-- Auto cashout -->
+    <div class="auto-bar" id="autoBar">
+        <span class="auto-label">🤖 자동 캐시아웃</span>
+        <button class="auto-opt on" data-auto="0">OFF</button>
+        <button class="auto-opt" data-auto="1.5">×1.5</button>
+        <button class="auto-opt" data-auto="2">×2</button>
+        <button class="auto-opt" data-auto="3">×3</button>
+        <button class="auto-opt" data-auto="5">×5</button>
+        <button class="auto-opt" data-auto="10">×10</button>
+        <button class="auto-opt" data-auto="20">×20</button>
+        <button class="auto-opt" data-auto="50">×50</button>
+        <button class="auto-opt" data-auto="100">×100</button>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+        <button class="fire-btn" id="fireBtn">🔥 출항·발포 (500)</button>
+        <button class="cash-btn" id="cashBtn" disabled>💰 캐시아웃</button>
+    </div>
+
+    <!-- Aim deck -->
+    <div class="aims" id="aimRow">
+        <button class="aim-btn" data-aim="0" disabled>
+            <span class="ai-emoji">🛳️</span>
+            <span class="ai-name">선체</span>
+            <span class="ai-tag">안전</span>
+            <span class="ai-prob">명중 80%</span>
+            <span class="ai-next">→ ×1.20</span>
+        </button>
+        <button class="aim-btn" data-aim="1" disabled>
+            <span class="ai-emoji">⛵</span>
+            <span class="ai-name">돛대</span>
+            <span class="ai-tag">균형</span>
+            <span class="ai-prob">명중 62.5%</span>
+            <span class="ai-next">→ ×1.54</span>
+        </button>
+        <button class="aim-btn" data-aim="2" disabled>
+            <span class="ai-emoji">💣</span>
+            <span class="ai-name">화약고</span>
+            <span class="ai-tag">모험</span>
+            <span class="ai-prob">명중 50%</span>
+            <span class="ai-next">→ ×1.92</span>
+        </button>
+    </div>
+
+    <!-- Bet panel -->
+    <div class="bet-panel">
+        <div class="bet-row">
+            <span class="bet-label">베팅</span>
+            <b id="betText">500</b>
+            <button class="adjust" data-adj="half">½</button>
+            <button class="adjust" data-adj="double">2X</button>
+            <button class="adjust" data-adj="max">MAX</button>
+            <button class="adjust" data-adj="allin">ALL IN</button>
+        </div>
+        <div class="preset-row">
+            <button class="preset" data-bet="100">100</button>
+            <button class="preset" data-bet="500">500</button>
+            <button class="preset" data-bet="1000">1K</button>
+            <button class="preset" data-bet="5000">5K</button>
+            <button class="preset" data-bet="10000">10K</button>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+        <div class="stat"><span class="stat-label">총 라운드</span><span class="stat-val" id="statRounds">0</span></div>
+        <div class="stat"><span class="stat-label">격침</span><span class="stat-val gold" id="statWins">0</span></div>
+        <div class="stat"><span class="stat-label">승률</span><span class="stat-val" id="statRate">0.0%</span></div>
+        <div class="stat"><span class="stat-label">순손익</span><span class="stat-val" id="statNet">0</span></div>
+        <div class="stat"><span class="stat-label">최고 배수</span><span class="stat-val gold" id="statMaxMult">0x</span></div>
+        <div class="stat"><span class="stat-label">최대 당첨</span><span class="stat-val gold" id="statMaxWin">0</span></div>
+        <div class="stat"><span class="stat-label">최다 격침</span><span class="stat-val gold" id="statMaxStreak">0척</span></div>
+        <div class="stat"><span class="stat-label">침몰</span><span class="stat-val" id="statLosses">0</span></div>
+    </div>
+
+    <!-- History -->
+    <div class="history-wrap">
+        <div class="history-title">📜 최근 12라운드</div>
+        <div class="history-tape" id="historyTape"></div>
+    </div>
+
+    <!-- Pay table -->
+    <div class="pay-section">
+        <div class="pay-title">🏴‍☠️ 카리브 함대 6척 · 함선별 3가지 조준 (명중률 · 세전 배율)</div>
+        <div class="pay-grid" id="payGrid"></div>
+        <div class="pay-note" id="payNote"></div>
+    </div>
+
+    <div class="footer-note">🏴‍☠️ Pirate Cannon Jackpot · 65th Mini Game · Powered by RoyMing-Lab</div>
+</div>
+
+<!-- Win overlay -->
+<div class="win-overlay" id="winOverlay">
+    <div class="wo-title" id="woTitle">BIG WIN</div>
+    <div class="wo-amount" id="woAmount">+0</div>
+    <div class="wo-mult" id="woMult">0.00x</div>
+</div>
+
+<!-- Ad modal -->
+<div class="overlay" id="adOverlay">
+    <div class="modal">
+        <h3>📺 보상형 광고 시청</h3>
+        <p>5초 후 <b style="color:var(--gold2)">+5,000칩</b>이 무료로 충전됩니다.<br>중간에 건너뛰면 지급되지 않아요.</p>
+        <div class="ad-track"><div class="ad-fill" id="adFill"></div></div>
+        <div id="adTime">5초 후 충전 완료...</div>
+        <button class="modal-btn ghost" id="adSkipBtn">건너뛰기 (미지급)</button>
+    </div>
+</div>
+
+<!-- Relief modal -->
+<div class="overlay" id="reliefOverlay">
+    <div class="modal">
+        <h3>🚨 긴급 구호금</h3>
+        <p>보유 칩이 100칩 미만이에요.<br>항해를 이어갈 수 있도록 <b style="color:var(--gold2)">+2,000칩</b>을 드립니다.</p>
+        <button class="modal-btn" id="reliefBtn">구호금 받고 계속하기</button>
+        <button class="modal-btn ghost" id="reliefAdBtn">📺 광고 보고 +5,000 더 받기</button>
+    </div>
+</div>
+
+<!-- Rules modal -->
+<div class="overlay" id="rulesOverlay">
+    <div class="modal">
+        <h3>🏴‍☠️ 해적 대포 잭팟 규칙</h3>
+        <ul>
+            <li><b>① 베팅 → 🔥 출항·발포</b>: 카리브 함대 6척(🚤 나포선 → ⛵ 무장 프리깃 → 🚢 갤리온 → 🛡️ 철갑함 → 👻 유령선 → 👑 황금 기함)을 차례로 포격합니다.</li>
+            <li><b>② 매 함선 3가지 조준</b>: <b>🛳️ 선체(안전) · ⛵ 돛대(균형) · 💣 화약고(모험)</b> — 명중률 × 배율 = 1 인 공정 배율이라 조준은 위험·보상 성향만 바꿉니다.</li>
+            <li><b>③ 명중하면 배수 상승</b>: 언제든 <b>💰 캐시아웃</b> 가능. <b>빗나가면 적의 반격에 침몰</b> — 베팅 몰수.</li>
+            <li><b>④ 황금 기함(6척) 격침</b>: 자동 정산 + 👑 황금 기함 격침 오버레이·컨페티.</li>
+            <li><b>⑤ 캐시아웃 배수 = 0.96 × 누적 조준 배율</b> (해상 보물 배분 4%, 소수 둘째 자리 반올림). 어느 조준으로 어느 함선에서 멈추든 이론 <b>RTP 95.84~96.25%</b> — 최적 전략 상한 96.25%, 100% 초과 0.</li>
+            <li><b>⑥ BIG WIN 15x · MEGA WIN 50x · JACKPOT 200x</b>. 잔고 100칩 미만이면 구호금 +2,000칩.</li>
+        </ul>
+        <div id="rulesTable"></div>
+        <button class="modal-btn" id="rulesClose">닫기</button>
+    </div>
+</div>
+
+<script src="../shared/wallet.js"></script>
+<script>
+/* ===== CORE_START ===== */
+'use strict';
+
+var PIRATE = (function () {
+    var NSTAGES = 6;
+    var TAX_NUM = 96;      /* 해상 보물 배분 4% → 0.96 */
+    var BIG_MULT = 15, MEGA_MULT = 50, JACKPOT_MULT = 200;
+
+    /* 함선 6척 · 조준 3 (p = 명중률, g = 세전 배율×100). 모든 (p, g) 는 p × g = 1 (공정). */
+    var STAGES = [
+        { id: 1, name: '나포선', short: '나포선', en: 'SLOOP', emoji: '🚤', round: '1척', p: [0.80, 0.625, 0.50], g: [125, 160, 200] },
+        { id: 2, name: '무장 프리깃', short: '프리깃', en: 'FRIGATE', emoji: '⛵', round: '2척', p: [0.625, 0.50, 0.40], g: [160, 200, 250] },
+        { id: 3, name: '갤리온', short: '갤리온', en: 'GALLEON', emoji: '🚢', round: '3척', p: [0.50, 0.40, 0.25], g: [200, 250, 400] },
+        { id: 4, name: '철갑함', short: '철갑함', en: 'IRONCLAD', emoji: '🛡️', round: '4척', p: [0.40, 0.25, 0.20], g: [250, 400, 500] },
+        { id: 5, name: '유령선', short: '유령선', en: 'GHOST SHIP', emoji: '👻', round: '5척', p: [0.25, 0.20, 0.125], g: [400, 500, 800] },
+        { id: 6, name: '황금 기함', short: '황금기함', en: 'GOLDEN FLAGSHIP', emoji: '👑', round: '6척', p: [0.20, 0.125, 0.10], g: [500, 800, 1000] }
+    ];
+    var AIMS = [
+        { key: 'hull', name: '선체', emoji: '🛳️', tag: '안전' },
+        { key: 'mast', name: '돛대', emoji: '⛵', tag: '균형' },
+        { key: 'powder', name: '화약고', emoji: '💣', tag: '모험' }
+    ];
+
+    /* fair100 = 세전 공정 배수 ×100 · net100 = 캐시아웃 배수 ×100 (0.96 곱해 소수 둘째 자리 반올림) */
+    function net100Of(fair100) { return Math.round(fair100 * TAX_NUM / 100); }
+    function gain100Of(fair100, gain100) { return Math.floor(fair100 * gain100 / 100); }
+    function payoutFor(stake, net100) { return Math.floor(stake * net100 / 100); }
+    function probOf(stage, aim) { return STAGES[stage].p[aim]; }
+    function gainOf(stage, aim) { return STAGES[stage].g[aim]; }
+
+    /* 포격 판정 — Math.random 스트림 1회 소비 (교차검증/시뮬레이션용) */
+    function shotHit(stage, aim) { return Math.random() < STAGES[stage].p[aim]; }
+
+    /* 한 라운드 전체 진행 CORE.
+       policy(stage, hits, fair100, net100) -> {aim:0|1|2} | {cashout:true} | null(기본 0) */
+    function playRound(stake, policy) {
+        var fair100 = 100, net100 = 0, hits = 0;
+        for (var stage = 0; stage < NSTAGES; stage++) {
+            var act = policy(stage, hits, fair100, net100) || { aim: 0 };
+            if (act.cashout && hits > 0) {
+                return { kind: 'cashout', hits: hits, stage: stage, fair100: fair100, net100: net100, payout: payoutFor(stake, net100) };
+            }
+            var aim = act.aim || 0;
+            if (!shotHit(stage, aim)) {
+                return { kind: 'defeat', hits: hits, stage: stage, fair100: fair100, net100: 0, payout: 0, lostAt: stage, lostAim: aim };
+            }
+            hits++;
+            fair100 = gain100Of(fair100, STAGES[stage].g[aim]);
+            net100 = net100Of(fair100);
+        }
+        return { kind: 'flagship', hits: NSTAGES, stage: NSTAGES, fair100: fair100, net100: net100, payout: payoutFor(stake, net100) };
+    }
+
+    return {
+        NSTAGES: NSTAGES, TAX_NUM: TAX_NUM, BIG_MULT: BIG_MULT, MEGA_MULT: MEGA_MULT, JACKPOT_MULT: JACKPOT_MULT,
+        STAGES: STAGES, AIMS: AIMS,
+        net100Of: net100Of, gain100Of: gain100Of, payoutFor: payoutFor,
+        probOf: probOf, gainOf: gainOf, shotHit: shotHit, playRound: playRound
+    };
+})();
+/* ===== CORE_END ===== */
+
+const $ = id => document.getElementById(id);
+const STORE_STATS = 'pir_pirate_stats_v1';
+const STORE_HISTORY = 'pir_pirate_history_v1';
+const STORE_BET = 'pir_pirate_bet_v1';
+const STORE_SOUND = 'pir_pirate_sound_v1';
+const HISTORY_MAX = 12;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+
+const balanceText = $('balanceText');
+const walletEl = document.querySelector('.wallet');
+const fireBtn = $('fireBtn');
+const cashBtn = $('cashBtn');
+const statusEl = $('statusText');
+const payTag = $('payTag');
+const floatWin = $('floatWin');
+const betText = $('betText');
+const historyTape = $('historyTape');
+const payGrid = $('payGrid');
+const payNote = $('payNote');
+const stageWrap = $('stageWrap');
+const soundBtn = $('soundBtn');
+const clashBanner = $('clashBanner');
+const playerShip = $('playerShip');
+const enemyShip = $('enemyShip');
+const enemyEmoji = $('enemyEmoji');
+const enemyTag = $('enemyTag');
+const aimBtns = Array.from(document.querySelectorAll('.aim-btn'));
+
+let balance = 10000;
+let bet = 500;
+let busy = false;
+let inRound = false;
+let stage = 0;           /* 현재 적선 인덱스 0..5 · 6 = 황금 기함 격침 */
+let hits = 0;            /* 이번 라운드 격침 수 */
+let fair100 = 100;       /* 세전 공정 배수 ×100 */
+let net100 = 0;          /* 현재 캐시아웃 배수 ×100 */
+let roundStake = 0;
+let autoTarget = 0;      /* 0 = OFF, 그 외 배수 */
+let lastAim = 0;
+let roundToken = 0;
+let stats = { rounds: 0, wins: 0, net: 0, maxMult: 0, maxWin: 0, maxStreak: 0, losses: 0, flagships: 0 };
+let history = [];
+
+/* ---------------- Sound (Web Audio) ---------------- */
+const SFX = (() => {
+    let ctx = null;
+    let muted = false;
+    try { muted = localStorage.getItem(STORE_SOUND) === '1'; } catch (e) {}
+
+    function ensure() {
+        if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try { ctx = new AC(); } catch (e) { return null; }
+        return ctx;
+    }
+    function tone(freq, dur, type, gain, when, slideTo) {
+        if (muted) return;
+        const c = ensure(); if (!c) return;
+        try {
+            const t0 = c.currentTime + (when || 0);
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, t0);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + dur);
+            const peak = gain === undefined ? 0.05 : gain;
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(peak, t0 + Math.min(0.02, dur * 0.3));
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(g); g.connect(c.destination);
+            osc.start(t0); osc.stop(t0 + dur + 0.03);
+        } catch (e) {}
+    }
+    function noise(dur, gain, when, freq, q) {
+        if (muted) return;
+        const c = ensure(); if (!c) return;
+        try {
+            const t0 = c.currentTime + (when || 0);
+            const len = Math.max(1, Math.floor(c.sampleRate * dur));
+            const buf = c.createBuffer(1, len, c.sampleRate);
+            const dd = buf.getChannelData(0);
+            let ns = 24681357;   /* 전용 LCG (Math.random 은 포격 확률 전용) */
+            for (let i = 0; i < len; i++) {
+                ns = (Math.imul(ns, 1664525) + 1013904223) >>> 0;
+                dd[i] = ((ns / 4294967296) * 2 - 1) * (1 - i / len);
+            }
+            const src = c.createBufferSource(); src.buffer = buf;
+            const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq || 1800; bp.Q.value = q || 1;
+            const g = c.createGain(); g.gain.value = gain || 0.1;
+            src.connect(bp); bp.connect(g); g.connect(c.destination);
+            src.start(t0);
+        } catch (e) {}
+    }
+
+    return {
+        get muted() { return muted; },
+        ensure: ensure,
+        toggle() {
+            muted = !muted;
+            try { localStorage.setItem(STORE_SOUND, muted ? '1' : '0'); } catch (e) {}
+            if (!muted) { ensure(); tone(880, 0.08, 'sine', 0.05); }
+            return muted;
+        },
+        click() { tone(760, 0.045, 'square', 0.028); },
+        bet() { tone(1040, 0.05, 'triangle', 0.045); tone(780, 0.07, 'triangle', 0.04, 0.05); },
+        start() {
+            /* 출항 뱃고동 + 첫 포성 */
+            tone(196, 0.42, 'sawtooth', 0.05, 0.02, 147);
+            tone(294, 0.26, 'triangle', 0.05, 0.18);
+            noise(0.34, 0.12, 0.05, 280, 0.6);
+            tone(120, 0.3, 'sine', 0.08, 0.05, 46);
+        },
+        cannon() {
+            noise(0.32, 0.15, 0, 240, 0.6);
+            tone(130, 0.28, 'sine', 0.09, 0, 44);
+            tone(240, 0.12, 'sawtooth', 0.05, 0, 70);
+        },
+        splash() {
+            noise(0.42, 0.09, 0, 1200, 0.5);
+            tone(520, 0.22, 'sine', 0.045, 0, 170);
+            noise(0.22, 0.06, 0.1, 2200, 0.8);
+        },
+        wood() {
+            noise(0.13, 0.13, 0, 900, 0.9);
+            tone(190, 0.1, 'square', 0.05, 0, 85);
+            noise(0.09, 0.1, 0.04, 2600, 1.2);
+        },
+        hitChime() { tone(784, 0.1, 'triangle', 0.06); tone(1047, 0.16, 'triangle', 0.06, 0.09); },
+        win() { tone(659, 0.09, 'triangle', 0.06); tone(880, 0.13, 'triangle', 0.06, 0.08); },
+        sink() {
+            noise(0.5, 0.09, 0, 320, 0.6);
+            tone(146, 0.42, 'sawtooth', 0.06, 0.02, 62);
+            tone(98, 0.46, 'sine', 0.05, 0.1, 52);
+        },
+        cashout() {
+            [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, 'triangle', 0.06, i * 0.08));
+            noise(0.25, 0.04, 0.05, 2500, 1);
+        },
+        bigWin() {
+            [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.18, 'triangle', 0.07, i * 0.09));
+            tone(1568, 0.5, 'sine', 0.06, 0.48);
+        },
+        jackpot() {
+            [392, 523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.2, 'triangle', 0.07, i * 0.085));
+            [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.5, 'sine', 0.05, 0.75 + i * 0.11));
+            noise(0.5, 0.06, 0.02, 3000, 1);
+        },
+        reward() { tone(880, 0.1, 'triangle', 0.06); tone(1320, 0.16, 'sine', 0.06, 0.1); },
+        relief() { tone(660, 0.12, 'sine', 0.05); tone(990, 0.18, 'sine', 0.05, 0.12); },
+        bad() { tone(220, 0.18, 'sawtooth', 0.05, 0, 110); }
+    };
+})();
+
+/* ---------------- Night sea scene (Canvas) ---------------- */
+const seaCvs = $('sea');
+const sctx = seaCvs.getContext('2d');
+let SW = 0, SH = 0, SDPR = 1;
+
+const sea = {
+    shake: 0, flash: 0, flashCol: '255,190,90',
+    shells: [], parts: [], rings: [], drops: [],
+    muzzle: 0, enemySink: 0, enemySinkT: 0, playerSink: 0, playerSinkT: 0
+};
+
+let _cseed = 0x2f6e2b17 >>> 0;
+function crand() {
+    _cseed = (Math.imul(_cseed, 1664525) + 1013904223) >>> 0;
+    return _cseed / 4294967296;
+}
+
+const stars = [];
+for (let i = 0; i < 46; i++) stars.push({ x: crand(), y: crand() * 0.40, r: 0.5 + crand() * 1.2, ph: crand() * 6.283 });
+
+function sizeSea() {
+    const r = stageWrap.getBoundingClientRect();
+    SW = Math.max(200, r.width);
+    SH = Math.max(180, r.height);
+    SDPR = Math.min(window.devicePixelRatio || 1, 2);
+    seaCvs.width = Math.round(SW * SDPR);
+    seaCvs.height = Math.round(SH * SDPR);
+    sctx.setTransform(SDPR, 0, 0, SDPR, 0, 0);
+}
+window.addEventListener('resize', sizeSea);
+
+function spawnBurst(x, y, big) {
+    sea.rings.push({ x: x, y: y, t: 0, dur: 0.5, r0: 6, r1: big ? 78 : 50, kind: 'burst' });
+    const cols = ['#ffd27a', '#ff9f2e', '#fff3cf', '#c2202c', '#8a5a2a', '#ff6a3c'];
+    const n = big ? 34 : 24;
+    for (let i = 0; i < n; i++) {
+        const a = crand() * 6.283, sp = 1.4 + crand() * (big ? 5.2 : 3.8);
+        sea.parts.push({
+            x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.1,
+            size: 2 + crand() * 3.2, life: 1, col: cols[Math.floor(crand() * cols.length)]
+        });
+    }
+    for (let i = 0; i < 8; i++) {
+        const a = crand() * 6.283, sp = 0.5 + crand() * 1.2;
+        sea.parts.push({
+            x: x, y: y - 4, vx: Math.cos(a) * sp, vy: -0.8 - crand() * 1.4,
+            size: 5 + crand() * 5, life: 1, col: 'rgba(190,200,210,0.55)', smoke: true
+        });
+    }
+}
+function spawnSplash(x, y) {
+    sea.rings.push({ x: x, y: y, t: 0, dur: 0.55, r0: 4, r1: 46, kind: 'splash' });
+    const cols = ['#8fd4ff', '#d8f1ff', '#4fa8d8', '#bfe9ff'];
+    for (let i = 0; i < 22; i++) {
+        const a = -Math.PI * (0.15 + crand() * 0.7), sp = 1.8 + crand() * 3.6;
+        sea.drops.push({
+            x: x + (crand() - 0.5) * 14, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+            size: 1.6 + crand() * 2.6, life: 1, col: cols[Math.floor(crand() * cols.length)]
+        });
+    }
+}
+
+function launchShell(x0, y0, x1, y1, hit, heavy) {
+    sea.shells.push({ x0: x0, y0: y0, x1: x1, y1: y1, t: 0, dur: 0.40, arc: SW * (heavy ? 0.10 : 0.09), hit: hit });
+    sea.muzzle = 0.16;
+}
+
+function drawShipSil(x, y, sc, dir, hull, sail, sink) {
+    sctx.save();
+    sctx.translate(x, y + sink * 24);
+    sctx.rotate(dir * sink * 0.45);
+    sctx.globalAlpha = Math.max(0.12, 1 - sink * 0.7);
+    sctx.scale(sc, sc);
+    /* hull */
+    sctx.fillStyle = hull;
+    sctx.beginPath();
+    sctx.moveTo(-38 * dir, 0);
+    sctx.lineTo(40 * dir, 0);
+    sctx.lineTo(30 * dir, 15);
+    sctx.lineTo(-30 * dir, 15);
+    sctx.closePath();
+    sctx.fill();
+    /* bowsprit */
+    sctx.fillRect(dir > 0 ? 38 : -52, 2, 14, 2.4);
+    /* mast */
+    sctx.fillStyle = '#b79a6b';
+    sctx.fillRect(-1.5, -36, 3, 38);
+    /* sails */
+    sctx.fillStyle = sail;
+    sctx.beginPath(); sctx.moveTo(-1, -34); sctx.lineTo(-1, -6); sctx.lineTo(22 * dir, -9); sctx.closePath(); sctx.fill();
+    sctx.beginPath(); sctx.moveTo(-1, -34); sctx.lineTo(-22 * dir, -11); sctx.lineTo(-1, -9); sctx.closePath(); sctx.fill();
+    /* flag */
+    sctx.fillStyle = '#c2202c';
+    sctx.beginPath(); sctx.moveTo(-1, -36); sctx.lineTo(13 * dir, -33); sctx.lineTo(-1, -30); sctx.closePath(); sctx.fill();
+    sctx.restore();
+}
+
+let lastSeaFrame = 0;
+function drawSea(now) {
+    requestAnimationFrame(drawSea);
+    if (!SW || !SH) return;
+    const W = SW, H = SH;
+    const t = now / 1000;
+    const dt = Math.min(0.05, lastSeaFrame ? (now - lastSeaFrame) / 1000 : 0.016);
+    lastSeaFrame = now;
+    const hy = H * 0.50;
+
+    /* ease sink targets */
+    sea.enemySink += (sea.enemySinkT - sea.enemySink) * Math.min(1, dt * 9);
+    sea.playerSink += (sea.playerSinkT - sea.playerSink) * Math.min(1, dt * 9);
+
+    sctx.save();
+    sctx.clearRect(0, 0, W, H);
+    if (sea.shake > 0.01) {
+        sctx.translate((crand() - 0.5) * 13 * sea.shake, (crand() - 0.5) * 10 * sea.shake);
+        sea.shake *= Math.pow(0.02, dt);
+    }
+
+    /* 1. Night sky */
+    const sky = sctx.createLinearGradient(0, -10, 0, hy + 6);
+    sky.addColorStop(0, '#03060d');
+    sky.addColorStop(0.55, '#081a30');
+    sky.addColorStop(1, '#14324f');
+    sctx.fillStyle = sky;
+    sctx.fillRect(-20, -20, W + 40, hy + 26);
+
+    /* 2. Moon glow + disc */
+    const mx = W * 0.78, my = H * 0.16;
+    const halo = sctx.createRadialGradient(mx, my, 2, mx, my, 64);
+    halo.addColorStop(0, 'rgba(240,236,210,0.34)');
+    halo.addColorStop(1, 'rgba(240,236,210,0)');
+    sctx.fillStyle = halo;
+    sctx.beginPath(); sctx.arc(mx, my, 64, 0, 6.283); sctx.fill();
+    sctx.fillStyle = '#efe9cf';
+    sctx.beginPath(); sctx.arc(mx, my, 15, 0, 6.283); sctx.fill();
+    sctx.fillStyle = 'rgba(8,20,36,0.85)';
+    sctx.beginPath(); sctx.arc(mx - 6, my - 3, 13, 0, 6.283); sctx.fill();
+
+    /* 3. Stars */
+    for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        const tw = 0.45 + 0.45 * Math.abs(Math.sin(t * 1.6 + s.ph));
+        sctx.globalAlpha = tw;
+        sctx.fillStyle = '#dce9ff';
+        sctx.beginPath(); sctx.arc(s.x * W, s.y * H, s.r, 0, 6.283); sctx.fill();
+    }
+    sctx.globalAlpha = 1;
+
+    /* 4. Distant island silhouette on the horizon */
+    sctx.fillStyle = '#081524';
+    sctx.beginPath();
+    sctx.moveTo(W * 0.02, hy + 1);
+    sctx.lineTo(W * 0.08, hy - 12);
+    sctx.lineTo(W * 0.15, hy - 7);
+    sctx.lineTo(W * 0.22, hy - 15);
+    sctx.lineTo(W * 0.30, hy + 1);
+    sctx.closePath(); sctx.fill();
+
+    /* 5. Sea */
+    const seaG = sctx.createLinearGradient(0, hy, 0, H);
+    seaG.addColorStop(0, '#0d2c46');
+    seaG.addColorStop(0.45, '#071d31');
+    seaG.addColorStop(1, '#030b15');
+    sctx.fillStyle = seaG;
+    sctx.fillRect(-20, hy, W + 40, H - hy + 20);
+
+    /* 6. Moon reflection shimmer */
+    for (let i = 0; i < 14; i++) {
+        const ry = hy + 5 + i * ((H - hy) / 14);
+        const rw = 12 + i * 3.2 + Math.sin(t * 2 + i * 0.9) * 5;
+        sctx.fillStyle = 'rgba(235,230,200,' + (0.22 - i * 0.013).toFixed(3) + ')';
+        sctx.fillRect(mx - rw / 2 + Math.sin(t * 1.3 + i) * 3, ry, rw, 1.6);
+    }
+
+    /* 7. Wave lines */
+    for (let k = 0; k < 4; k++) {
+        const wy = hy + 12 + k * ((H - hy) * 0.22);
+        const amp = 2.2 + k * 1.1;
+        sctx.beginPath();
+        for (let x = -10; x <= W + 10; x += 12) {
+            const yy = wy + Math.sin(x * 0.035 + t * (1.1 + k * 0.35) + k * 1.7) * amp
+                + Math.sin(x * 0.011 + t * 0.7 + k) * amp * 0.6;
+            if (x === -10) sctx.moveTo(x, yy); else sctx.lineTo(x, yy);
+        }
+        sctx.strokeStyle = 'rgba(120,190,235,' + (0.16 - k * 0.025).toFixed(3) + ')';
+        sctx.lineWidth = 1.2;
+        sctx.stroke();
+    }
+
+    /* 8. Ships (canvas silhouettes bob on the swell) */
+    const bobP = Math.sin(t * 1.25) * 2.4, bobE = Math.sin(t * 1.05 + 1.4) * 2.4;
+    drawShipSil(W * 0.22, H * 0.665 + bobP, 0.82, 1, '#3a2413', '#8f1f27', sea.playerSink);
+    drawShipSil(W * 0.79, H * 0.645 + bobE, 0.82, -1, '#2b1a2e', '#3a2540', sea.enemySink);
+
+    /* 9. Muzzle flash */
+    if (sea.muzzle > 0) {
+        sea.muzzle -= dt;
+        const fx = W * 0.285, fy = H * 0.585;
+        const r = 10 + (0.16 - Math.max(0, sea.muzzle)) * 110;
+        const mg = sctx.createRadialGradient(fx, fy, 1, fx, fy, r);
+        mg.addColorStop(0, 'rgba(255,236,180,0.95)');
+        mg.addColorStop(0.45, 'rgba(255,159,46,0.75)');
+        mg.addColorStop(1, 'rgba(255,120,30,0)');
+        sctx.fillStyle = mg;
+        sctx.beginPath(); sctx.arc(fx, fy, r, 0, 6.283); sctx.fill();
+    }
+
+    /* 10. Shells */
+    for (let i = sea.shells.length - 1; i >= 0; i--) {
+        const sh = sea.shells[i];
+        sh.t += dt;
+        const p = Math.min(1, sh.t / sh.dur);
+        const x = sh.x0 + (sh.x1 - sh.x0) * p;
+        const y = sh.y0 + (sh.y1 - sh.y0) * p - Math.sin(Math.PI * p) * sh.arc;
+        /* trail */
+        for (let k = 1; k <= 3; k++) {
+            const pp = Math.max(0, p - k * 0.05);
+            const tx = sh.x0 + (sh.x1 - sh.x0) * pp;
+            const ty = sh.y0 + (sh.y1 - sh.y0) * pp - Math.sin(Math.PI * pp) * sh.arc;
+            sctx.fillStyle = 'rgba(255,190,110,' + (0.28 - k * 0.08).toFixed(3) + ')';
+            sctx.beginPath(); sctx.arc(tx, ty, 4.2 - k, 0, 6.283); sctx.fill();
+        }
+        const cg = sctx.createRadialGradient(x, y, 0.5, x, y, 9);
+        cg.addColorStop(0, 'rgba(255,244,205,1)');
+        cg.addColorStop(0.5, 'rgba(255,170,60,0.85)');
+        cg.addColorStop(1, 'rgba(255,120,30,0)');
+        sctx.fillStyle = cg;
+        sctx.beginPath(); sctx.arc(x, y, 9, 0, 6.283); sctx.fill();
+        if (p >= 1) {
+            if (sh.hit) spawnBurst(sh.x1, sh.y1, false); else spawnSplash(sh.x1, sh.y1);
+            sea.shells.splice(i, 1);
+        }
+    }
+
+    /* 11. Rings (shockwaves / splashes) */
+    for (let i = sea.rings.length - 1; i >= 0; i--) {
+        const r = sea.rings[i];
+        r.t += dt;
+        const p = r.t / r.dur;
+        if (p >= 1) { sea.rings.splice(i, 1); continue; }
+        const rad = r.r0 + (r.r1 - r.r0) * p;
+        sctx.globalAlpha = 1 - p;
+        sctx.strokeStyle = r.kind === 'burst' ? '#ffd27a' : '#9fdcff';
+        sctx.lineWidth = r.kind === 'burst' ? 2.4 : 1.8;
+        sctx.beginPath(); sctx.ellipse(r.x, r.y, rad, rad * (r.kind === 'splash' ? 0.42 : 0.9), 0, 0, 6.283); sctx.stroke();
+        sctx.globalAlpha = 1;
+    }
+
+    /* 12. Particles (explosion debris / smoke) */
+    for (let i = sea.parts.length - 1; i >= 0; i--) {
+        const p = sea.parts[i];
+        p.x += p.vx; p.y += p.vy; p.vy += p.smoke ? -0.01 : 0.16; p.vx *= 0.985; p.life -= p.smoke ? 0.022 : 0.03;
+        if (p.life <= 0) { sea.parts.splice(i, 1); continue; }
+        sctx.globalAlpha = Math.max(0, p.life);
+        sctx.fillStyle = p.col;
+        if (p.smoke) { sctx.beginPath(); sctx.arc(p.x, p.y, p.size * (1.4 - p.life * 0.6), 0, 6.283); sctx.fill(); }
+        else sctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        sctx.globalAlpha = 1;
+    }
+
+    /* 13. Water drops */
+    for (let i = sea.drops.length - 1; i >= 0; i--) {
+        const d = sea.drops[i];
+        d.x += d.vx; d.y += d.vy; d.vy += 0.16; d.life -= 0.028;
+        if (d.life <= 0 || d.y > H) { sea.drops.splice(i, 1); continue; }
+        sctx.globalAlpha = Math.max(0, d.life);
+        sctx.fillStyle = d.col;
+        sctx.beginPath(); sctx.arc(d.x, d.y, d.size, 0, 6.283); sctx.fill();
+        sctx.globalAlpha = 1;
+    }
+
+    /* 14. Flash */
+    if (sea.flash > 0.01) {
+        sctx.fillStyle = 'rgba(' + sea.flashCol + ',' + (sea.flash * 0.5).toFixed(3) + ')';
+        sctx.fillRect(-20, -20, W + 40, H + 40);
+        sea.flash *= Math.pow(0.02, dt);
+    }
+    sctx.restore();
+}
+
+/* ---------------- Wallet / Stats ---------------- */
+function loadBalance() { return Wallet.getBalance(); }
+function saveBalance() { Wallet.setBalance(Math.round(balance)); }
+function renderBalance(pop) {
+    balanceText.textContent = fmt(balance);
+    if (pop) {
+        walletEl.classList.remove('pop');
+        void walletEl.offsetWidth;
+        walletEl.classList.add('pop');
+    }
+}
+function addChips(n) {
+    balance += Math.round(n);
+    saveBalance();
+    renderBalance(true);
+}
+
+function loadStats() {
+    try {
+        const s = JSON.parse(localStorage.getItem(STORE_STATS) || 'null');
+        if (s && typeof s === 'object') {
+            stats.rounds = +s.rounds || 0;
+            stats.wins = +s.wins || 0;
+            stats.net = +s.net || 0;
+            stats.maxMult = +s.maxMult || 0;
+            stats.maxWin = +s.maxWin || 0;
+            stats.maxStreak = +s.maxStreak || 0;
+            stats.losses = +s.losses || 0;
+            stats.flagships = +s.flagships || 0;
+        }
+        const h = JSON.parse(localStorage.getItem(STORE_HISTORY) || 'null');
+        if (Array.isArray(h)) h.slice(-HISTORY_MAX).forEach(item => history.push(item));
+    } catch (e) {}
+}
+function saveStats() {
+    try {
+        localStorage.setItem(STORE_STATS, JSON.stringify(stats));
+        localStorage.setItem(STORE_HISTORY, JSON.stringify(history.slice(-HISTORY_MAX)));
+    } catch (e) {}
+}
+function renderStats() {
+    $('statRounds').textContent = stats.rounds.toLocaleString('ko-KR');
+    $('statWins').textContent = stats.wins.toLocaleString('ko-KR');
+    const rate = stats.rounds > 0 ? (stats.wins / stats.rounds) * 100 : 0;
+    $('statRate').textContent = rate.toFixed(1) + '%';
+    const netEl = $('statNet');
+    netEl.textContent = (stats.net >= 0 ? '+' : '−') + fmt(Math.abs(stats.net));
+    netEl.className = 'stat-val ' + (stats.net > 0 ? 'up' : stats.net < 0 ? 'down' : '');
+    $('statMaxMult').textContent = stats.maxMult > 0 ? stats.maxMult.toFixed(2) + 'x' : '0x';
+    $('statMaxWin').textContent = fmt(stats.maxWin);
+    const msEl = $('statMaxStreak');
+    msEl.textContent = stats.maxStreak + '척';
+    msEl.title = '황금 기함 격침 ' + (stats.flagships || 0) + '회';
+    $('statLosses').textContent = stats.losses.toLocaleString('ko-KR');
+}
+function renderHistoryTape() {
+    historyTape.innerHTML = '';
+    history.slice(-HISTORY_MAX).forEach(h => {
+        const d = document.createElement('div');
+        let cls = 'hist';
+        if (h.kind === 'flagship') cls += ' jackpot';
+        else if (h.kind === 'defeat') cls += ' bust';
+        else if (h.win > 0) cls += ((h.mult || 0) >= 15 ? ' big' : ' w');
+        d.className = cls;
+        d.dataset.win = String(Math.round(h.win || 0));
+        d.dataset.mult = String(h.mult || 0);
+        d.dataset.kind = h.kind || '';
+        d.dataset.hits = String(h.hits || 0);
+        d.textContent = h.kind === 'flagship' ? ('👑 +' + fmt(h.win))
+            : h.kind === 'defeat' ? ('💀 ' + ((h.hits || 0) > 0 ? h.hits + '척' : '침몰'))
+            : ('+' + fmt(h.win));
+        d.title = h.kind === 'flagship' ? ('👑 황금 기함 격침! +' + fmt(h.win) + ' (' + (h.mult || 0).toFixed(2) + 'x · ' + (h.hits || 0) + '척)')
+            : h.kind === 'defeat' ? ('💀 빗나감 — 적의 반격에 침몰 (' + (h.hits || 0) + '척 격침 후)')
+            : ('+' + fmt(h.win) + ' (' + (h.mult || 0).toFixed(2) + 'x · ' + (h.hits || 0) + '척 격침)');
+        historyTape.appendChild(d);
+    });
+}
+function addHistory(pay, kind, n100, hitsReached) {
+    history.push({ win: pay, mult: Math.round(n100) / 100, kind: kind, hits: hitsReached });
+    if (history.length > HISTORY_MAX) history = history.slice(-HISTORY_MAX);
+    renderHistoryTape();
+}
+
+/* ---------------- UI helpers ---------------- */
+function setStatus(text, gold) {
+    statusEl.textContent = text;
+    statusEl.classList.toggle('gold', !!gold);
+}
+function flashPayTag(text) {
+    payTag.textContent = text;
+    payTag.classList.remove('flash');
+    void payTag.offsetWidth;
+    payTag.classList.add('flash');
+}
+function showFloat(main, sub) {
+    floatWin.innerHTML = '';
+    floatWin.textContent = main;
+    if (sub) { const s = document.createElement('small'); s.textContent = sub; floatWin.appendChild(s); }
+    floatWin.classList.remove('show');
+    void floatWin.offsetWidth;
+    floatWin.classList.add('show');
+}
+function flashScreen() {
+    const f = $('screenFlash');
+    f.classList.remove('on');
+    void f.offsetWidth;
+    f.classList.add('on');
+}
+function fmtMult(n100) { return (n100 / 100).toFixed(2); }
+
+function renderBet() {
+    betText.textContent = fmt(bet);
+    document.querySelectorAll('.preset').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.bet, 10) === bet);
+    });
+}
+
+function setEnemy(idx, enterAnim) {
+    const st = PIRATE.STAGES[Math.min(idx, PIRATE.NSTAGES - 1)];
+    enemyEmoji.textContent = st.emoji;
+    enemyTag.textContent = st.name;
+    enemyShip.classList.remove('hit', 'sunk', 'fire', 'enter');
+    if (enterAnim) {
+        void enemyShip.offsetWidth;
+        enemyShip.classList.add('enter');
+        setTimeout(() => enemyShip.classList.remove('enter'), 360);
+    }
+}
+
+function renderLadder() {
+    const box = $('ladder');
+    if (!box.children.length) {
+        PIRATE.STAGES.forEach((st, i) => {
+            const el = document.createElement('div');
+            el.className = 'lad';
+            el.dataset.stage = String(i);
+            el.innerHTML = '<b>' + st.emoji + '</b><span>' + st.short + '</span>';
+            box.appendChild(el);
+        });
+    }
+    Array.from(box.children).forEach((el, i) => {
+        el.classList.remove('cur', 'done');
+        if (inRound) {
+            if (i < hits) el.classList.add('done');
+            else if (i === stage) el.classList.add('cur');
+        } else if (i === 0) {
+            el.classList.add('cur');
+        }
+    });
+}
+
+function renderHud() {
+    const showIdx = inRound ? Math.min(stage, PIRATE.NSTAGES - 1) : 0;
+    const st = PIRATE.STAGES[showIdx];
+    $('hudEnemy').textContent = st.emoji + ' ' + st.name;
+    $('hudEnemySub').textContent = (showIdx + 1) + '/6 · ' + st.en + (inRound ? '' : ' (대기)');
+    const cashBadge = $('cashBadge');
+    if (inRound && hits >= 1) {
+        $('hudMult').textContent = '×' + fmtMult(net100);
+        $('hudMultSub').textContent = '지금 수령 +' + fmt(PIRATE.payoutFor(roundStake, net100));
+        cashBadge.classList.toggle('hot', net100 >= 1500);
+        cashBadge.classList.toggle('jack', net100 >= 20000);
+    } else {
+        $('hudMult').textContent = '×—';
+        $('hudMultSub').textContent = '첫 명중 후 가능';
+        cashBadge.classList.remove('hot', 'jack');
+    }
+    $('hudHits').textContent = (inRound ? hits : 0) + '척';
+    $('hudHitsSub').textContent = '최다 ' + stats.maxStreak + '척';
+    stageWrap.dataset.stage = String(inRound ? stage : 0);
+    stageWrap.dataset.hits = String(inRound ? hits : 0);
+    stageWrap.dataset.phase = inRound ? (busy ? 'fire' : 'aim') : 'ready';
+}
+
+function renderAims() {
+    const d = inRound ? Math.min(stage, PIRATE.NSTAGES - 1) : 0;
+    const baseFair = inRound ? fair100 : 100;
+    const st = PIRATE.STAGES[d];
+    aimBtns.forEach((btn, i) => {
+        const p = st.p[i], g = st.g[i];
+        const nextNet = PIRATE.net100Of(PIRATE.gain100Of(baseFair, g));
+        btn.querySelector('.ai-emoji').textContent = PIRATE.AIMS[i].emoji;
+        btn.querySelector('.ai-name').textContent = PIRATE.AIMS[i].name;
+        btn.querySelector('.ai-tag').textContent = PIRATE.AIMS[i].tag;
+        const pct = p * 100;
+        btn.querySelector('.ai-prob').textContent = '명중 ' + (Math.round(pct) === pct ? pct.toFixed(0) : pct.toFixed(1)) + '%';
+        btn.querySelector('.ai-next').textContent = '→ ×' + fmtMult(nextNet);
+        btn.dataset.prob = String(p);
+        btn.dataset.next = String(nextNet);
+        btn.classList.toggle('active', i === lastAim);
+    });
+}
+
+function renderControls() {
+    if (busy) {
+        fireBtn.disabled = true;
+        fireBtn.textContent = inRound ? '🔥 포격 중...' : '🔥 출항 준비...';
+        cashBtn.disabled = true;
+        cashBtn.classList.remove('ready');
+        aimBtns.forEach(b => { b.disabled = true; });
+    } else if (inRound) {
+        fireBtn.disabled = true;
+        fireBtn.textContent = '🔥 조준할 부위를 선택하세요';
+        aimBtns.forEach(b => { b.disabled = false; });
+        cashBtn.disabled = hits < 1;
+        cashBtn.textContent = hits >= 1 ? ('💰 캐시아웃 ×' + fmtMult(net100)) : '💰 캐시아웃';
+        cashBtn.classList.toggle('ready', hits >= 1);
+    } else {
+        fireBtn.disabled = false;
+        fireBtn.textContent = '🔥 출항·발포 (' + fmt(bet) + ')';
+        aimBtns.forEach(b => { b.disabled = true; });
+        cashBtn.disabled = true;
+        cashBtn.textContent = '💰 캐시아웃';
+        cashBtn.classList.remove('ready');
+    }
+}
+function updateControls() {
+    renderControls();
+    renderHud();
+    renderLadder();
+    renderAims();
+}
+
+/* ---------------- Confetti (local LCG) ---------------- */
+const cvs = $('confetti');
+const cctx = cvs.getContext('2d');
+let particles = [];
+let confettiRunning = false;
+function sizeCanvas() { cvs.width = window.innerWidth; cvs.height = window.innerHeight; }
+sizeCanvas();
+window.addEventListener('resize', sizeCanvas);
+const CONFETTI_COLORS = ['#ffd35c', '#ff9f2e', '#ff5666', '#d9a441', '#ffffff', '#ffe9b0', '#4fb6e0'];
+function confettiBurst(n) {
+    for (let i = 0; i < n; i++) {
+        particles.push({
+            x: window.innerWidth / 2 + (crand() - 0.5) * window.innerWidth * 0.62,
+            y: window.innerHeight * 0.32 + (crand() - 0.5) * 90,
+            vx: (crand() - 0.5) * 8,
+            vy: -crand() * 10 - 3,
+            size: 4 + crand() * 6,
+            rot: crand() * 360,
+            vr: (crand() - 0.5) * 14,
+            color: CONFETTI_COLORS[Math.floor(crand() * CONFETTI_COLORS.length)],
+            life: 1
+        });
+    }
+    if (!confettiRunning) { confettiRunning = true; requestAnimationFrame(confettiFrame); }
+}
+function confettiFrame() {
+    cctx.clearRect(0, 0, cvs.width, cvs.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy;
+        p.vy += 0.42;
+        p.vx *= 0.995;
+        p.rot += p.vr;
+        p.life -= 0.009;
+        if (p.life <= 0 || p.y > window.innerHeight + 40) { particles.splice(i, 1); continue; }
+        cctx.save();
+        cctx.translate(p.x, p.y);
+        cctx.rotate(p.rot * Math.PI / 180);
+        cctx.globalAlpha = Math.max(0, p.life);
+        cctx.fillStyle = p.color;
+        cctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * (0.5 + 0.5 * Math.abs(Math.cos(p.rot))));
+        cctx.restore();
+    }
+    if (particles.length > 0) requestAnimationFrame(confettiFrame);
+    else { confettiRunning = false; cctx.clearRect(0, 0, cvs.width, cvs.height); }
+}
+
+/* ---------------- Win overlay ---------------- */
+let winOverlayTimer = null;
+function showBanner(title, amount, sub, holdMs) {
+    $('woTitle').textContent = title;
+    $('woAmount').textContent = amount;
+    $('woMult').textContent = sub || '';
+    const ov = $('winOverlay');
+    ov.classList.add('show');
+    clearTimeout(winOverlayTimer);
+    winOverlayTimer = setTimeout(() => ov.classList.remove('show'), holdMs || 1600);
+}
+function showWinOverlay(pay, n100, kind, hitsReached) {
+    const x = n100 / 100;
+    let title = '', tier = '';
+    if (x >= PIRATE.JACKPOT_MULT) { title = '👑 JACKPOT'; tier = 'jack'; }
+    else if (x >= PIRATE.MEGA_MULT) { title = '💥 MEGA WIN'; tier = 'mega'; }
+    else if (x >= PIRATE.BIG_MULT) { title = '🔥 BIG WIN'; tier = 'big'; }
+    if (!title) return '';
+    const sub = x.toFixed(2) + 'x 베팅 · ' + hitsReached + '척 격침' + (kind === 'flagship' ? ' · 👑 황금 기함 격침' : '');
+    showBanner(title, '+' + fmt(pay), sub, tier === 'big' ? 1700 : 2400);
+    $('winOverlay').dataset.tier = tier;
+    if (tier === 'jack') { SFX.jackpot(); confettiBurst(190); flashScreen(); }
+    else if (tier === 'mega') { SFX.jackpot(); confettiBurst(130); flashScreen(); }
+    else { SFX.bigWin(); confettiBurst(80); }
+    return tier;
+}
+function showClashBanner(text, cls) {
+    clashBanner.textContent = text;
+    clashBanner.classList.remove('win', 'lose', 'show');
+    clashBanner.classList.add(cls);
+    void clashBanner.offsetWidth;
+    clashBanner.classList.add('show');
+}
+
+/* ---------------- Ad / relief ---------------- */
+let adRunning = false;
+let adToken = 0;
+function openAd() {
+    if (adRunning) return;
+    adRunning = true;
+    SFX.ensure();
+    const fill = $('adFill');
+    const timeEl = $('adTime');
+    fill.style.width = '0%';
+    timeEl.textContent = '5초 후 충전 완료...';
+    $('adOverlay').classList.add('show');
+    const my = ++adToken;
+    const t0 = performance.now();
+    const tick = () => {
+        if (my !== adToken) return;
+        const el = performance.now() - t0;
+        const p = Math.min(el / 5000, 1);
+        fill.style.width = (p * 100).toFixed(1) + '%';
+        const left = Math.ceil((5000 - el) / 1000);
+        timeEl.textContent = left > 0 ? left + '초 후 충전 완료...' : '충전 중...';
+        if (p < 1) { setTimeout(tick, 100); return; }
+        adRunning = false;
+        $('adOverlay').classList.remove('show');
+        addChips(5000);
+        SFX.reward();
+        confettiBurst(40);
+        setStatus('📺 광고 시청 완료! 무료 칩 +5,000 충전', true);
+    };
+    setTimeout(tick, 120);
+}
+function skipAd() {
+    if (!adRunning) return;
+    adToken++;
+    adRunning = false;
+    $('adOverlay').classList.remove('show');
+    setStatus('광고를 건너뛰었습니다 — 무료 칩은 지급되지 않습니다');
+    SFX.bad();
+}
+function showRelief() {
+    if (Math.floor(balance) >= 100) return;
+    $('reliefOverlay').classList.add('show');
+}
+function claimRelief() {
+    addChips(2000);
+    $('reliefOverlay').classList.remove('show');
+    SFX.relief();
+    confettiBurst(45);
+    setStatus('🚨 긴급 구호금 +2,000칩 지급 완료', true);
+}
+
+/* ---------------- Round flow ---------------- */
+function finishRound(pay, kind, n100v, hitsReached) {
+    const stake = roundStake;
+    const lossName = PIRATE.STAGES[Math.min(stage, PIRATE.NSTAGES - 1)].name;
+    inRound = false;
+    busy = false;
+    if (pay > 0) {
+        addChips(pay);
+        stats.wins++;
+        if (pay > stats.maxWin) stats.maxWin = pay;
+        const x = n100v / 100;
+        if (x > stats.maxMult) stats.maxMult = x;
+        if (n100v >= PIRATE.JACKPOT_MULT * 100) stats.flagships++;
+    }
+    if (kind === 'defeat') stats.losses++;
+    if (hitsReached > stats.maxStreak) stats.maxStreak = hitsReached;
+    stats.net += pay;
+    addHistory(pay, kind, n100v, hitsReached);
+    saveStats();
+    renderStats();
+    flashPayTag(fmt(pay));
+
+    /* 바다를 다음 라운드 대기 상태로 */
+    stage = 0; hits = 0; fair100 = 100; net100 = 0;
+    playerShip.classList.remove('hit', 'sunk', 'fire');
+    enemyShip.classList.remove('hit', 'sunk', 'fire');
+    sea.enemySinkT = 0;
+    sea.playerSinkT = 0;
+    setEnemy(0, false);
+    updateControls();
+
+    if (kind === 'defeat') {
+        SFX.sink();
+        setStatus('💀 빗나감! ' + (hitsReached > 0 ? hitsReached + '척 격침 뒤 ' : '') + lossName + '의 반격에 침몰 — 베팅 ' + fmt(stake) + '칩 몰수', false);
+        showFloat('💀 SUNK', (hitsReached > 0 ? hitsReached + '척 격침 · ' : '') + '베팅 몰수');
+    } else if (kind === 'flagship') {
+        setStatus('👑 황금 기함 격침! +' + fmt(pay) + '칩 (×' + fmtMult(n100v) + ' · 6척 격침)', true);
+        showWinOverlay(pay, n100v, 'flagship', hitsReached);
+    } else {
+        SFX.cashout();
+        setStatus('💰 캐시아웃! +' + fmt(pay) + '칩 (×' + fmtMult(n100v) + ' · ' + hitsReached + '척 격침)', true);
+        const tier = showWinOverlay(pay, n100v, 'cashout', hitsReached);
+        if (!tier) showFloat('💰 +' + fmt(pay), '×' + fmtMult(n100v) + ' · ' + hitsReached + '척 격침');
+    }
+    if (balance < 100) { SFX.bad(); showRelief(); }
+}
+
+async function animateShot(hit, token) {
+    const enemyX = SW * 0.78, enemyY = SH * 0.57;
+    const splashX = SW * 0.86, splashY = SH * 0.80;
+    /* 포격 */
+    playerShip.classList.remove('fire');
+    void playerShip.offsetWidth;
+    playerShip.classList.add('fire');
+    SFX.cannon();
+    if (hit) launchShell(SW * 0.275, SH * 0.585, enemyX, enemyY, true, false);
+    else launchShell(SW * 0.275, SH * 0.585, splashX, splashY, false, false);
+    await sleep(410);
+    if (token !== roundToken) return;
+
+    if (hit) {
+        sea.shake = 1;
+        sea.flash = 0.85;
+        sea.flashCol = '255,200,110';
+        SFX.wood();
+        SFX.hitChime();
+        showClashBanner('💥 명중!', 'win');
+        enemyShip.classList.add('hit');
+        await sleep(130);
+        if (token !== roundToken) return;
+        enemyShip.classList.add('sunk');
+        sea.enemySinkT = 1;
+        await sleep(240);
+        if (token !== roundToken) return;
+    } else {
+        await sleep(60);
+        if (token !== roundToken) return;
+        sea.shake = 0.55;
+        sea.flash = 0.35;
+        sea.flashCol = '120,190,235';
+        SFX.splash();
+        showClashBanner('🌊 빗나감!', 'lose');
+        await sleep(200);
+        if (token !== roundToken) return;
+        /* 적의 반격 포격 */
+        enemyShip.classList.remove('fire');
+        void enemyShip.offsetWidth;
+        enemyShip.classList.add('fire');
+        SFX.cannon();
+        launchShell(SW * 0.765, SH * 0.575, SW * 0.225, SH * 0.60, true, false);
+        await sleep(410);
+        if (token !== roundToken) return;
+        sea.shake = 1;
+        sea.flash = 0.8;
+        sea.flashCol = '255,90,80';
+        SFX.wood();
+        playerShip.classList.add('hit');
+        showClashBanner('💀 침몰!', 'lose');
+        await sleep(130);
+        if (token !== roundToken) return;
+        playerShip.classList.add('sunk');
+        sea.playerSinkT = 1;
+        await sleep(260);
+    }
+}
+
+async function startRound() {
+    if (busy || inRound) return;
+    if (document.querySelector('.overlay.show')) return;
+    SFX.ensure();
+    if (bet < 100) bet = 100;
+    if (bet > balance) {
+        SFX.bad();
+        if (balance < 100) showRelief();
+        else setStatus('보유 칩이 부족합니다 — 베팅을 낮춰주세요', false);
+        return;
+    }
+    const stake = bet;
+    roundStake = stake;
+    stage = 0; hits = 0; fair100 = 100; net100 = 0;
+    inRound = true;
+    balance -= stake;
+    saveBalance();
+    renderBalance(true);
+    stats.rounds++;
+    stats.net -= stake;
+    renderStats();
+    SFX.bet();
+    SFX.start();
+    playerShip.classList.remove('hit', 'sunk', 'fire');
+    enemyShip.classList.remove('hit', 'sunk', 'fire');
+    sea.enemySinkT = 0;
+    sea.playerSinkT = 0;
+    sea.muzzle = 0.16;
+    setEnemy(0, true);
+    payTag.textContent = '0';
+    updateControls();
+    const st = PIRATE.STAGES[0];
+    setStatus('🔥 출항! ' + st.emoji + ' ' + st.name + ' 등장 — 조준할 부위를 고르세요 (1/6)', true);
+}
+
+async function fire(aimIdx) {
+    if (busy || !inRound) return;
+    if (document.querySelector('.overlay.show')) return;
+    if (aimIdx < 0 || aimIdx > 2) return;
+    SFX.ensure();
+    const token = ++roundToken;
+    busy = true;
+    lastAim = aimIdx;
+    updateControls();
+    const d = Math.min(stage, PIRATE.NSTAGES - 1);
+    const st = PIRATE.STAGES[d];
+    const p = st.p[aimIdx], g = st.g[aimIdx];
+    const hit = Math.random() < p;   /* 포격 판정 — RNG 1회 소비 */
+    setStatus('🔥 ' + st.emoji + ' ' + st.name + ' 포격 — ' + PIRATE.AIMS[aimIdx].emoji + ' ' + PIRATE.AIMS[aimIdx].name + ' 조준!', false);
+    await animateShot(hit, token);
+    if (token !== roundToken) return;
+
+    if (!hit) {
+        finishRound(0, 'defeat', 0, hits);
+        return;
+    }
+
+    hits++;
+    fair100 = PIRATE.gain100Of(fair100, g);
+    net100 = PIRATE.net100Of(fair100);
+    stage = d + 1;
+
+    if (stage >= PIRATE.NSTAGES) {
+        const payFlag = PIRATE.payoutFor(roundStake, net100);
+        finishRound(payFlag, 'flagship', net100, hits);
+        return;
+    }
+
+    setEnemy(stage, true);
+    sea.enemySinkT = 0;
+    const payNow = PIRATE.payoutFor(roundStake, net100);
+    const nextSt = PIRATE.STAGES[stage];
+    busy = false;
+
+    if (autoTarget > 0 && net100 >= Math.round(autoTarget * 100)) {
+        busy = true;
+        updateControls();
+        setStatus('🤖 자동 캐시아웃 ×' + autoTarget + ' 발동! (' + hits + '척 격침 · ×' + fmtMult(net100) + ' · +' + fmt(payNow) + ')', true);
+        setTimeout(() => {
+            if (token === roundToken && inRound) { busy = false; cashOut(); }
+        }, 420);
+        return;
+    }
+
+    updateControls();
+    setStatus('💥 명중! ' + hits + '척 격침 — 💰 캐시아웃 ×' + fmtMult(net100) + ' (+' + fmt(payNow) + ') 또는 ' + nextSt.emoji + ' ' + nextSt.name + ' 포격', true);
+    showFloat('💥 HIT', hits + '척 격침 · ×' + fmtMult(net100));
+}
+
+async function cashOut() {
+    if (!inRound || busy || hits < 1) return;
+    if (document.querySelector('.overlay.show')) return;
+    SFX.ensure();
+    busy = true;
+    const token = ++roundToken;
+    const pay = PIRATE.payoutFor(roundStake, net100);
+    updateControls();
+    setStatus('💰 캐시아웃 — ' + hits + '척 격침 ×' + fmtMult(net100) + ' (+' + fmt(pay) + ')', true);
+    SFX.cashout();
+    sea.flash = 0.5; sea.flashCol = '255,215,120';
+    await sleep(380);
+    if (token !== roundToken) return;
+    finishRound(pay, 'cashout', net100, hits);
+}
+
+/* ---------------- Pay table ---------------- */
+function buildPayInfo() {
+    payGrid.innerHTML = '';
+    PIRATE.STAGES.forEach((st, d) => {
+        const card = document.createElement('div');
+        card.className = 'pay-card';
+        card.dataset.stage = String(d);
+        const head = document.createElement('div');
+        head.className = 'pc-head';
+        const em = document.createElement('span'); em.className = 'pc-emoji'; em.textContent = st.emoji;
+        const nm = document.createElement('span'); nm.className = 'pc-name'; nm.textContent = st.name;
+        const rk = document.createElement('span'); rk.className = 'pc-rank'; rk.textContent = st.round + ' · ' + st.en;
+        head.appendChild(em); head.appendChild(nm); head.appendChild(rk);
+        card.appendChild(head);
+        const row = document.createElement('div');
+        row.className = 'pc-aims';
+        for (let s = 0; s < 3; s++) {
+            const cell = document.createElement('div');
+            cell.className = 'pc-aim';
+            const pct = st.p[s] * 100;
+            const pTxt = (Math.round(pct) === pct ? pct.toFixed(0) : pct.toFixed(1)) + '%';
+            cell.innerHTML = PIRATE.AIMS[s].emoji + ' ' + PIRATE.AIMS[s].name + ' <b>' + pTxt + ' · ×' + (st.g[s] / 100).toFixed(2) + '</b>';
+            row.appendChild(cell);
+        }
+        card.appendChild(row);
+        payGrid.appendChild(card);
+    });
+    payNote.innerHTML =
+        '캐시아웃 배수 = <b>0.96 × 지금까지의 조준 배율 누적 곱</b> (해상 보물 배분 4% · 소수 둘째 자리 반올림). 모든 조준은 <b>명중률 × 배율 = 1</b> 인 공정 배율이라 어느 조준으로 어느 함선에서 멈추든(자동 캐시아웃 포함) 이론 <b>RTP 95.84% ~ 96.25%</b> — 최적 전략 상한도 <b>96.25%</b>, 100% 초과 착취 구간 0. ' +
+        '예: 🛳️ 선체만 1척 명중 → <b>×1.20</b> · 🛳️ 선체 6척 황금 기함 격침 → <b>×192.00</b> · ⛵ 돛대 6척 → <b>×1,228.80</b> · 💣 화약고 6척 → <b>×7,680.00</b>. ' +
+        '<b>🔥 BIG WIN 15x</b> · <b>💥 MEGA WIN 50x</b> · <b>👑 JACKPOT 200x</b> (황금 기함 격침 시 자동 정산).';
+    const rt = $('rulesTable');
+    if (rt) {
+        let html = '<table class="rules-table"><tr><th>함선</th><th>이름</th><th>🛳️ 선체</th><th>⛵ 돛대</th><th>💣 화약고</th></tr>';
+        PIRATE.STAGES.forEach(st => {
+            html += '<tr><td>' + st.round + '</td><td>' + st.emoji + ' ' + st.name + '</td>';
+            for (let s = 0; s < 3; s++) {
+                const pct = st.p[s] * 100;
+                const pTxt = (Math.round(pct) === pct ? pct.toFixed(0) : pct.toFixed(1)) + '%';
+                html += '<td class="g">' + pTxt + ' / ×' + (st.g[s] / 100).toFixed(2) + '</td>';
+            }
+            html += '</tr>';
+        });
+        html += '</table>';
+        rt.innerHTML = html;
+    }
+}
+
+/* ---------------- Bet controls ---------------- */
+function clampBet(v) {
+    v = Math.floor(v);
+    if (!isFinite(v) || v < 100) v = 100;
+    if (v > Math.max(100, Math.floor(balance))) v = Math.max(100, Math.floor(balance));
+    return v;
+}
+function setBet(v) {
+    if (inRound || busy) return;
+    bet = clampBet(v);
+    try { localStorage.setItem(STORE_BET, String(bet)); } catch (e) {}
+    renderBet();
+    renderControls();
+    SFX.click();
+}
+document.querySelectorAll('.preset').forEach(btn => {
+    btn.addEventListener('click', () => { SFX.ensure(); setBet(parseInt(btn.dataset.bet, 10)); });
+});
+document.querySelectorAll('.adjust').forEach(btn => {
+    btn.addEventListener('click', () => {
+        SFX.ensure();
+        if (inRound || busy) return;
+        const adj = btn.dataset.adj;
+        if (adj === 'half') setBet(Math.max(100, Math.floor(bet / 2)));
+        else if (adj === 'double') setBet(bet * 2);
+        else if (adj === 'max') {
+            const presets = [100, 500, 1000, 5000, 10000];
+            let pick = 100;
+            presets.forEach(p => { if (p <= balance) pick = p; });
+            setBet(pick);
+        } else if (adj === 'allin') {
+            setBet(balance);
+        }
+    });
+});
+document.querySelectorAll('.auto-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+        SFX.ensure();
+        autoTarget = parseFloat(btn.dataset.auto) || 0;
+        document.querySelectorAll('.auto-opt').forEach(b => b.classList.toggle('on', b === btn));
+        SFX.click();
+        setStatus(autoTarget > 0 ? ('🤖 자동 캐시아웃 목표 ×' + autoTarget + ' 설정') : '🤖 자동 캐시아웃 OFF', autoTarget > 0);
+        if (autoTarget > 0 && inRound && !busy && hits >= 1) {
+            if (net100 >= Math.round(autoTarget * 100)) cashOut();
+        }
+    });
+});
+
+/* ---------------- Wiring ---------------- */
+fireBtn.addEventListener('click', () => { SFX.ensure(); startRound(); });
+cashBtn.addEventListener('click', () => { SFX.ensure(); cashOut(); });
+aimBtns.forEach(btn => {
+    btn.addEventListener('click', () => { SFX.ensure(); fire(parseInt(btn.dataset.aim, 10)); });
+});
+soundBtn.addEventListener('click', () => {
+    const m = SFX.toggle();
+    soundBtn.textContent = m ? '🔇' : '🔊';
+});
+$('rulesBtn').addEventListener('click', () => { SFX.ensure(); $('rulesOverlay').classList.add('show'); });
+$('rulesClose').addEventListener('click', () => $('rulesOverlay').classList.remove('show'));
+$('freeBtn').addEventListener('click', () => openAd());
+$('adSkipBtn').addEventListener('click', () => skipAd());
+$('reliefBtn').addEventListener('click', () => claimRelief());
+$('reliefAdBtn').addEventListener('click', () => {
+    $('reliefOverlay').classList.remove('show');
+    openAd();
+});
+['adOverlay', 'reliefOverlay', 'rulesOverlay'].forEach(id => {
+    const ov = $(id);
+    ov.addEventListener('click', e => {
+        if (e.target === ov && id !== 'adOverlay') ov.classList.remove('show');
+    });
+});
+
+document.addEventListener('keydown', e => {
+    const modalOpen = !!document.querySelector('.overlay.show');
+    if (e.code === 'Escape') {
+        ['rulesOverlay', 'reliefOverlay'].forEach(id => $(id).classList.remove('show'));
+        return;
+    }
+    if (modalOpen) return;
+    if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        if (e.repeat) return;
+        SFX.ensure();
+        if (!inRound) startRound();
+        else if (!busy) fire(lastAim);
+    } else if (e.code === 'KeyC') {
+        if (e.repeat) return;
+        SFX.ensure();
+        cashOut();
+    } else if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') {
+        if (e.repeat) return;
+        SFX.ensure();
+        fire(parseInt(e.code.slice(-1), 10) - 1);
+    }
+});
+
+/* ---------------- Wallet sync ---------------- */
+Wallet.subscribe(function (shared) {
+    if (busy || inRound) return;
+    if (shared === balance) return;
+    balance = shared;
+    renderBalance();
+    renderBet();
+    renderControls();
+});
+
+/* ---------------- Init ---------------- */
+buildPayInfo();
+sizeSea();
+requestAnimationFrame(drawSea);
+
+balance = loadBalance();
+const savedBet = parseInt(localStorage.getItem(STORE_BET) || '', 10);
+if (isFinite(savedBet) && savedBet >= 100) bet = savedBet;
+if (bet > balance && balance >= 100) bet = clampBet(balance);
+loadStats();
+renderBalance();
+renderBet();
+renderStats();
+renderHistoryTape();
+setEnemy(0, false);
+updateControls();
+if (SFX.muted) soundBtn.textContent = '🔇';
+if (balance < 100) showRelief();
+</script>
+</body>
+</html>
