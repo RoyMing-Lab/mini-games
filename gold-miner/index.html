@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>⛏️ 골드 마이너 잭팟 — Gold Miner Jackpot</title>
+<style>
+    :root {
+        --bg0: #050403;
+        --bg1: #14100a;
+        --panel: #17120c;
+        --panel2: #241b11;
+        --line: #3a2c1a;
+        --line2: #5c4526;
+        --gold: #d9a441;
+        --gold2: #ffd67a;
+        --gold3: #8f6a22;
+        --amber: #ff9f2e;
+        --ember: #ff6a2a;
+        --rust: #b4532a;
+        --steel: #8a97a5;
+        --gem: #3be8c8;
+        --gem2: #7ff8e3;
+        --text: #f3ead6;
+        --sub: #9a8c76;
+        --green: #58e08a;
+        --red: #ff5a4a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body { max-width: 100%; overflow-x: hidden; }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", Roboto, sans-serif;
+        background:
+            radial-gradient(ellipse at 50% -10%, rgba(255, 159, 46, 0.13), transparent 55%),
+            radial-gradient(ellipse at 100% 110%, rgba(59, 232, 200, 0.10), transparent 50%),
+            linear-gradient(180deg, var(--bg1) 0%, var(--bg0) 100%);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        padding: 10px 8px 26px;
+    }
+
+    .container { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* ---------- Header ---------- */
+    .header {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        padding: 10px 12px;
+        background: linear-gradient(180deg, rgba(255, 159, 46, 0.12), rgba(23, 18, 12, 0.92));
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 214, 122, 0.08);
+    }
+    .h-left, .h-right { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+    .h-title { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+    .h-title b { font-size: 0.84rem; color: var(--gold2); letter-spacing: -0.2px; white-space: nowrap; }
+    .h-title small { font-size: 0.54rem; color: var(--sub); letter-spacing: 0.3px; white-space: nowrap; }
+    .lobby-btn {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 7px 10px; border-radius: 10px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--line);
+        color: var(--text); text-decoration: none; font-size: 0.72rem; font-weight: 700;
+        white-space: nowrap;
+    }
+    .lobby-btn:hover { border-color: var(--gold); color: var(--gold2); }
+    .icon-btn {
+        width: 32px; height: 32px; border-radius: 10px; cursor: pointer;
+        background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line);
+        color: var(--text); font-size: 0.9rem; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .wallet {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 6px 10px; border-radius: 10px;
+        background: linear-gradient(180deg, rgba(217, 164, 65, 0.18), rgba(217, 164, 65, 0.05));
+        border: 1px solid rgba(217, 164, 65, 0.5);
+        font-weight: 800; font-size: 0.82rem; color: var(--gold2); white-space: nowrap;
+        transition: transform 0.15s ease;
+    }
+    .wallet.pop { animation: pop 0.28s ease; }
+    @keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+    /* ---------- Sub bar ---------- */
+    .subbar { display: flex; gap: 8px; }
+    .free-btn, .toggle-btn {
+        flex: 1; padding: 9px 8px; border-radius: 12px; cursor: pointer;
+        font-size: 0.72rem; font-weight: 800; color: var(--text);
+        border: 1px solid var(--line2); background: rgba(36, 27, 17, 0.7);
+        transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .free-btn { border-color: rgba(217, 164, 65, 0.55); color: var(--gold2); background: linear-gradient(180deg, rgba(217, 164, 65, 0.14), rgba(36, 27, 17, 0.7)); }
+    .free-btn:active, .toggle-btn:active { transform: scale(0.97); }
+
+    /* ---------- HUD ---------- */
+    .hud { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 8px; }
+    .hud-card {
+        display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center;
+        padding: 8px 4px; border-radius: 14px; text-align: center;
+        background: linear-gradient(180deg, rgba(36, 27, 17, 0.85), rgba(23, 18, 12, 0.9));
+        border: 1px solid var(--line);
+        min-height: 66px; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hud-card small { font-size: 0.54rem; color: var(--sub); letter-spacing: 0.2px; white-space: nowrap; }
+    .hud-card b { font-size: 0.95rem; color: var(--text); line-height: 1.15; white-space: nowrap; }
+    .hud-card span { font-size: 0.53rem; color: var(--sub); line-height: 1.25; white-space: nowrap; }
+    .hud-card.cash b { color: var(--gold2); }
+    .hud-card.cash.hot { border-color: rgba(217, 164, 65, 0.8); box-shadow: 0 0 14px rgba(217, 164, 65, 0.32); }
+    .hud-card.cash.jack { border-color: var(--gold); box-shadow: 0 0 20px rgba(255, 214, 122, 0.55); animation: jackPulse 0.9s infinite alternate; }
+    @keyframes jackPulse { from { box-shadow: 0 0 10px rgba(255, 214, 122, 0.35); } to { box-shadow: 0 0 24px rgba(255, 214, 122, 0.8); } }
+    .hud-card.hits b { color: var(--gem); }
+
+    /* ---------- Ladder ---------- */
+    .ladder { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+    .lad {
+        display: flex; flex-direction: column; align-items: center; gap: 1px;
+        padding: 4px 1px; border-radius: 9px;
+        background: rgba(23, 18, 12, 0.8); border: 1px solid var(--line);
+        opacity: 0.5; transition: all 0.15s ease;
+    }
+    .lad b { font-size: 0.86rem; line-height: 1.05; }
+    .lad span { font-size: 0.44rem; color: var(--sub); white-space: nowrap; }
+    .lad.cur { opacity: 1; border-color: var(--amber); box-shadow: 0 0 10px rgba(255, 159, 46, 0.4); }
+    .lad.cur span { color: #ffd9a8; }
+    .lad.done { opacity: 1; border-color: rgba(217, 164, 65, 0.75); background: rgba(217, 164, 65, 0.16); }
+    .lad.done span { color: var(--gold2); }
+
+    /* ---------- Mine stage ---------- */
+    .stage-wrap {
+        position: relative; height: 300px; width: 100%;
+        border-radius: 16px; overflow: hidden;
+        border: 1px solid var(--line2);
+        background: #0a0705;
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), inset 0 0 30px rgba(0, 0, 0, 0.4);
+    }
+    #mine { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+    .clash-banner {
+        position: absolute; left: 0; right: 0; top: 7%; text-align: center;
+        font-size: 1.65rem; font-weight: 900; letter-spacing: 1px;
+        opacity: 0; pointer-events: none; z-index: 4;
+    }
+    .clash-banner.win { color: #fff; text-shadow: 0 0 14px var(--amber), 0 0 30px var(--amber), 0 3px 0 #5e3a08; }
+    .clash-banner.lose { color: #fff; text-shadow: 0 0 14px var(--ember), 0 0 28px #c8201a, 0 3px 0 #5a0a10; }
+    .clash-banner.show { animation: clashPop 0.9s ease-out; }
+    @keyframes clashPop {
+        0% { opacity: 0; transform: scale(0.4) rotate(-7deg); }
+        18% { opacity: 1; transform: scale(1.16) rotate(2deg); }
+        45% { transform: scale(1) rotate(0); }
+        80% { opacity: 1; }
+        100% { opacity: 0; transform: scale(1.05); }
+    }
+
+    .float-win {
+        position: absolute; left: 0; right: 0; top: 32%; text-align: center;
+        font-size: 1.4rem; font-weight: 900; color: var(--gold2);
+        text-shadow: 0 0 12px rgba(255, 214, 122, 0.85), 0 2px 0 rgba(0, 0, 0, 0.6);
+        opacity: 0; pointer-events: none; z-index: 4;
+    }
+    .float-win small { display: block; font-size: 0.7rem; color: #ffe7c0; font-weight: 700; margin-top: 2px; text-shadow: none; }
+    .float-win.show { animation: floatUp 1.25s ease-out; }
+    @keyframes floatUp {
+        0% { opacity: 0; transform: translateY(14px) scale(0.8); }
+        20% { opacity: 1; transform: translateY(0) scale(1.07); }
+        70% { opacity: 1; transform: translateY(-8px) scale(1); }
+        100% { opacity: 0; transform: translateY(-24px) scale(0.98); }
+    }
+
+    /* ---------- Status ---------- */
+    .status-row { display: flex; align-items: center; gap: 8px; }
+    .status-text {
+        flex: 1; min-width: 0; font-size: 0.68rem; line-height: 1.4; color: var(--sub);
+        background: rgba(23, 18, 12, 0.75); border: 1px solid var(--line);
+        border-radius: 12px; padding: 8px 10px; min-height: 40px;
+        display: flex; align-items: center;
+    }
+    .status-text.gold { color: var(--gold2); border-color: rgba(217, 164, 65, 0.5); }
+    .paytag {
+        flex: 0 0 auto; min-width: 68px; text-align: center;
+        padding: 8px 10px; border-radius: 12px;
+        background: rgba(23, 18, 12, 0.85); border: 1px solid var(--line);
+        font-size: 0.92rem; font-weight: 900; color: var(--gold2);
+    }
+    .paytag.flash { animation: payFlash 0.6s ease; }
+    @keyframes payFlash { 0% { transform: scale(1); box-shadow: 0 0 0 rgba(255, 214, 122, 0); } 35% { transform: scale(1.12); box-shadow: 0 0 18px rgba(255, 214, 122, 0.7); } 100% { transform: scale(1); } }
+
+    /* ---------- Auto cashout ---------- */
+    .auto-bar {
+        display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+        padding: 7px 8px; border-radius: 12px;
+        background: rgba(23, 18, 12, 0.75); border: 1px solid var(--line);
+    }
+    .auto-label { font-size: 0.62rem; font-weight: 800; color: var(--sub); margin-right: 2px; white-space: nowrap; }
+    .auto-opt {
+        flex: 1 0 auto; min-width: 34px; padding: 5px 4px; border-radius: 8px; cursor: pointer;
+        font-size: 0.6rem; font-weight: 800; color: var(--sub);
+        background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+        transition: all 0.12s ease;
+    }
+    .auto-opt.on { color: #201600; background: linear-gradient(180deg, var(--gold2), var(--gold)); border-color: var(--gold); box-shadow: 0 0 10px rgba(217, 164, 65, 0.45); }
+
+    /* ---------- Actions ---------- */
+    .actions { display: grid; grid-template-columns: 1fr 1.05fr; gap: 8px; }
+    .mine-btn, .cash-btn {
+        padding: 14px 8px; border-radius: 15px; border: none; cursor: pointer;
+        font-size: 0.86rem; font-weight: 900; letter-spacing: -0.2px;
+        transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.2s ease;
+        white-space: nowrap;
+    }
+    .mine-btn {
+        color: #fff2e6;
+        background: linear-gradient(180deg, #ff9a3c 0%, #d2571f 55%, #7a2a10 100%);
+        box-shadow: 0 5px 0 #5e1c0c, 0 8px 18px rgba(210, 87, 31, 0.35);
+    }
+    .cash-btn {
+        color: #2a1a00;
+        background: linear-gradient(180deg, var(--gold2) 0%, var(--gold) 50%, #a97d20 100%);
+        box-shadow: 0 5px 0 #7a5210, 0 8px 18px rgba(217, 164, 65, 0.25);
+    }
+    .cash-btn.ready { animation: readyGlow 0.9s infinite alternate; }
+    @keyframes readyGlow { from { box-shadow: 0 5px 0 #7a5210, 0 0 10px rgba(217, 164, 65, 0.35); } to { box-shadow: 0 5px 0 #7a5210, 0 0 24px rgba(255, 214, 122, 0.8); } }
+    .mine-btn:active:not(:disabled), .cash-btn:active:not(:disabled) { transform: translateY(2px); }
+    .mine-btn:disabled, .cash-btn:disabled { filter: grayscale(0.7) brightness(0.62); cursor: not-allowed; box-shadow: none; animation: none; }
+
+    /* ---------- Vein deck ---------- */
+    .veins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .vein-btn {
+        display: flex; flex-direction: column; align-items: center; gap: 1px;
+        padding: 8px 3px 7px; border-radius: 13px; cursor: pointer;
+        background: linear-gradient(180deg, rgba(36, 27, 17, 0.92), rgba(23, 18, 12, 0.96));
+        border: 1px solid var(--line2); color: var(--text);
+        transition: transform 0.08s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .vein-btn .vi-emoji { font-size: 1.15rem; line-height: 1.1; }
+    .vein-btn .vi-name { font-size: 0.72rem; font-weight: 900; }
+    .vein-btn .vi-tag { font-size: 0.5rem; color: var(--sub); }
+    .vein-btn .vi-prob { font-size: 0.62rem; font-weight: 800; color: var(--gold2); white-space: nowrap; }
+    .vein-btn .vi-next { font-size: 0.58rem; color: var(--sub); white-space: nowrap; }
+    .vein-btn:not(:disabled):hover { border-color: var(--gold); }
+    .vein-btn:not(:disabled):active { transform: scale(0.97); }
+    .vein-btn:disabled { filter: grayscale(0.6) brightness(0.62); cursor: not-allowed; }
+    .vein-btn.active { border-color: var(--gold); box-shadow: 0 0 12px rgba(217, 164, 65, 0.4); }
+    .vein-btn[data-vein="2"].active { border-color: var(--gem); box-shadow: 0 0 12px rgba(59, 232, 200, 0.4); }
+    .vein-btn[data-vein="2"] .vi-prob { color: var(--gem2); }
+
+    /* ---------- Bet panel ---------- */
+    .bet-panel {
+        display: flex; flex-direction: column; gap: 6px;
+        padding: 8px 10px; border-radius: 14px;
+        background: rgba(23, 18, 12, 0.75); border: 1px solid var(--line);
+    }
+    .bet-row { display: flex; align-items: center; gap: 5px; }
+    .bet-label { font-size: 0.62rem; color: var(--sub); font-weight: 700; }
+    #betText { font-size: 0.86rem; font-weight: 900; color: var(--gold2); margin-right: auto; padding-left: 2px; }
+    .adjust {
+        padding: 6px 8px; border-radius: 8px; cursor: pointer;
+        font-size: 0.62rem; font-weight: 800; color: var(--text);
+        background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line);
+    }
+    .adjust:active { transform: scale(0.95); }
+    .preset-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .preset {
+        padding: 8px 4px; border-radius: 9px; cursor: pointer;
+        font-size: 0.68rem; font-weight: 800; color: var(--sub);
+        background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+        transition: all 0.12s ease;
+    }
+    .preset.active { color: #201600; background: linear-gradient(180deg, var(--gold2), var(--gold)); border-color: var(--gold); }
+
+    /* ---------- Stats ---------- */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .stat {
+        display: flex; flex-direction: column; gap: 2px; align-items: center;
+        padding: 7px 3px; border-radius: 11px; text-align: center;
+        background: rgba(23, 18, 12, 0.78); border: 1px solid var(--line);
+    }
+    .stat-label { font-size: 0.52rem; color: var(--sub); white-space: nowrap; }
+    .stat-val { font-size: 0.76rem; font-weight: 800; color: var(--text); white-space: nowrap; }
+    .stat-val.gold { color: var(--gold2); }
+    .stat-val.up { color: var(--green); }
+    .stat-val.down { color: var(--red); }
+
+    /* ---------- History ---------- */
+    .history-wrap { padding: 8px 10px; border-radius: 14px; background: rgba(23, 18, 12, 0.65); border: 1px solid var(--line); }
+    .history-title { font-size: 0.58rem; color: var(--sub); font-weight: 800; margin-bottom: 5px; }
+    .history-tape { display: flex; flex-wrap: wrap; gap: 4px; min-height: 24px; }
+    .hist {
+        padding: 4px 7px; border-radius: 8px; font-size: 0.6rem; font-weight: 800;
+        background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); color: var(--sub);
+        white-space: nowrap;
+    }
+    .hist.w { color: var(--gold2); border-color: rgba(217, 164, 65, 0.5); background: rgba(217, 164, 65, 0.08); }
+    .hist.big { color: var(--gold2); border-color: rgba(255, 214, 122, 0.7); background: rgba(217, 164, 65, 0.16); }
+    .hist.jackpot { color: #fff; border-color: var(--gold); background: linear-gradient(90deg, rgba(217, 164, 65, 0.5), rgba(59, 232, 200, 0.32)); box-shadow: 0 0 10px rgba(255, 214, 122, 0.5); }
+    .hist.bust { color: var(--red); border-color: rgba(255, 90, 74, 0.55); background: rgba(255, 90, 74, 0.12); }
+
+    /* ---------- Pay table ---------- */
+    .pay-section { padding: 10px 10px 12px; border-radius: 14px; background: rgba(23, 18, 12, 0.65); border: 1px solid var(--line); }
+    .pay-title { font-size: 0.72rem; font-weight: 800; color: var(--gold2); margin-bottom: 7px; }
+    .pay-grid { display: flex; flex-direction: column; gap: 5px; }
+    .pay-card {
+        display: flex; flex-direction: column; gap: 3px;
+        padding: 6px 8px; border-radius: 10px;
+        background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(58, 44, 26, 0.8);
+    }
+    .pc-head { display: flex; align-items: center; gap: 6px; font-size: 0.64rem; }
+    .pc-head .pc-emoji { font-size: 1rem; line-height: 1; }
+    .pc-name { font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pc-rank { margin-left: auto; font-size: 0.52rem; color: var(--sub); white-space: nowrap; }
+    .pc-veins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+    .pc-vein {
+        padding: 3px 2px; border-radius: 7px; text-align: center; line-height: 1.35;
+        background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(58, 44, 26, 0.6);
+        font-size: 0.52rem; color: var(--sub);
+    }
+    .pc-vein b { display: block; color: var(--gold2); font-size: 0.58rem; white-space: nowrap; }
+    .pay-note { margin-top: 8px; font-size: 0.6rem; color: var(--sub); line-height: 1.55; }
+    .pay-note b { color: var(--gold2); }
+
+    .footer-note { text-align: center; font-size: 0.54rem; color: #5c5142; padding: 4px 0 2px; }
+
+    /* ---------- Overlays ---------- */
+    #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 90; }
+    #screenFlash { position: fixed; inset: 0; pointer-events: none; z-index: 85; opacity: 0; background: radial-gradient(circle at 50% 45%, rgba(255, 233, 166, 0.85), rgba(255, 233, 166, 0) 70%); }
+    #screenFlash.on { animation: flash 0.5s ease-out; }
+    @keyframes flash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+
+    .win-overlay {
+        position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        pointer-events: none; z-index: 80; opacity: 0; transform: scale(0.85);
+        transition: opacity 0.2s ease, transform 0.2s ease; text-align: center; padding: 20px;
+        background: radial-gradient(circle at 50% 50%, rgba(5, 4, 3, 0.74), rgba(5, 4, 3, 0) 70%);
+    }
+    .win-overlay.show { opacity: 1; transform: scale(1); }
+    .wo-title { font-size: 2.1rem; font-weight: 900; letter-spacing: 1px; color: var(--gold2); text-shadow: 0 0 18px rgba(255, 214, 122, 0.9), 0 3px 0 rgba(0, 0, 0, 0.6); }
+    .wo-amount { font-size: 2.4rem; font-weight: 900; color: #fff; text-shadow: 0 0 18px rgba(255, 159, 46, 0.85); margin-top: 4px; }
+    .wo-mult { font-size: 0.9rem; font-weight: 800; color: #ffe7c0; margin-top: 4px; }
+
+    .overlay {
+        position: fixed; inset: 0; background: rgba(3, 2, 1, 0.87);
+        display: none; align-items: center; justify-content: center; z-index: 100; padding: 18px;
+    }
+    .overlay.show { display: flex; }
+    .modal {
+        width: 100%; max-width: 400px; max-height: 84vh; overflow-y: auto;
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        border: 1px solid var(--line2); border-radius: 18px; padding: 18px 16px 14px;
+        text-align: center; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+    }
+    .modal h3 { font-size: 0.98rem; color: var(--gold2); margin-bottom: 8px; }
+    .modal p { font-size: 0.7rem; color: var(--sub); line-height: 1.55; margin-bottom: 8px; }
+    .modal ul { font-size: 0.66rem; color: var(--text); line-height: 1.62; text-align: left; padding-left: 14px; display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .modal ul b { color: var(--gold2); }
+    .modal ul li::marker { color: var(--amber); }
+    .ad-track { height: 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin: 10px 0 8px; }
+    .ad-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--amber), var(--gold2)); transition: width 0.1s linear; }
+    #adTime { font-size: 0.66rem; color: var(--sub); margin-bottom: 10px; }
+    .modal-btn {
+        width: 100%; padding: 12px; border-radius: 12px; border: none; cursor: pointer;
+        font-size: 0.8rem; font-weight: 900; color: #2a1a00;
+        background: linear-gradient(180deg, var(--gold2), var(--gold));
+        margin-top: 4px;
+    }
+    .modal-btn.ghost { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line2); color: var(--sub); margin-top: 8px; }
+    .rules-table { width: 100%; border-collapse: collapse; font-size: 0.56rem; margin: 6px 0 10px; text-align: left; }
+    .rules-table th, .rules-table td { padding: 3px 3px; border-bottom: 1px solid rgba(58, 44, 26, 0.6); white-space: nowrap; }
+    .rules-table th { color: var(--sub); font-weight: 700; }
+    .rules-table td.g { color: var(--gold2); font-weight: 800; }
+
+    @media (max-width: 420px) {
+        body { padding: 8px 6px 22px; }
+        .container { gap: 8px; }
+        .stage-wrap { height: 272px; }
+        .h-title b { font-size: 0.76rem; }
+        .h-title small { display: none; }
+        .hud-card b { font-size: 0.86rem; }
+        .mine-btn, .cash-btn { font-size: 0.78rem; padding: 13px 4px; }
+        .stat-val { font-size: 0.68rem; }
+        .stat-label { font-size: 0.48rem; }
+        .auto-label { width: 100%; }
+        .clash-banner { font-size: 1.45rem; }
+        .float-win { top: 30%; }
+    }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="screenFlash"></div>
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="h-left">
+            <a class="lobby-btn" href="../index.html">🏠 로비</a>
+            <div class="h-title"><b>⛏️ 골드 마이너 잭팟</b><small>GOLD MINER JACKPOT</small></div>
+        </div>
+        <div class="h-right">
+            <button class="icon-btn" id="soundBtn" title="사운드">🔊</button>
+            <div class="wallet"><span>🪙</span><span id="balanceText">10,000</span></div>
+        </div>
+    </div>
+
+    <!-- Sub bar -->
+    <div class="subbar">
+        <button class="free-btn" id="freeBtn">📺 무료 칩 +5,000</button>
+        <button class="toggle-btn" id="rulesBtn">❔ 배당표·규칙</button>
+    </div>
+
+    <!-- HUD -->
+    <div class="hud">
+        <div class="hud-card">
+            <small>⛏️ 현재 갱도</small>
+            <b id="hudLayer">🪨 표토 갱도</b>
+            <span id="hudLayerSub">1/6 · TOPSOIL (대기)</span>
+        </div>
+        <div class="hud-card cash" id="cashBadge">
+            <small>💰 채굴 중단</small>
+            <b id="hudMult">×—</b>
+            <span id="hudMultSub">첫 채굴 후 가능</span>
+        </div>
+        <div class="hud-card hits">
+            <small>⛏️ 돌파</small>
+            <b id="hudHits">0층</b>
+            <span id="hudHitsSub">최고 0층</span>
+        </div>
+    </div>
+
+    <!-- Ladder -->
+    <div class="ladder" id="ladder"></div>
+
+    <!-- Mine stage -->
+    <div class="stage-wrap" id="stageWrap" data-depth="0" data-hits="0" data-phase="ready">
+        <canvas id="mine"></canvas>
+        <div class="clash-banner" id="clashBanner">⛏️ 채굴!</div>
+        <div class="float-win" id="floatWin"></div>
+    </div>
+
+    <!-- Status -->
+    <div class="status-row">
+        <div class="status-text" id="statusText">베팅을 고르고 ⛏️ 채굴 시작을 누르세요</div>
+        <div class="paytag" id="payTag">0</div>
+    </div>
+
+    <!-- Auto cashout -->
+    <div class="auto-bar" id="autoBar">
+        <span class="auto-label">🤖 자동 채굴 중단</span>
+        <button class="auto-opt on" data-auto="0">OFF</button>
+        <button class="auto-opt" data-auto="1.5">×1.5</button>
+        <button class="auto-opt" data-auto="2">×2</button>
+        <button class="auto-opt" data-auto="3">×3</button>
+        <button class="auto-opt" data-auto="5">×5</button>
+        <button class="auto-opt" data-auto="10">×10</button>
+        <button class="auto-opt" data-auto="20">×20</button>
+        <button class="auto-opt" data-auto="50">×50</button>
+        <button class="auto-opt" data-auto="100">×100</button>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+        <button class="mine-btn" id="mineBtn">⛏️ 채굴 시작 (500)</button>
+        <button class="cash-btn" id="cashBtn" disabled>💰 채굴 중단</button>
+    </div>
+
+    <!-- Vein deck -->
+    <div class="veins" id="veinRow">
+        <button class="vein-btn" data-vein="0" disabled>
+            <span class="vi-emoji">🪨</span>
+            <span class="vi-name">일반 맥</span>
+            <span class="vi-tag">안전</span>
+            <span class="vi-prob">성공 80%</span>
+            <span class="vi-next">→ ×1.20</span>
+        </button>
+        <button class="vein-btn" data-vein="1" disabled>
+            <span class="vi-emoji">🥇</span>
+            <span class="vi-name">황금 맥</span>
+            <span class="vi-tag">균형</span>
+            <span class="vi-prob">성공 62.5%</span>
+            <span class="vi-next">→ ×1.54</span>
+        </button>
+        <button class="vein-btn" data-vein="2" disabled>
+            <span class="vi-emoji">💎</span>
+            <span class="vi-name">다이아 맥</span>
+            <span class="vi-tag">모험</span>
+            <span class="vi-prob">성공 50%</span>
+            <span class="vi-next">→ ×1.92</span>
+        </button>
+    </div>
+
+    <!-- Bet panel -->
+    <div class="bet-panel">
+        <div class="bet-row">
+            <span class="bet-label">베팅</span>
+            <b id="betText">500</b>
+            <button class="adjust" data-adj="half">½</button>
+            <button class="adjust" data-adj="double">2X</button>
+            <button class="adjust" data-adj="max">MAX</button>
+            <button class="adjust" data-adj="allin">ALL IN</button>
+        </div>
+        <div class="preset-row">
+            <button class="preset" data-bet="100">100</button>
+            <button class="preset" data-bet="500">500</button>
+            <button class="preset" data-bet="1000">1K</button>
+            <button class="preset" data-bet="5000">5K</button>
+            <button class="preset" data-bet="10000">10K</button>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+        <div class="stat"><span class="stat-label">총 라운드</span><span class="stat-val" id="statRounds">0</span></div>
+        <div class="stat"><span class="stat-label">성공</span><span class="stat-val gold" id="statWins">0</span></div>
+        <div class="stat"><span class="stat-label">승률</span><span class="stat-val" id="statRate">0.0%</span></div>
+        <div class="stat"><span class="stat-label">순손익</span><span class="stat-val" id="statNet">0</span></div>
+        <div class="stat"><span class="stat-label">최고 배수</span><span class="stat-val gold" id="statMaxMult">0x</span></div>
+        <div class="stat"><span class="stat-label">최대 당첨</span><span class="stat-val gold" id="statMaxWin">0</span></div>
+        <div class="stat"><span class="stat-label">최고 층</span><span class="stat-val gold" id="statMaxDepth">0층</span></div>
+        <div class="stat"><span class="stat-label">낙반</span><span class="stat-val" id="statLosses">0</span></div>
+    </div>
+
+    <!-- History -->
+    <div class="history-wrap">
+        <div class="history-title">📜 최근 12라운드</div>
+        <div class="history-tape" id="historyTape"></div>
+    </div>
+
+    <!-- Pay table -->
+    <div class="pay-section">
+        <div class="pay-title">⛏️ 광산 갱도 6층 · 층별 3가지 맥 (성공률 · 세전 배율)</div>
+        <div class="pay-grid" id="payGrid"></div>
+        <div class="pay-note" id="payNote"></div>
+    </div>
+
+    <div class="footer-note">⛏️ Gold Miner Jackpot · 66th Mini Game · Powered by RoyMing-Lab</div>
+</div>
+
+<!-- Win overlay -->
+<div class="win-overlay" id="winOverlay">
+    <div class="wo-title" id="woTitle">BIG WIN</div>
+    <div class="wo-amount" id="woAmount">+0</div>
+    <div class="wo-mult" id="woMult">0.00x</div>
+</div>
+
+<!-- Ad modal -->
+<div class="overlay" id="adOverlay">
+    <div class="modal">
+        <h3>📺 보상형 광고 시청</h3>
+        <p>5초 후 <b style="color:var(--gold2)">+5,000칩</b>이 무료로 충전됩니다.<br>중간에 건너뛰면 지급되지 않아요.</p>
+        <div class="ad-track"><div class="ad-fill" id="adFill"></div></div>
+        <div id="adTime">5초 후 충전 완료...</div>
+        <button class="modal-btn ghost" id="adSkipBtn">건너뛰기 (미지급)</button>
+    </div>
+</div>
+
+<!-- Relief modal -->
+<div class="overlay" id="reliefOverlay">
+    <div class="modal">
+        <h3>🚨 긴급 구호금</h3>
+        <p>보유 칩이 100칩 미만이에요.<br>채굴을 이어갈 수 있도록 <b style="color:var(--gold2)">+2,000칩</b>을 드립니다.</p>
+        <button class="modal-btn" id="reliefBtn">구호금 받고 계속하기</button>
+        <button class="modal-btn ghost" id="reliefAdBtn">📺 광고 보고 +5,000 더 받기</button>
+    </div>
+</div>
+
+<!-- Rules modal -->
+<div class="overlay" id="rulesOverlay">
+    <div class="modal">
+        <h3>⛏️ 골드 마이너 잭팟 규칙</h3>
+        <ul>
+            <li><b>① 베팅 → ⛏️ 채굴 시작</b>: 크레인이 광산 갱도 6층(🪨 표토 갱도 → ⛰️ 혈암 갱도 → 💠 수정 갱도 → 🌋 용암 균열 → ⚙️ 미스릴 심부 → 👑 엘도라도 심장)을 차례로 굴착합니다.</li>
+            <li><b>② 매 층 3가지 맥</b>: <b>🪨 일반 맥(안전) · 🥇 황금 맥(균형) · 💎 다이아 맥(모험)</b> — 성공률 × 배율 = 1 인 공정 배율이라 맥 선택은 위험·보상 성향만 바꿉니다.</li>
+            <li><b>③ 채굴 성공하면 배수 상승</b>: 언제든 <b>💰 채굴 중단</b> 가능. <b>실패하면 💥 낙반·케이블 단선</b> — 베팅 몰수.</li>
+            <li><b>④ 엘도라도 심장(6층) 채굴</b>: 자동 정산 + 👑 엘도라도 심장 오버레이·컨페티.</li>
+            <li><b>⑤ 채굴 배수 = 0.96 × 누적 맥 배율</b> (광산 세금 4%, 소수 둘째 자리 반올림). 어느 맥으로 어느 층에서 멈추든 이론 <b>RTP 95.80~96.25%</b> — 최적 전략 상한 96.25%, 100% 초과 0.</li>
+            <li><b>⑥ BIG WIN 15x · MEGA WIN 50x · JACKPOT 200x</b>. 잔고 100칩 미만이면 구호금 +2,000칩.</li>
+        </ul>
+        <div id="rulesTable"></div>
+        <button class="modal-btn" id="rulesClose">닫기</button>
+    </div>
+</div>
+
+<script src="../shared/wallet.js"></script>
+<script>
+/* ===== CORE_START ===== */
+'use strict';
+
+var GOLDMINER = (function () {
+    var NSTAGES = 6;
+    var TAX_NUM = 96;      /* 광산 세금 4% → 0.96 */
+    var BIG_MULT = 15, MEGA_MULT = 50, JACKPOT_MULT = 200;
+
+    /* 광산 6층 · 맥 3종 (p = 채굴 성공률, g = 세전 배율×100). 모든 (p, g) 는 p × g = 1 (공정). */
+    var STAGES = [
+        { id: 1, name: '표토 갱도', short: '표토', en: 'TOPSOIL', emoji: '🪨', round: '1층', p: [0.80, 0.625, 0.50], g: [125, 160, 200] },
+        { id: 2, name: '혈암 갱도', short: '혈암', en: 'SHALE DRIFT', emoji: '⛰️', round: '2층', p: [0.625, 0.50, 0.40], g: [160, 200, 250] },
+        { id: 3, name: '수정 갱도', short: '수정', en: 'CRYSTAL VEIN', emoji: '💠', round: '3층', p: [0.50, 0.40, 0.25], g: [200, 250, 400] },
+        { id: 4, name: '용암 균열', short: '용암', en: 'MAGMA RIFT', emoji: '🌋', round: '4층', p: [0.40, 0.3125, 0.20], g: [250, 320, 500] },
+        { id: 5, name: '미스릴 심부', short: '미스릴', en: 'MYTHRIL DEEP', emoji: '⚙️', round: '5층', p: [0.25, 0.20, 0.125], g: [400, 500, 800] },
+        { id: 6, name: '엘도라도 심장', short: '엘도라도', en: 'ELDORADO HEART', emoji: '👑', round: '6층', p: [0.20, 0.125, 0.10], g: [500, 800, 1000] }
+    ];
+    var VEINS = [
+        { key: 'rock', name: '일반 맥', emoji: '🪨', tag: '안전' },
+        { key: 'gold', name: '황금 맥', emoji: '🥇', tag: '균형' },
+        { key: 'gem', name: '다이아 맥', emoji: '💎', tag: '모험' }
+    ];
+
+    /* fair100 = 세전 공정 배수 ×100 · net100 = 채굴 중단 배수 ×100 (0.96 곱해 소수 둘째 자리 반올림) */
+    function net100Of(fair100) { return Math.round(fair100 * TAX_NUM / 100); }
+    function gain100Of(fair100, gain100) { return Math.floor(fair100 * gain100 / 100); }
+    function payoutFor(stake, net100) { return Math.floor(stake * net100 / 100); }
+    function probOf(stage, vein) { return STAGES[stage].p[vein]; }
+    function gainOf(stage, vein) { return STAGES[stage].g[vein]; }
+
+    /* 채굴 판정 — Math.random 스트림 1회 소비 (교차검증/시뮬레이션용) */
+    function veinHit(stage, vein) { return Math.random() < STAGES[stage].p[vein]; }
+
+    /* 한 라운드 전체 진행 CORE.
+       policy(stage, hits, fair100, net100) -> {vein:0|1|2} | {cashout:true} | null(기본 0) */
+    function playRound(stake, policy) {
+        var fair100 = 100, net100 = 0, hits = 0;
+        for (var stage = 0; stage < NSTAGES; stage++) {
+            var act = policy(stage, hits, fair100, net100) || { vein: 0 };
+            if (act.cashout && hits > 0) {
+                return { kind: 'cashout', hits: hits, stage: stage, fair100: fair100, net100: net100, payout: payoutFor(stake, net100) };
+            }
+            var vein = act.vein || 0;
+            if (!veinHit(stage, vein)) {
+                return { kind: 'cavein', hits: hits, stage: stage, fair100: fair100, net100: 0, payout: 0, lostAt: stage, lostVein: vein };
+            }
+            hits++;
+            fair100 = gain100Of(fair100, STAGES[stage].g[vein]);
+            net100 = net100Of(fair100);
+        }
+        return { kind: 'eldorado', hits: NSTAGES, stage: NSTAGES, fair100: fair100, net100: net100, payout: payoutFor(stake, net100) };
+    }
+
+    return {
+        NSTAGES: NSTAGES, TAX_NUM: TAX_NUM, BIG_MULT: BIG_MULT, MEGA_MULT: MEGA_MULT, JACKPOT_MULT: JACKPOT_MULT,
+        STAGES: STAGES, VEINS: VEINS,
+        net100Of: net100Of, gain100Of: gain100Of, payoutFor: payoutFor,
+        probOf: probOf, gainOf: gainOf, veinHit: veinHit, playRound: playRound
+    };
+})();
+/* ===== CORE_END ===== */
+
+const $ = id => document.getElementById(id);
+const STORE_STATS = 'gmj_goldminer_stats_v1';
+const STORE_HISTORY = 'gmj_goldminer_history_v1';
+const STORE_BET = 'gmj_goldminer_bet_v1';
+const STORE_SOUND = 'gmj_goldminer_sound_v1';
+const HISTORY_MAX = 12;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+
+const balanceText = $('balanceText');
+const walletEl = document.querySelector('.wallet');
+const mineBtn = $('mineBtn');
+const cashBtn = $('cashBtn');
+const statusEl = $('statusText');
+const payTag = $('payTag');
+const floatWin = $('floatWin');
+const betText = $('betText');
+const historyTape = $('historyTape');
+const payGrid = $('payGrid');
+const payNote = $('payNote');
+const stageWrap = $('stageWrap');
+const soundBtn = $('soundBtn');
+const clashBanner = $('clashBanner');
+const veinBtns = Array.from(document.querySelectorAll('.vein-btn'));
+
+let balance = 10000;
+let bet = 500;
+let busy = false;
+let inRound = false;
+let depth = 0;           /* 현재 굴착할 층 인덱스 0..5 · 6 = 엘도라도 심장 돌파 */
+let hits = 0;            /* 이번 라운드 돌파 층 수 */
+let fair100 = 100;       /* 세전 공정 배수 ×100 */
+let net100 = 0;          /* 현재 채굴 중단 배수 ×100 */
+let roundStake = 0;
+let autoTarget = 0;      /* 0 = OFF, 그 외 배수 */
+let lastVein = 0;
+let roundToken = 0;
+let stats = { rounds: 0, wins: 0, net: 0, maxMult: 0, maxWin: 0, maxDepth: 0, losses: 0, eldorados: 0 };
+let history = [];
+
+/* ---------------- Sound (Web Audio) ---------------- */
+const SFX = (() => {
+    let ctx = null;
+    let muted = false;
+    try { muted = localStorage.getItem(STORE_SOUND) === '1'; } catch (e) {}
+
+    function ensure() {
+        if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try { ctx = new AC(); } catch (e) { return null; }
+        return ctx;
+    }
+    function tone(freq, dur, type, gain, when, slideTo) {
+        if (muted) return;
+        const c = ensure(); if (!c) return;
+        try {
+            const t0 = c.currentTime + (when || 0);
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, t0);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + dur);
+            const peak = gain === undefined ? 0.05 : gain;
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(peak, t0 + Math.min(0.02, dur * 0.3));
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(g); g.connect(c.destination);
+            osc.start(t0); osc.stop(t0 + dur + 0.03);
+        } catch (e) {}
+    }
+    function noise(dur, gain, when, freq, q) {
+        if (muted) return;
+        const c = ensure(); if (!c) return;
+        try {
+            const t0 = c.currentTime + (when || 0);
+            const len = Math.max(1, Math.floor(c.sampleRate * dur));
+            const buf = c.createBuffer(1, len, c.sampleRate);
+            const dd = buf.getChannelData(0);
+            let ns = 24681357;   /* 전용 LCG (Math.random 은 채굴 확률 전용) */
+            for (let i = 0; i < len; i++) {
+                ns = (Math.imul(ns, 1664525) + 1013904223) >>> 0;
+                dd[i] = ((ns / 4294967296) * 2 - 1) * (1 - i / len);
+            }
+            const src = c.createBufferSource(); src.buffer = buf;
+            const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq || 1800; bp.Q.value = q || 1;
+            const g = c.createGain(); g.gain.value = gain || 0.1;
+            src.connect(bp); bp.connect(g); g.connect(c.destination);
+            src.start(t0);
+        } catch (e) {}
+    }
+
+    return {
+        get muted() { return muted; },
+        ensure: ensure,
+        toggle() {
+            muted = !muted;
+            try { localStorage.setItem(STORE_SOUND, muted ? '1' : '0'); } catch (e) {}
+            if (!muted) { ensure(); tone(880, 0.08, 'sine', 0.05); }
+            return muted;
+        },
+        click() { tone(760, 0.045, 'square', 0.028); },
+        bet() { tone(1040, 0.05, 'triangle', 0.045); tone(780, 0.07, 'triangle', 0.04, 0.05); },
+        start() {
+            /* 크레인 가동 + 랜턴 차임 */
+            tone(220, 0.30, 'sawtooth', 0.045, 0.02, 160);
+            tone(330, 0.2, 'triangle', 0.04, 0.12);
+            noise(0.25, 0.06, 0.05, 300, 0.6);
+        },
+        drop() {
+            /* 케이블 하강 */
+            tone(520, 0.34, 'triangle', 0.035, 0, 210);
+            noise(0.24, 0.04, 0, 1400, 1.2);
+        },
+        drill() {
+            /* 드릴 굴착 */
+            noise(0.20, 0.10, 0, 480, 0.8);
+            tone(140, 0.16, 'square', 0.045, 0, 90);
+        },
+        crack() {
+            /* 암석 균열 */
+            noise(0.11, 0.13, 0, 950, 0.9);
+            tone(210, 0.09, 'square', 0.05, 0, 100);
+            noise(0.08, 0.09, 0.04, 2600, 1.2);
+        },
+        hitChime(v) {
+            if (v === 2) { tone(1047, 0.09, 'triangle', 0.055); tone(1568, 0.15, 'triangle', 0.055, 0.07); tone(2093, 0.18, 'sine', 0.045, 0.14); }
+            else if (v === 1) { tone(784, 0.09, 'triangle', 0.06); tone(1175, 0.16, 'triangle', 0.06, 0.08); }
+            else { tone(659, 0.09, 'triangle', 0.05); tone(880, 0.14, 'triangle', 0.05, 0.08); }
+        },
+        hoist() {
+            /* 보물 끌어올리기 */
+            [392, 523, 659].forEach((f, i) => tone(f, 0.12, 'triangle', 0.045, i * 0.06));
+            noise(0.18, 0.035, 0.02, 1800, 1);
+        },
+        snap() {
+            /* 케이블 단선 */
+            noise(0.06, 0.16, 0, 3200, 2.2);
+            tone(900, 0.22, 'sawtooth', 0.05, 0.01, 130);
+        },
+        caveIn() {
+            /* 낙반 */
+            noise(0.55, 0.14, 0, 200, 0.5);
+            tone(110, 0.5, 'sine', 0.09, 0, 42);
+            tone(70, 0.4, 'sawtooth', 0.05, 0.1, 38);
+        },
+        win() { tone(659, 0.09, 'triangle', 0.06); tone(880, 0.13, 'triangle', 0.06, 0.08); },
+        cashout() {
+            [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, 'triangle', 0.06, i * 0.08));
+            noise(0.25, 0.04, 0.05, 2500, 1);
+        },
+        bigWin() {
+            [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.18, 'triangle', 0.07, i * 0.09));
+            tone(1568, 0.5, 'sine', 0.06, 0.48);
+        },
+        jackpot() {
+            [392, 523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.2, 'triangle', 0.07, i * 0.085));
+            [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.5, 'sine', 0.05, 0.75 + i * 0.11));
+            noise(0.5, 0.06, 0.02, 3000, 1);
+        },
+        reward() { tone(880, 0.1, 'triangle', 0.06); tone(1320, 0.16, 'sine', 0.06, 0.1); },
+        relief() { tone(660, 0.12, 'sine', 0.05); tone(990, 0.18, 'sine', 0.05, 0.12); },
+        bad() { tone(220, 0.18, 'sawtooth', 0.05, 0, 110); }
+    };
+})();
+
+/* ---------------- Underground mine scene (Canvas) ---------------- */
+const mineCvs = $('mine');
+const mctx = mineCvs.getContext('2d');
+let SW = 0, SH = 0, SDPR = 1;
+
+const mineScene = {
+    shake: 0, flash: 0, flashCol: '255,190,90',
+    claw: { x: 0, y: 0, tx: 0, ty: 0, open: 1, openT: 1, prevY: 0 },
+    carry: null,
+    holes: [],
+    sparks: [], chunks: [], rocks: [], dust: [], rings: [],
+    snapped: 0,
+    pulleyRot: 0,
+    activeLayer: 0,
+    aimVein: 0
+};
+
+let _cseed = 0x2f6e2b17 >>> 0;
+function crand() {
+    _cseed = (Math.imul(_cseed, 1664525) + 1013904223) >>> 0;
+    return _cseed / 4294967296;
+}
+
+const pebbles = [];
+for (let i = 0; i < 78; i++) pebbles.push({ x: crand(), y: crand(), r: 1 + crand() * 3.4, c: Math.floor(crand() * 3), a: 0.22 + crand() * 0.42 });
+const gemSpecks = [];
+for (let i = 0; i < 28; i++) gemSpecks.push({ x: 0.03 + crand() * 0.94, y: 0.52 + crand() * 0.45, r: 1 + crand() * 2.2, ph: crand() * 6.283, col: crand() < 0.55 ? '80,240,210' : '160,120,255' });
+
+function shaftGeom() {
+    const railTop = SH * 0.15;
+    const bot = SH * 0.91;
+    return { railTop: railTop, bot: bot, layerH: (bot - railTop) / 6, shaftL: SW * 0.28, shaftR: SW * 0.72 };
+}
+function layerY(k) { const g = shaftGeom(); return g.railTop + g.layerH * (k - 0.5); }
+function veinX(s) { return SW * (0.365 + 0.135 * s); }
+
+function sizeMine() {
+    const r = stageWrap.getBoundingClientRect();
+    SW = Math.max(200, r.width);
+    SH = Math.max(180, r.height);
+    SDPR = Math.min(window.devicePixelRatio || 1, 2);
+    mineCvs.width = Math.round(SW * SDPR);
+    mineCvs.height = Math.round(SH * SDPR);
+    mctx.setTransform(SDPR, 0, 0, SDPR, 0, 0);
+    if (typeof inRound !== 'undefined' && !inRound) {
+        const g = shaftGeom();
+        mineScene.claw.x = SW * 0.5; mineScene.claw.tx = SW * 0.5;
+        mineScene.claw.y = g.railTop; mineScene.claw.ty = g.railTop;
+    }
+}
+window.addEventListener('resize', sizeMine);
+
+function drawOre(x, y, s, r, glow) {
+    const g = glow || 0;
+    if (s === 0) {
+        /* 🪨 일반 맥: 회갈색 바위 */
+        mctx.fillStyle = '#6b6257';
+        mctx.beginPath(); mctx.arc(x, y, r, 0, 6.283); mctx.fill();
+        mctx.fillStyle = '#8a8072';
+        mctx.beginPath(); mctx.arc(x - r * 0.25, y - r * 0.28, r * 0.45, 0, 6.283); mctx.fill();
+        mctx.strokeStyle = '#3b342c'; mctx.lineWidth = 1.2;
+        mctx.beginPath(); mctx.moveTo(x - r * 0.5, y + r * 0.1); mctx.lineTo(x, y - r * 0.15); mctx.lineTo(x + r * 0.4, y + r * 0.3); mctx.stroke();
+    } else if (s === 1) {
+        /* 🥇 황금 맥: 암석 + 금괴 */
+        mctx.fillStyle = 'rgba(255,200,80,' + (0.10 + g * 0.30).toFixed(3) + ')';
+        mctx.beginPath(); mctx.arc(x, y, r * 1.5, 0, 6.283); mctx.fill();
+        mctx.fillStyle = '#5a4a2c';
+        mctx.beginPath(); mctx.arc(x, y, r, 0, 6.283); mctx.fill();
+        mctx.fillStyle = '#ffd24a';
+        mctx.beginPath(); mctx.arc(x - r * 0.22, y - r * 0.1, r * 0.44, 0, 6.283); mctx.fill();
+        mctx.fillStyle = '#ffe9a0';
+        mctx.beginPath(); mctx.arc(x - r * 0.34, y - r * 0.22, r * 0.18, 0, 6.283); mctx.fill();
+        mctx.fillStyle = '#f0a821';
+        mctx.beginPath(); mctx.arc(x + r * 0.32, y + r * 0.22, r * 0.34, 0, 6.283); mctx.fill();
+    } else {
+        /* 💎 다이아 맥: 청록 보석 */
+        mctx.fillStyle = 'rgba(60,240,205,' + (0.16 + g * 0.34).toFixed(3) + ')';
+        mctx.beginPath(); mctx.arc(x, y, r * 1.55, 0, 6.283); mctx.fill();
+        mctx.fillStyle = '#2ad9c0';
+        mctx.beginPath();
+        mctx.moveTo(x, y - r * 1.05); mctx.lineTo(x + r * 0.85, y - r * 0.15); mctx.lineTo(x, y + r * 1.05); mctx.lineTo(x - r * 0.85, y - r * 0.15); mctx.closePath(); mctx.fill();
+        mctx.fillStyle = '#9ffcf0';
+        mctx.beginPath(); mctx.moveTo(x, y - r * 1.05); mctx.lineTo(x + r * 0.85, y - r * 0.15); mctx.lineTo(x, y - r * 0.1); mctx.closePath(); mctx.fill();
+        mctx.fillStyle = '#1a8c86';
+        mctx.beginPath(); mctx.moveTo(x - r * 0.85, y - r * 0.15); mctx.lineTo(x, y - r * 0.1); mctx.lineTo(x, y + r * 1.05); mctx.closePath(); mctx.fill();
+    }
+}
+
+function drawClaw(x, y, open) {
+    mctx.lineCap = 'round';
+    mctx.strokeStyle = '#d5dde6'; mctx.lineWidth = 2.6;
+    /* 상단 마운트 */
+    mctx.fillStyle = '#8a97a5'; mctx.fillRect(x - 4, y - 8, 8, 7);
+    /* 집게 두 갈래 */
+    for (const d of [-1, 1]) {
+        mctx.beginPath();
+        mctx.moveTo(x, y - 1);
+        mctx.quadraticCurveTo(x + d * (5 + 9 * open), y + 2, x + d * (3 + 8 * open), y + 14 - 4 * open);
+        mctx.stroke();
+    }
+    mctx.fillStyle = '#ffd67a'; mctx.beginPath(); mctx.arc(x, y - 2, 2.2, 0, 6.283); mctx.fill();
+    mctx.lineCap = 'butt';
+}
+
+function spawnCapture(x, y, kind) {
+    const cols = kind === 2 ? ['#7ff8e3', '#3be8c8', '#ffffff', '#d6fff9']
+        : kind === 1 ? ['#ffd67a', '#ffb62e', '#fff3cf', '#f09a20']
+        : ['#b8ab97', '#8a8072', '#d9cfbd', '#6b6257'];
+    mineScene.rings.push({ x: x, y: y, t: 0, dur: 0.45, r0: 6, r1: kind === 2 ? 68 : 54, col: cols[0] });
+    const n = kind === 2 ? 26 : 20;
+    for (let i = 0; i < n; i++) {
+        const a = crand() * 6.283, sp = 1.2 + crand() * 3.2;
+        mineScene.sparks.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.8, life: 1, size: 1.8 + crand() * 2.6, col: cols[Math.floor(crand() * cols.length)] });
+    }
+    for (let i = 0; i < 7; i++) {
+        const a = crand() * 6.283, sp = 0.6 + crand() * 1.5;
+        mineScene.chunks.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: -1.4 - crand() * 1.6, life: 1, size: 3 + crand() * 3, col: cols[Math.floor(crand() * cols.length)], rot: crand() * 6.283, vr: (crand() - 0.5) * 0.4 });
+    }
+}
+function spawnCaveIn(x, y) {
+    for (let i = 0; i < 16; i++) {
+        const rx = x + (crand() - 0.5) * 90;
+        mineScene.rocks.push({ x: rx, y: y - 30 - crand() * 44, vx: (crand() - 0.5) * 1.6, vy: 0.4 + crand() * 1.4, r: 3 + crand() * 6, rot: crand() * 6.283, vr: (crand() - 0.5) * 0.22, life: 1 });
+    }
+    for (let i = 0; i < 14; i++) {
+        const dx = x + (crand() - 0.5) * 70, dy = y + (crand() - 0.5) * 30;
+        mineScene.dust.push({ x: dx, y: dy, vx: (crand() - 0.5) * 1.2, vy: -0.2 - crand() * 0.7, r: 5 + crand() * 9, life: 1 });
+    }
+}
+
+let lastMineFrame = 0;
+function drawMine(now) {
+    requestAnimationFrame(drawMine);
+    if (!SW || !SH) return;
+    const W = SW, H = SH, t = now / 1000;
+    const dt = Math.min(0.05, lastMineFrame ? (now - lastMineFrame) / 1000 : 0.016);
+    lastMineFrame = now;
+    const G = shaftGeom(), top = G.railTop, bot = G.bot, LH = G.layerH;
+    const cl = mineScene.claw;
+
+    /* claw easing */
+    cl.x += (cl.tx - cl.x) * Math.min(1, dt * 11);
+    cl.y += (cl.ty - cl.y) * Math.min(1, dt * 10);
+    cl.open += (cl.openT - cl.open) * Math.min(1, dt * 14);
+    mineScene.pulleyRot += (cl.y - cl.prevY) * 0.09;
+    cl.prevY = cl.y;
+
+    mctx.save();
+    mctx.clearRect(0, 0, W, H);
+    if (mineScene.shake > 0.01) {
+        mctx.translate((crand() - 0.5) * 12 * mineScene.shake, (crand() - 0.5) * 9 * mineScene.shake);
+        mineScene.shake *= Math.pow(0.02, dt);
+    }
+
+    /* 1. Rock background */
+    const bg = mctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#1b1610'); bg.addColorStop(0.55, '#0d0a07'); bg.addColorStop(1, '#060403');
+    mctx.fillStyle = bg; mctx.fillRect(-20, -20, W + 40, H + 40);
+
+    /* 2. Strata bands */
+    for (let i = 0; i < 6; i++) {
+        const y0 = (i / 6) * H;
+        mctx.fillStyle = i % 2 ? 'rgba(58,44,26,0.20)' : 'rgba(30,24,16,0.40)';
+        mctx.beginPath();
+        mctx.moveTo(-20, y0);
+        for (let x = -20; x <= W + 20; x += 24) mctx.lineTo(x, y0 + Math.sin(x * 0.03 + i * 2.1) * 4);
+        mctx.lineTo(W + 20, y0 + 16); mctx.lineTo(-20, y0 + 16); mctx.closePath(); mctx.fill();
+    }
+
+    /* 3. Pebbles */
+    for (let i = 0; i < pebbles.length; i++) {
+        const p = pebbles[i];
+        mctx.globalAlpha = p.a;
+        mctx.fillStyle = p.c === 0 ? '#3b3124' : p.c === 1 ? '#221b13' : '#4d3f2b';
+        mctx.beginPath(); mctx.arc(p.x * W, p.y * H, p.r, 0, 6.283); mctx.fill();
+    }
+    mctx.globalAlpha = 1;
+
+    /* 4. Deep zone hints: magma glow near layer 4 boundary, crystal specks at bottom */
+    const magmaY = top + LH * 4;
+    const mg = mctx.createRadialGradient(W * 0.5, magmaY, 4, W * 0.5, magmaY, W * 0.5);
+    mg.addColorStop(0, 'rgba(255,110,40,0.15)'); mg.addColorStop(1, 'rgba(255,110,40,0)');
+    mctx.fillStyle = mg; mctx.fillRect(0, magmaY - 70, W, 140);
+    for (let i = 0; i < gemSpecks.length; i++) {
+        const s = gemSpecks[i];
+        const tw = 0.35 + 0.5 * Math.abs(Math.sin(t * 1.8 + s.ph));
+        mctx.fillStyle = 'rgba(' + s.col + ',' + (tw * 0.55).toFixed(3) + ')';
+        mctx.beginPath(); mctx.arc(s.x * W, s.y * H, s.r, 0, 6.283); mctx.fill();
+    }
+
+    /* 5. Shaft interior + guide rails */
+    const sg = mctx.createLinearGradient(G.shaftL, 0, G.shaftR, 0);
+    sg.addColorStop(0, 'rgba(0,0,0,0.55)'); sg.addColorStop(0.5, 'rgba(28,22,14,0.55)'); sg.addColorStop(1, 'rgba(0,0,0,0.55)');
+    mctx.fillStyle = sg; mctx.fillRect(G.shaftL, -20, G.shaftR - G.shaftL, H + 40);
+    mctx.strokeStyle = 'rgba(138,151,165,0.5)'; mctx.lineWidth = 2;
+    mctx.beginPath(); mctx.moveTo(G.shaftL + 5, -10); mctx.lineTo(G.shaftL + 5, H + 10); mctx.stroke();
+    mctx.beginPath(); mctx.moveTo(G.shaftR - 5, -10); mctx.lineTo(G.shaftR - 5, H + 10); mctx.stroke();
+
+    /* 6. Timber frames */
+    function beam(x, y, w, h) {
+        const wg = mctx.createLinearGradient(0, y, 0, y + h);
+        wg.addColorStop(0, '#7a5530'); wg.addColorStop(0.45, '#5a3c20'); wg.addColorStop(1, '#33210f');
+        mctx.fillStyle = wg; mctx.fillRect(x, y, w, h);
+        mctx.fillStyle = 'rgba(0,0,0,0.25)'; mctx.fillRect(x + w * 0.3, y, 1, h); mctx.fillRect(x + w * 0.68, y, 1, h);
+    }
+    beam(W * 0.16 - 5, -20, 10, H + 40);
+    beam(W * 0.84 - 5, -20, 10, H + 40);
+    for (let k = 0; k <= 6; k++) {
+        const by = top + LH * k;
+        beam(W * 0.16, by - 4, W * 0.68, 8);
+    }
+
+    /* 7. Layers — highlight current layer, draw veins & cleared craters */
+    for (let k = 1; k <= 6; k++) {
+        const cy = top + LH * (k - 0.5);
+        if (k === mineScene.activeLayer) {
+            const hg = mctx.createLinearGradient(G.shaftL, 0, G.shaftR, 0);
+            hg.addColorStop(0, 'rgba(255,180,80,0)'); hg.addColorStop(0.5, 'rgba(255,180,80,0.13)'); hg.addColorStop(1, 'rgba(255,180,80,0)');
+            mctx.fillStyle = hg; mctx.fillRect(G.shaftL, cy - LH / 2, G.shaftR - G.shaftL, LH);
+        }
+        /* depth number on left post */
+        mctx.fillStyle = k === mineScene.activeLayer ? '#ffd67a' : 'rgba(154,140,118,0.7)';
+        mctx.font = '700 10px -apple-system, sans-serif'; mctx.textAlign = 'center'; mctx.textBaseline = 'middle';
+        mctx.fillText(String(k), W * 0.16, cy);
+        for (let s = 0; s < 3; s++) {
+            const vx = veinX(s);
+            if (mineScene.holes.indexOf(k + '-' + s) >= 0) {
+                mctx.fillStyle = 'rgba(0,0,0,0.55)';
+                mctx.beginPath(); mctx.ellipse(vx, cy, 11, 8, 0, 0, 6.283); mctx.fill();
+                mctx.strokeStyle = 'rgba(120,100,70,0.5)'; mctx.lineWidth = 1.2; mctx.stroke();
+                continue;
+            }
+            const pulse = (k === mineScene.activeLayer && s === mineScene.aimVein) ? 0.5 + 0.5 * Math.sin(t * 5) : 0;
+            if (k === mineScene.activeLayer) {
+                mctx.strokeStyle = 'rgba(255,210,120,' + (0.16 + pulse * 0.36).toFixed(3) + ')';
+                mctx.lineWidth = 1.5;
+                mctx.beginPath(); mctx.arc(vx, cy, 19 + pulse * 2.5, 0, 6.283); mctx.stroke();
+            }
+            drawOre(vx, cy, s, 12, pulse);
+        }
+    }
+
+    /* 8. Winch beam + pulley */
+    beam(W * 0.16, top - 22, W * 0.68, 9);
+    const px = W * 0.5;
+    mctx.save();
+    mctx.translate(px, top);
+    mctx.rotate(mineScene.pulleyRot);
+    mctx.fillStyle = '#2a2620'; mctx.beginPath(); mctx.arc(0, 0, 10, 0, 6.283); mctx.fill();
+    mctx.strokeStyle = '#9aa7b5'; mctx.lineWidth = 2; mctx.beginPath(); mctx.arc(0, 0, 10, 0, 6.283); mctx.stroke();
+    mctx.strokeStyle = '#6d7884'; mctx.lineWidth = 1.5;
+    for (let a = 0; a < 4; a++) {
+        const ang = a * Math.PI / 2;
+        mctx.beginPath(); mctx.moveTo(Math.cos(ang) * 8, Math.sin(ang) * 8); mctx.lineTo(-Math.cos(ang) * 8, -Math.sin(ang) * 8); mctx.stroke();
+    }
+    mctx.fillStyle = '#ffd67a'; mctx.beginPath(); mctx.arc(0, 0, 2.6, 0, 6.283); mctx.fill();
+    mctx.restore();
+
+    /* 9. Lantern (right post, swinging) */
+    const lx = W * 0.86 + Math.sin(t * 1.6) * 3;
+    const ly = H * 0.17;
+    mctx.strokeStyle = 'rgba(90,70,45,0.9)'; mctx.lineWidth = 1.5;
+    mctx.beginPath(); mctx.moveTo(W * 0.86, 0); mctx.lineTo(lx, ly - 8); mctx.stroke();
+    const lg = mctx.createRadialGradient(lx, ly, 2, lx, ly, 92);
+    const lp = 0.20 + 0.05 * Math.sin(t * 3.1);
+    lg.addColorStop(0, 'rgba(255,196,92,' + lp.toFixed(3) + ')');
+    lg.addColorStop(1, 'rgba(255,150,40,0)');
+    mctx.fillStyle = lg; mctx.beginPath(); mctx.arc(lx, ly, 92, 0, 6.283); mctx.fill();
+    mctx.fillStyle = '#ffcf6a'; mctx.fillRect(lx - 4, ly - 8, 8, 5);
+    mctx.fillStyle = '#ffe9b0'; mctx.beginPath(); mctx.arc(lx, ly, 3.4, 0, 6.283); mctx.fill();
+    mctx.fillStyle = '#6b5230'; mctx.fillRect(lx - 5.5, ly - 4, 11, 2.4); mctx.fillRect(lx - 5.5, ly + 4, 11, 2.4);
+
+    /* 10. Cable + claw */
+    if (mineScene.snapped > 0) {
+        const midY = top + (cl.y - top) * 0.45;
+        mctx.strokeStyle = '#c8d2dc'; mctx.lineWidth = 2;
+        mctx.beginPath(); mctx.moveTo(px, top);
+        mctx.quadraticCurveTo(px + Math.sin(t * 26) * 9, midY, px + Math.sin(t * 31) * 12, midY + 22);
+        mctx.stroke();
+    } else {
+        mctx.strokeStyle = '#c8d2dc'; mctx.lineWidth = 2;
+        mctx.beginPath(); mctx.moveTo(px, top); mctx.lineTo(cl.x, cl.y - 6); mctx.stroke();
+    }
+    drawClaw(cl.x, cl.y, cl.open);
+    if (mineScene.carry !== null) {
+        const bob = Math.sin(t * 9) * 1.5;
+        drawOre(cl.x, cl.y + 17 + bob, mineScene.carry, 11, 0.8);
+    }
+
+    /* 11. Rings */
+    for (let i = mineScene.rings.length - 1; i >= 0; i--) {
+        const r = mineScene.rings[i];
+        r.t += dt;
+        const p = r.t / r.dur;
+        if (p >= 1) { mineScene.rings.splice(i, 1); continue; }
+        mctx.globalAlpha = 1 - p;
+        mctx.strokeStyle = r.col; mctx.lineWidth = 2.2;
+        mctx.beginPath(); mctx.arc(r.x, r.y, r.r0 + (r.r1 - r.r0) * p, 0, 6.283); mctx.stroke();
+        mctx.globalAlpha = 1;
+    }
+
+    /* 12. Sparks */
+    for (let i = mineScene.sparks.length - 1; i >= 0; i--) {
+        const p = mineScene.sparks[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.11; p.vx *= 0.985; p.life -= 0.03;
+        if (p.life <= 0) { mineScene.sparks.splice(i, 1); continue; }
+        mctx.globalAlpha = Math.max(0, p.life);
+        mctx.fillStyle = p.col;
+        mctx.beginPath(); mctx.arc(p.x, p.y, p.size * (0.5 + p.life * 0.5), 0, 6.283); mctx.fill();
+    }
+    mctx.globalAlpha = 1;
+
+    /* 13. Chunks */
+    for (let i = mineScene.chunks.length - 1; i >= 0; i--) {
+        const p = mineScene.chunks[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.09; p.vx *= 0.99; p.rot += p.vr; p.life -= 0.022;
+        if (p.life <= 0) { mineScene.chunks.splice(i, 1); continue; }
+        mctx.save(); mctx.translate(p.x, p.y); mctx.rotate(p.rot);
+        mctx.globalAlpha = Math.max(0, p.life);
+        mctx.fillStyle = p.col;
+        mctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        mctx.restore();
+    }
+    mctx.globalAlpha = 1;
+
+    /* 14. Falling rocks (cave-in) */
+    for (let i = mineScene.rocks.length - 1; i >= 0; i--) {
+        const p = mineScene.rocks[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.24; p.rot += p.vr; p.life -= 0.011;
+        if (p.y > bot + 12 || p.life <= 0) {
+            if (p.y > bot + 12) mineScene.dust.push({ x: p.x, y: bot - 4, vx: (crand() - 0.5) * 0.8, vy: -0.3 - crand() * 0.5, r: 4 + crand() * 6, life: 0.7 });
+            mineScene.rocks.splice(i, 1); continue;
+        }
+        mctx.save(); mctx.translate(p.x, p.y); mctx.rotate(p.rot);
+        mctx.fillStyle = '#4a3f30';
+        mctx.beginPath();
+        mctx.moveTo(-p.r, -p.r * 0.4); mctx.lineTo(0, -p.r); mctx.lineTo(p.r, -p.r * 0.2);
+        mctx.lineTo(p.r * 0.6, p.r); mctx.lineTo(-p.r * 0.6, p.r * 0.8); mctx.closePath(); mctx.fill();
+        mctx.fillStyle = 'rgba(255,220,160,0.14)';
+        mctx.fillRect(-p.r * 0.3, -p.r * 0.5, p.r * 0.6, 1.4);
+        mctx.restore();
+    }
+
+    /* 15. Dust */
+    for (let i = mineScene.dust.length - 1; i >= 0; i--) {
+        const p = mineScene.dust[i];
+        p.x += p.vx; p.y += p.vy; p.r += 0.5; p.life -= 0.02;
+        if (p.life <= 0) { mineScene.dust.splice(i, 1); continue; }
+        mctx.fillStyle = 'rgba(150,130,100,' + (Math.max(0, p.life) * 0.32).toFixed(3) + ')';
+        mctx.beginPath(); mctx.arc(p.x, p.y, p.r, 0, 6.283); mctx.fill();
+    }
+
+    /* 16. Flash */
+    if (mineScene.flash > 0.01) {
+        mctx.fillStyle = 'rgba(' + mineScene.flashCol + ',' + (mineScene.flash * 0.5).toFixed(3) + ')';
+        mctx.fillRect(-20, -20, W + 40, H + 40);
+        mineScene.flash *= Math.pow(0.02, dt);
+    }
+    mctx.restore();
+}
+
+/* ---------------- Wallet / Stats ---------------- */
+function loadBalance() { return Wallet.getBalance(); }
+function saveBalance() { Wallet.setBalance(Math.round(balance)); }
+function renderBalance(pop) {
+    balanceText.textContent = fmt(balance);
+    if (pop) {
+        walletEl.classList.remove('pop');
+        void walletEl.offsetWidth;
+        walletEl.classList.add('pop');
+    }
+}
+function addChips(n) {
+    balance += Math.round(n);
+    saveBalance();
+    renderBalance(true);
+}
+
+function loadStats() {
+    try {
+        const s = JSON.parse(localStorage.getItem(STORE_STATS) || 'null');
+        if (s && typeof s === 'object') {
+            stats.rounds = +s.rounds || 0;
+            stats.wins = +s.wins || 0;
+            stats.net = +s.net || 0;
+            stats.maxMult = +s.maxMult || 0;
+            stats.maxWin = +s.maxWin || 0;
+            stats.maxDepth = +s.maxDepth || 0;
+            stats.losses = +s.losses || 0;
+            stats.eldorados = +s.eldorados || 0;
+        }
+        const h = JSON.parse(localStorage.getItem(STORE_HISTORY) || 'null');
+        if (Array.isArray(h)) h.slice(-HISTORY_MAX).forEach(item => history.push(item));
+    } catch (e) {}
+}
+function saveStats() {
+    try {
+        localStorage.setItem(STORE_STATS, JSON.stringify(stats));
+        localStorage.setItem(STORE_HISTORY, JSON.stringify(history.slice(-HISTORY_MAX)));
+    } catch (e) {}
+}
+function renderStats() {
+    $('statRounds').textContent = stats.rounds.toLocaleString('ko-KR');
+    $('statWins').textContent = stats.wins.toLocaleString('ko-KR');
+    const rate = stats.rounds > 0 ? (stats.wins / stats.rounds) * 100 : 0;
+    $('statRate').textContent = rate.toFixed(1) + '%';
+    const netEl = $('statNet');
+    netEl.textContent = (stats.net >= 0 ? '+' : '−') + fmt(Math.abs(stats.net));
+    netEl.className = 'stat-val ' + (stats.net > 0 ? 'up' : stats.net < 0 ? 'down' : '');
+    $('statMaxMult').textContent = stats.maxMult > 0 ? stats.maxMult.toFixed(2) + 'x' : '0x';
+    $('statMaxWin').textContent = fmt(stats.maxWin);
+    const mdEl = $('statMaxDepth');
+    mdEl.textContent = stats.maxDepth + '층';
+    mdEl.title = '엘도라도 심장 채굴 ' + (stats.eldorados || 0) + '회';
+    $('statLosses').textContent = stats.losses.toLocaleString('ko-KR');
+}
+function renderHistoryTape() {
+    historyTape.innerHTML = '';
+    history.slice(-HISTORY_MAX).forEach(h => {
+        const d = document.createElement('div');
+        let cls = 'hist';
+        if (h.kind === 'eldorado') cls += ' jackpot';
+        else if (h.kind === 'cavein') cls += ' bust';
+        else if (h.win > 0) cls += ((h.mult || 0) >= 15 ? ' big' : ' w');
+        d.className = cls;
+        d.dataset.win = String(Math.round(h.win || 0));
+        d.dataset.mult = String(h.mult || 0);
+        d.dataset.kind = h.kind || '';
+        d.dataset.hits = String(h.hits || 0);
+        d.textContent = h.kind === 'eldorado' ? ('👑 +' + fmt(h.win))
+            : h.kind === 'cavein' ? ('💥 ' + ((h.hits || 0) > 0 ? h.hits + '층' : '낙반'))
+            : ('+' + fmt(h.win));
+        d.title = h.kind === 'eldorado' ? ('👑 엘도라도 심장 채굴! +' + fmt(h.win) + ' (' + (h.mult || 0).toFixed(2) + 'x · ' + (h.hits || 0) + '층)')
+            : h.kind === 'cavein' ? ('💥 낙반 — 케이블 단선 (' + (h.hits || 0) + '층 돌파 후)')
+            : ('+' + fmt(h.win) + ' (' + (h.mult || 0).toFixed(2) + 'x · ' + (h.hits || 0) + '층)');
+        historyTape.appendChild(d);
+    });
+}
+function addHistory(pay, kind, n100, hitsReached) {
+    history.push({ win: pay, mult: Math.round(n100) / 100, kind: kind, hits: hitsReached });
+    if (history.length > HISTORY_MAX) history = history.slice(-HISTORY_MAX);
+    renderHistoryTape();
+}
+
+/* ---------------- UI helpers ---------------- */
+function setStatus(text, gold) {
+    statusEl.textContent = text;
+    statusEl.classList.toggle('gold', !!gold);
+}
+function flashPayTag(text) {
+    payTag.textContent = text;
+    payTag.classList.remove('flash');
+    void payTag.offsetWidth;
+    payTag.classList.add('flash');
+}
+function showFloat(main, sub) {
+    floatWin.innerHTML = '';
+    floatWin.textContent = main;
+    if (sub) { const s = document.createElement('small'); s.textContent = sub; floatWin.appendChild(s); }
+    floatWin.classList.remove('show');
+    void floatWin.offsetWidth;
+    floatWin.classList.add('show');
+}
+function flashScreen() {
+    const f = $('screenFlash');
+    f.classList.remove('on');
+    void f.offsetWidth;
+    f.classList.add('on');
+}
+function fmtMult(n100) { return (n100 / 100).toFixed(2); }
+
+function renderBet() {
+    betText.textContent = fmt(bet);
+    document.querySelectorAll('.preset').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.bet, 10) === bet);
+    });
+}
+
+function renderLadder() {
+    const box = $('ladder');
+    if (!box.children.length) {
+        GOLDMINER.STAGES.forEach((st, i) => {
+            const el = document.createElement('div');
+            el.className = 'lad';
+            el.dataset.stage = String(i);
+            el.innerHTML = '<b>' + st.emoji + '</b><span>' + st.short + '</span>';
+            box.appendChild(el);
+        });
+    }
+    Array.from(box.children).forEach((el, i) => {
+        el.classList.remove('cur', 'done');
+        if (inRound) {
+            if (i < hits) el.classList.add('done');
+            else if (i === depth) el.classList.add('cur');
+        } else if (i === 0) {
+            el.classList.add('cur');
+        }
+    });
+}
+
+function renderHud() {
+    const showIdx = inRound ? Math.min(depth, GOLDMINER.NSTAGES - 1) : 0;
+    const st = GOLDMINER.STAGES[showIdx];
+    $('hudLayer').textContent = st.emoji + ' ' + st.name;
+    $('hudLayerSub').textContent = (showIdx + 1) + '/6 · ' + st.en + (inRound ? '' : ' (대기)');
+    const cashBadge = $('cashBadge');
+    if (inRound && hits >= 1) {
+        $('hudMult').textContent = '×' + fmtMult(net100);
+        $('hudMultSub').textContent = '지금 수령 +' + fmt(GOLDMINER.payoutFor(roundStake, net100));
+        cashBadge.classList.toggle('hot', net100 >= 1500);
+        cashBadge.classList.toggle('jack', net100 >= 20000);
+    } else {
+        $('hudMult').textContent = '×—';
+        $('hudMultSub').textContent = '첫 채굴 후 가능';
+        cashBadge.classList.remove('hot', 'jack');
+    }
+    $('hudHits').textContent = (inRound ? hits : 0) + '층';
+    $('hudHitsSub').textContent = '최고 ' + stats.maxDepth + '층';
+    stageWrap.dataset.depth = String(inRound ? depth : 0);
+    stageWrap.dataset.hits = String(inRound ? hits : 0);
+    stageWrap.dataset.phase = inRound ? (busy ? 'mine' : 'aim') : 'ready';
+    mineScene.activeLayer = inRound ? depth + 1 : 0;
+    mineScene.aimVein = lastVein;
+}
+
+function renderVeins() {
+    const d = inRound ? Math.min(depth, GOLDMINER.NSTAGES - 1) : 0;
+    const baseFair = inRound ? fair100 : 100;
+    const st = GOLDMINER.STAGES[d];
+    veinBtns.forEach((btn, i) => {
+        const p = st.p[i], g = st.g[i];
+        const nextNet = GOLDMINER.net100Of(GOLDMINER.gain100Of(baseFair, g));
+        btn.querySelector('.vi-emoji').textContent = GOLDMINER.VEINS[i].emoji;
+        btn.querySelector('.vi-name').textContent = GOLDMINER.VEINS[i].name;
+        btn.querySelector('.vi-tag').textContent = GOLDMINER.VEINS[i].tag;
+        const pct = p * 100;
+        btn.querySelector('.vi-prob').textContent = '성공 ' + (Math.round(pct) === pct ? pct.toFixed(0) : pct.toFixed(1)) + '%';
+        btn.querySelector('.vi-next').textContent = '→ ×' + fmtMult(nextNet);
+        btn.dataset.prob = String(p);
+        btn.dataset.next = String(nextNet);
+        btn.classList.toggle('active', i === lastVein);
+    });
+}
+
+function renderControls() {
+    if (busy) {
+        mineBtn.disabled = true;
+        mineBtn.textContent = inRound ? '⛏️ 채굴 중...' : '⛏️ 크레인 준비...';
+        cashBtn.disabled = true;
+        cashBtn.classList.remove('ready');
+        veinBtns.forEach(b => { b.disabled = true; });
+    } else if (inRound) {
+        mineBtn.disabled = true;
+        mineBtn.textContent = '⛏️ 채굴할 맥을 선택하세요';
+        veinBtns.forEach(b => { b.disabled = false; });
+        cashBtn.disabled = hits < 1;
+        cashBtn.textContent = hits >= 1 ? ('💰 채굴 중단 ×' + fmtMult(net100)) : '💰 채굴 중단';
+        cashBtn.classList.toggle('ready', hits >= 1);
+    } else {
+        mineBtn.disabled = false;
+        mineBtn.textContent = '⛏️ 채굴 시작 (' + fmt(bet) + ')';
+        veinBtns.forEach(b => { b.disabled = true; });
+        cashBtn.disabled = true;
+        cashBtn.textContent = '💰 채굴 중단';
+        cashBtn.classList.remove('ready');
+    }
+}
+function updateControls() {
+    renderControls();
+    renderHud();
+    renderLadder();
+    renderVeins();
+}
+
+/* ---------------- Confetti (local LCG) ---------------- */
+const cvs = $('confetti');
+const cctx = cvs.getContext('2d');
+let particles = [];
+let confettiRunning = false;
+function sizeCanvas() { cvs.width = window.innerWidth; cvs.height = window.innerHeight; }
+sizeCanvas();
+window.addEventListener('resize', sizeCanvas);
+const CONFETTI_COLORS = ['#ffd35c', '#ff9f2e', '#ff6a2a', '#d9a441', '#ffffff', '#ffe9b0', '#3be8c8'];
+function confettiBurst(n) {
+    for (let i = 0; i < n; i++) {
+        particles.push({
+            x: window.innerWidth / 2 + (crand() - 0.5) * window.innerWidth * 0.62,
+            y: window.innerHeight * 0.32 + (crand() - 0.5) * 90,
+            vx: (crand() - 0.5) * 8,
+            vy: -crand() * 10 - 3,
+            size: 4 + crand() * 6,
+            rot: crand() * 360,
+            vr: (crand() - 0.5) * 14,
+            color: CONFETTI_COLORS[Math.floor(crand() * CONFETTI_COLORS.length)],
+            life: 1
+        });
+    }
+    if (!confettiRunning) { confettiRunning = true; requestAnimationFrame(confettiFrame); }
+}
+function confettiFrame() {
+    cctx.clearRect(0, 0, cvs.width, cvs.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy;
+        p.vy += 0.42;
+        p.vx *= 0.995;
+        p.rot += p.vr;
+        p.life -= 0.009;
+        if (p.life <= 0 || p.y > window.innerHeight + 40) { particles.splice(i, 1); continue; }
+        cctx.save();
+        cctx.translate(p.x, p.y);
+        cctx.rotate(p.rot * Math.PI / 180);
+        cctx.globalAlpha = Math.max(0, p.life);
+        cctx.fillStyle = p.color;
+        cctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * (0.5 + 0.5 * Math.abs(Math.cos(p.rot))));
+        cctx.restore();
+    }
+    if (particles.length > 0) requestAnimationFrame(confettiFrame);
+    else { confettiRunning = false; cctx.clearRect(0, 0, cvs.width, cvs.height); }
+}
+
+/* ---------------- Win overlay ---------------- */
+let winOverlayTimer = null;
+function showBanner(title, amount, sub, holdMs) {
+    $('woTitle').textContent = title;
+    $('woAmount').textContent = amount;
+    $('woMult').textContent = sub || '';
+    const ov = $('winOverlay');
+    ov.classList.add('show');
+    clearTimeout(winOverlayTimer);
+    winOverlayTimer = setTimeout(() => ov.classList.remove('show'), holdMs || 1600);
+}
+function showWinOverlay(pay, n100, kind, hitsReached) {
+    const x = n100 / 100;
+    let title = '', tier = '';
+    if (x >= GOLDMINER.JACKPOT_MULT) { title = '👑 JACKPOT'; tier = 'jack'; }
+    else if (x >= GOLDMINER.MEGA_MULT) { title = '💥 MEGA WIN'; tier = 'mega'; }
+    else if (x >= GOLDMINER.BIG_MULT) { title = '🔥 BIG WIN'; tier = 'big'; }
+    if (!title) return '';
+    const sub = x.toFixed(2) + 'x 베팅 · ' + hitsReached + '층' + (kind === 'eldorado' ? ' · 👑 엘도라도 심장' : '');
+    showBanner(title, '+' + fmt(pay), sub, tier === 'big' ? 1700 : 2400);
+    $('winOverlay').dataset.tier = tier;
+    if (tier === 'jack') { SFX.jackpot(); confettiBurst(190); flashScreen(); }
+    else if (tier === 'mega') { SFX.jackpot(); confettiBurst(130); flashScreen(); }
+    else { SFX.bigWin(); confettiBurst(80); }
+    return tier;
+}
+function showClashBanner(text, cls) {
+    clashBanner.textContent = text;
+    clashBanner.classList.remove('win', 'lose', 'show');
+    clashBanner.classList.add(cls);
+    void clashBanner.offsetWidth;
+    clashBanner.classList.add('show');
+}
+
+/* ---------------- Ad / relief ---------------- */
+let adRunning = false;
+let adToken = 0;
+function openAd() {
+    if (adRunning) return;
+    adRunning = true;
+    SFX.ensure();
+    const fill = $('adFill');
+    const timeEl = $('adTime');
+    fill.style.width = '0%';
+    timeEl.textContent = '5초 후 충전 완료...';
+    $('adOverlay').classList.add('show');
+    const my = ++adToken;
+    const t0 = performance.now();
+    const tick = () => {
+        if (my !== adToken) return;
+        const el = performance.now() - t0;
+        const p = Math.min(el / 5000, 1);
+        fill.style.width = (p * 100).toFixed(1) + '%';
+        const left = Math.ceil((5000 - el) / 1000);
+        timeEl.textContent = left > 0 ? left + '초 후 충전 완료...' : '충전 중...';
+        if (p < 1) { setTimeout(tick, 100); return; }
+        adRunning = false;
+        $('adOverlay').classList.remove('show');
+        addChips(5000);
+        SFX.reward();
+        confettiBurst(40);
+        setStatus('📺 광고 시청 완료! 무료 칩 +5,000 충전', true);
+    };
+    setTimeout(tick, 120);
+}
+function skipAd() {
+    if (!adRunning) return;
+    adToken++;
+    adRunning = false;
+    $('adOverlay').classList.remove('show');
+    setStatus('광고를 건너뛰었습니다 — 무료 칩은 지급되지 않습니다');
+    SFX.bad();
+}
+function showRelief() {
+    if (Math.floor(balance) >= 100) return;
+    $('reliefOverlay').classList.add('show');
+}
+function claimRelief() {
+    addChips(2000);
+    $('reliefOverlay').classList.remove('show');
+    SFX.relief();
+    confettiBurst(45);
+    setStatus('🚨 긴급 구호금 +2,000칩 지급 완료', true);
+}
+
+/* ---------------- Round flow ---------------- */
+function finishRound(pay, kind, n100v, hitsReached) {
+    const stake = roundStake;
+    const failName = GOLDMINER.STAGES[Math.min(depth, GOLDMINER.NSTAGES - 1)].name;
+    inRound = false;
+    busy = false;
+    if (pay > 0) {
+        addChips(pay);
+        stats.wins++;
+        if (pay > stats.maxWin) stats.maxWin = pay;
+        const x = n100v / 100;
+        if (x > stats.maxMult) stats.maxMult = x;
+        if (kind === 'eldorado') stats.eldorados = (stats.eldorados || 0) + 1;
+    }
+    if (kind === 'cavein') stats.losses++;
+    if (hitsReached > stats.maxDepth) stats.maxDepth = hitsReached;
+    stats.net += pay;
+    addHistory(pay, kind, n100v, hitsReached);
+    saveStats();
+    renderStats();
+    flashPayTag(fmt(pay));
+
+    /* 갱도를 다음 라운드 대기 상태로 */
+    depth = 0; hits = 0; fair100 = 100; net100 = 0;
+    mineScene.carry = null; mineScene.snapped = 0; mineScene.holes = [];
+    mineScene.claw.tx = SW * 0.5; mineScene.claw.ty = shaftGeom().railTop; mineScene.claw.openT = 1;
+    updateControls();
+
+    if (kind === 'cavein') {
+        setStatus('💥 낙반! ' + (hitsReached > 0 ? hitsReached + '층 돌파 뒤 ' : '') + failName + '에서 케이블 단선 — 베팅 ' + fmt(stake) + '칩 몰수', false);
+        showFloat('💥 CAVE-IN', (hitsReached > 0 ? hitsReached + '층 돌파 · ' : '') + '베팅 몰수');
+    } else if (kind === 'eldorado') {
+        setStatus('👑 엘도라도 심장 채굴! +' + fmt(pay) + '칩 (×' + fmtMult(n100v) + ' · 6층 완파)', true);
+        showWinOverlay(pay, n100v, 'eldorado', hitsReached);
+    } else {
+        SFX.cashout();
+        setStatus('💰 채굴 중단! +' + fmt(pay) + '칩 (×' + fmtMult(n100v) + ' · ' + hitsReached + '층)', true);
+        const tier = showWinOverlay(pay, n100v, 'cashout', hitsReached);
+        if (!tier) showFloat('💰 +' + fmt(pay), '×' + fmtMult(n100v) + ' · ' + hitsReached + '층');
+    }
+    if (balance < 100) { SFX.bad(); showRelief(); }
+}
+
+async function animateDig(veinIdx, hit, token) {
+    const d = Math.min(depth, GOLDMINER.NSTAGES - 1);
+    const cy = layerY(d + 1);
+    const vx = veinX(veinIdx);
+    const vein = GOLDMINER.VEINS[veinIdx];
+    mineScene.claw.tx = vx; mineScene.claw.ty = cy; mineScene.claw.openT = 1;
+    SFX.drill();
+    await sleep(230);
+    if (token !== roundToken) return;
+
+    if (hit) {
+        mineScene.claw.openT = 0;
+        SFX.crack();
+        spawnCapture(vx, cy, veinIdx);
+        showClashBanner(veinIdx === 2 ? '💎 다이아 채굴!' : veinIdx === 1 ? '🥇 황금 채굴!' : '🪨 채굴 성공!', 'win');
+        await sleep(150);
+        if (token !== roundToken) return;
+        mineScene.holes.push((d + 1) + '-' + veinIdx);
+        mineScene.carry = veinIdx;
+        mineScene.claw.ty = shaftGeom().railTop + 6;
+        SFX.hoist(); SFX.hitChime(veinIdx);
+        await sleep(340);
+        if (token !== roundToken) return;
+        mineScene.carry = null;
+        mineScene.claw.openT = 1;
+        if (d + 1 < GOLDMINER.NSTAGES) {
+            mineScene.claw.tx = veinX(1); mineScene.claw.ty = layerY(d + 2);
+            SFX.drop();
+            await sleep(300);
+            if (token !== roundToken) return;
+        }
+    } else {
+        mineScene.snapped = 1;
+        mineScene.claw.openT = 1;
+        SFX.snap();
+        SFX.crack();
+        mineScene.shake = 1; mineScene.flash = 0.85; mineScene.flashCol = '255,90,70';
+        spawnCaveIn(vx, cy);
+        showClashBanner('💥 낙반!', 'lose');
+        await sleep(170);
+        if (token !== roundToken) return;
+        SFX.caveIn();
+        await sleep(430);
+        if (token !== roundToken) return;
+        mineScene.snapped = 0;
+    }
+}
+
+async function startRound() {
+    if (busy || inRound) return;
+    if (document.querySelector('.overlay.show')) return;
+    SFX.ensure();
+    if (bet < 100) bet = 100;
+    if (bet > balance) {
+        SFX.bad();
+        if (balance < 100) showRelief();
+        else setStatus('보유 칩이 부족합니다 — 베팅을 낮춰주세요', false);
+        return;
+    }
+    const stake = bet;
+    roundStake = stake;
+    depth = 0; hits = 0; fair100 = 100; net100 = 0;
+    inRound = true;
+    balance -= stake;
+    saveBalance();
+    renderBalance(true);
+    stats.rounds++;
+    stats.net -= stake;
+    renderStats();
+    SFX.bet();
+    SFX.start();
+    mineScene.holes = []; mineScene.carry = null; mineScene.snapped = 0;
+    const g = shaftGeom();
+    mineScene.claw.x = SW * 0.5; mineScene.claw.y = g.railTop; mineScene.claw.open = 1;
+    payTag.textContent = '0';
+    busy = true;
+    updateControls();
+    const st = GOLDMINER.STAGES[0];
+    setStatus('⛏️ 채굴 시작! ' + st.emoji + ' ' + st.name + ' — 크레인 투하 (1/6)', true);
+    const token = ++roundToken;
+    SFX.drop();
+    mineScene.claw.tx = veinX(1); mineScene.claw.ty = layerY(1); mineScene.claw.openT = 1;
+    await sleep(520);
+    if (token !== roundToken) return;
+    busy = false;
+    updateControls();
+    setStatus('⛏️ 크레인 도착 — ' + st.emoji + ' ' + st.name + '에서 3가지 맥 중 선택하세요 (1/6)', true);
+}
+
+async function dig(veinIdx) {
+    if (busy || !inRound) return;
+    if (document.querySelector('.overlay.show')) return;
+    if (veinIdx < 0 || veinIdx > 2) return;
+    SFX.ensure();
+    const token = ++roundToken;
+    busy = true;
+    lastVein = veinIdx;
+    updateControls();
+    const d = Math.min(depth, GOLDMINER.NSTAGES - 1);
+    const st = GOLDMINER.STAGES[d];
+    const p = st.p[veinIdx], g = st.g[veinIdx];
+    const hit = Math.random() < p;   /* 채굴 판정 — RNG 1회 소비 */
+    setStatus('⛏️ ' + st.emoji + ' ' + st.name + ' 굴착 — ' + GOLDMINER.VEINS[veinIdx].emoji + ' ' + GOLDMINER.VEINS[veinIdx].name + ' 채굴!', false);
+    await animateDig(veinIdx, hit, token);
+    if (token !== roundToken) return;
+
+    if (!hit) {
+        finishRound(0, 'cavein', 0, hits);
+        return;
+    }
+
+    hits++;
+    fair100 = GOLDMINER.gain100Of(fair100, g);
+    net100 = GOLDMINER.net100Of(fair100);
+    depth = d + 1;
+
+    if (depth >= GOLDMINER.NSTAGES) {
+        const payFin = GOLDMINER.payoutFor(roundStake, net100);
+        finishRound(payFin, 'eldorado', net100, hits);
+        return;
+    }
+
+    const payNow = GOLDMINER.payoutFor(roundStake, net100);
+    const nextSt = GOLDMINER.STAGES[depth];
+    busy = false;
+
+    if (autoTarget > 0 && net100 >= Math.round(autoTarget * 100)) {
+        busy = true;
+        updateControls();
+        setStatus('🤖 자동 채굴 중단 ×' + autoTarget + ' 발동! (' + hits + '층 · ×' + fmtMult(net100) + ' · +' + fmt(payNow) + ')', true);
+        setTimeout(() => {
+            if (token === roundToken && inRound) { busy = false; cashOut(); }
+        }, 420);
+        return;
+    }
+
+    updateControls();
+    setStatus('⛏️ 채굴 성공! ' + hits + '층 돌파 — 💰 채굴 중단 ×' + fmtMult(net100) + ' (+' + fmt(payNow) + ') 또는 ' + nextSt.emoji + ' ' + nextSt.name + ' 굴착', true);
+    showFloat('⛏️ 성공!', hits + '층 · ×' + fmtMult(net100));
+}
+
+async function cashOut() {
+    if (!inRound || busy || hits < 1) return;
+    if (document.querySelector('.overlay.show')) return;
+    SFX.ensure();
+    busy = true;
+    const token = ++roundToken;
+    const pay = GOLDMINER.payoutFor(roundStake, net100);
+    updateControls();
+    setStatus('💰 채굴 중단 — ' + hits + '층 ×' + fmtMult(net100) + ' (+' + fmt(pay) + ')', true);
+    mineScene.flash = 0.5; mineScene.flashCol = '255,215,120';
+    await sleep(380);
+    if (token !== roundToken) return;
+    finishRound(pay, 'cashout', net100, hits);
+}
+
+/* ---------------- Pay table ---------------- */
+function buildPayInfo() {
+    payGrid.innerHTML = '';
+    GOLDMINER.STAGES.forEach((st, d) => {
+        const card = document.createElement('div');
+        card.className = 'pay-card';
+        card.dataset.stage = String(d);
+        const head = document.createElement('div');
+        head.className = 'pc-head';
+        const em = document.createElement('span'); em.className = 'pc-emoji'; em.textContent = st.emoji;
+        const nm = document.createElement('span'); nm.className = 'pc-name'; nm.textContent = st.name;
+        const rk = document.createElement('span'); rk.className = 'pc-rank'; rk.textContent = st.round + ' · ' + st.en;
+        head.appendChild(em); head.appendChild(nm); head.appendChild(rk);
+        card.appendChild(head);
+        const row = document.createElement('div');
+        row.className = 'pc-veins';
+        for (let s = 0; s < 3; s++) {
+            const cell = document.createElement('div');
+            cell.className = 'pc-vein';
+            const pct = st.p[s] * 100;
+            const pTxt = (Math.round(pct) === pct ? pct.toFixed(0) : pct.toFixed(1)) + '%';
+            cell.innerHTML = GOLDMINER.VEINS[s].emoji + ' ' + GOLDMINER.VEINS[s].name + ' <b>' + pTxt + ' · ×' + (st.g[s] / 100).toFixed(2) + '</b>';
+            row.appendChild(cell);
+        }
+        card.appendChild(row);
+        payGrid.appendChild(card);
+    });
+    payNote.innerHTML =
+        '채굴 배수 = <b>0.96 × 지금까지의 맥 배율 누적 곱</b> (광산 세금 4% · 소수 둘째 자리 반올림). 모든 맥은 <b>성공률 × 배율 = 1</b> 인 공정 배율이라 어느 맥으로 어느 층에서 멈추든(자동 채굴 중단 포함) 이론 <b>RTP 95.80% ~ 96.25%</b> — 최적 전략 상한도 <b>96.25%</b>, 100% 초과 착취 구간 0. ' +
+        '예: 🪨 일반 맥 1층 성공 → <b>×1.20</b> · 🪨 일반 맥 6층 엘도라도 심장 → <b>×192.00</b> · 🥇 황금 맥 6층 → <b>×983.04</b> · 💎 다이아 맥 6층 → <b>×7,680.00</b>. ' +
+        '<b>🔥 BIG WIN 15x</b> · <b>💥 MEGA WIN 50x</b> · <b>👑 JACKPOT 200x</b> (엘도라도 심장 채굴 시 자동 정산).';
+    const rt = $('rulesTable');
+    if (rt) {
+        let html = '<table class="rules-table"><tr><th>층</th><th>갱도</th><th>🪨 일반 맥</th><th>🥇 황금 맥</th><th>💎 다이아 맥</th></tr>';
+        GOLDMINER.STAGES.forEach(st => {
+            html += '<tr><td>' + st.round + '</td><td>' + st.emoji + ' ' + st.name + '</td>';
+            for (let s = 0; s < 3; s++) {
+                const pct = st.p[s] * 100;
+                const pTxt = (Math.round(pct) === pct ? pct.toFixed(0) : pct.toFixed(1)) + '%';
+                html += '<td class="g">' + pTxt + ' / ×' + (st.g[s] / 100).toFixed(2) + '</td>';
+            }
+            html += '</tr>';
+        });
+        html += '</table>';
+        rt.innerHTML = html;
+    }
+}
+
+/* ---------------- Bet controls ---------------- */
+function clampBet(v) {
+    v = Math.floor(v);
+    if (!isFinite(v) || v < 100) v = 100;
+    if (v > Math.max(100, Math.floor(balance))) v = Math.max(100, Math.floor(balance));
+    return v;
+}
+function setBet(v) {
+    if (inRound || busy) return;
+    bet = clampBet(v);
+    try { localStorage.setItem(STORE_BET, String(bet)); } catch (e) {}
+    renderBet();
+    renderControls();
+    SFX.click();
+}
+document.querySelectorAll('.preset').forEach(btn => {
+    btn.addEventListener('click', () => { SFX.ensure(); setBet(parseInt(btn.dataset.bet, 10)); });
+});
+document.querySelectorAll('.adjust').forEach(btn => {
+    btn.addEventListener('click', () => {
+        SFX.ensure();
+        if (inRound || busy) return;
+        const adj = btn.dataset.adj;
+        if (adj === 'half') setBet(Math.max(100, Math.floor(bet / 2)));
+        else if (adj === 'double') setBet(bet * 2);
+        else if (adj === 'max') {
+            const presets = [100, 500, 1000, 5000, 10000];
+            let pick = 100;
+            presets.forEach(p => { if (p <= balance) pick = p; });
+            setBet(pick);
+        } else if (adj === 'allin') {
+            setBet(balance);
+        }
+    });
+});
+document.querySelectorAll('.auto-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+        SFX.ensure();
+        autoTarget = parseFloat(btn.dataset.auto) || 0;
+        document.querySelectorAll('.auto-opt').forEach(b => b.classList.toggle('on', b === btn));
+        SFX.click();
+        setStatus(autoTarget > 0 ? ('🤖 자동 채굴 중단 목표 ×' + autoTarget + ' 설정') : '🤖 자동 채굴 중단 OFF', autoTarget > 0);
+        if (autoTarget > 0 && inRound && !busy && hits >= 1) {
+            if (net100 >= Math.round(autoTarget * 100)) cashOut();
+        }
+    });
+});
+
+/* ---------------- Wiring ---------------- */
+mineBtn.addEventListener('click', () => { SFX.ensure(); startRound(); });
+cashBtn.addEventListener('click', () => { SFX.ensure(); cashOut(); });
+veinBtns.forEach(btn => {
+    btn.addEventListener('click', () => { SFX.ensure(); dig(parseInt(btn.dataset.vein, 10)); });
+});
+soundBtn.addEventListener('click', () => {
+    const m = SFX.toggle();
+    soundBtn.textContent = m ? '🔇' : '🔊';
+});
+$('rulesBtn').addEventListener('click', () => { SFX.ensure(); $('rulesOverlay').classList.add('show'); });
+$('rulesClose').addEventListener('click', () => $('rulesOverlay').classList.remove('show'));
+$('freeBtn').addEventListener('click', () => openAd());
+$('adSkipBtn').addEventListener('click', () => skipAd());
+$('reliefBtn').addEventListener('click', () => claimRelief());
+$('reliefAdBtn').addEventListener('click', () => {
+    $('reliefOverlay').classList.remove('show');
+    openAd();
+});
+['adOverlay', 'reliefOverlay', 'rulesOverlay'].forEach(id => {
+    const ov = $(id);
+    ov.addEventListener('click', e => {
+        if (e.target === ov && id !== 'adOverlay') ov.classList.remove('show');
+    });
+});
+
+document.addEventListener('keydown', e => {
+    const modalOpen = !!document.querySelector('.overlay.show');
+    if (e.code === 'Escape') {
+        ['rulesOverlay', 'reliefOverlay'].forEach(id => $(id).classList.remove('show'));
+        return;
+    }
+    if (modalOpen) return;
+    if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        if (e.repeat) return;
+        SFX.ensure();
+        if (!inRound) startRound();
+        else if (!busy) dig(lastVein);
+    } else if (e.code === 'KeyC') {
+        if (e.repeat) return;
+        SFX.ensure();
+        cashOut();
+    } else if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') {
+        if (e.repeat) return;
+        SFX.ensure();
+        dig(parseInt(e.code.slice(-1), 10) - 1);
+    }
+});
+
+/* ---------------- Wallet sync ---------------- */
+Wallet.subscribe(function (shared) {
+    if (busy || inRound) return;
+    if (shared === balance) return;
+    balance = shared;
+    renderBalance();
+    renderBet();
+    renderControls();
+});
+
+/* ---------------- Init ---------------- */
+buildPayInfo();
+sizeMine();
+requestAnimationFrame(drawMine);
+
+balance = loadBalance();
+const savedBet = parseInt(localStorage.getItem(STORE_BET) || '', 10);
+if (isFinite(savedBet) && savedBet >= 100) bet = savedBet;
+if (bet > balance && balance >= 100) bet = clampBet(balance);
+loadStats();
+renderBalance();
+renderBet();
+renderStats();
+renderHistoryTape();
+updateControls();
+if (SFX.muted) soundBtn.textContent = '🔇';
+if (balance < 100) showRelief();
+</script>
+</body>
+</html>
