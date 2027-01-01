@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🚀 네온 에일리언 인베이드 — Neon Alien Invade</title>
+<style>
+    :root {
+        --bg0: #02030c;
+        --bg1: #0a0622;
+        --panel: #0d0a24;
+        --panel2: #171238;
+        --line: #2a2260;
+        --line2: #463aa6;
+        --cyan: #22f0ff;
+        --cyan2: #9ffcff;
+        --magenta: #ff3bd4;
+        --magenta2: #ff9df0;
+        --lime: #b6ff3b;
+        --gold: #ffc94a;
+        --gold2: #ffe38a;
+        --violet: #8a5cff;
+        --text: #eef0ff;
+        --sub: #8f93c8;
+        --green: #5cff9d;
+        --red: #ff556e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body { max-width: 100%; overflow-x: hidden; }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", Roboto, sans-serif;
+        background:
+            radial-gradient(ellipse at 50% -10%, rgba(138, 92, 255, 0.18), transparent 55%),
+            radial-gradient(ellipse at 100% 110%, rgba(255, 59, 212, 0.12), transparent 50%),
+            linear-gradient(180deg, var(--bg1) 0%, var(--bg0) 100%);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        padding: 10px 8px 26px;
+    }
+
+    .container { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* ---------- Header ---------- */
+    .header {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        padding: 10px 12px;
+        background: linear-gradient(180deg, rgba(138, 92, 255, 0.16), rgba(13, 10, 36, 0.92));
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(34, 240, 255, 0.10);
+    }
+    .h-left, .h-right { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+    .h-title { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+    .h-title b { font-size: 0.82rem; color: var(--cyan2); letter-spacing: -0.2px; white-space: nowrap; text-shadow: 0 0 10px rgba(34, 240, 255, 0.45); }
+    .h-title small { font-size: 0.52rem; color: var(--sub); letter-spacing: 0.4px; white-space: nowrap; }
+    .lobby-btn {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 7px 10px; border-radius: 10px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--line);
+        color: var(--text); text-decoration: none; font-size: 0.72rem; font-weight: 700;
+        white-space: nowrap;
+    }
+    .lobby-btn:hover { border-color: var(--cyan); color: var(--cyan2); }
+    .icon-btn {
+        width: 32px; height: 32px; border-radius: 10px; cursor: pointer;
+        background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line);
+        color: var(--text); font-size: 0.9rem; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .wallet {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 6px 10px; border-radius: 10px;
+        background: linear-gradient(180deg, rgba(255, 201, 74, 0.18), rgba(255, 201, 74, 0.05));
+        border: 1px solid rgba(255, 201, 74, 0.5);
+        font-weight: 800; font-size: 0.82rem; color: var(--gold2); white-space: nowrap;
+        transition: transform 0.15s ease;
+    }
+    .wallet.pop { animation: pop 0.28s ease; }
+    @keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+    /* ---------- Sub bar ---------- */
+    .subbar { display: flex; gap: 8px; }
+    .free-btn, .toggle-btn {
+        flex: 1; padding: 9px 8px; border-radius: 12px; cursor: pointer;
+        font-size: 0.72rem; font-weight: 800; color: var(--text);
+        border: 1px solid var(--line2); background: rgba(23, 18, 56, 0.7);
+        transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .free-btn { border-color: rgba(34, 240, 255, 0.55); color: var(--cyan2); background: linear-gradient(180deg, rgba(34, 240, 255, 0.14), rgba(23, 18, 56, 0.7)); }
+    .free-btn:active, .toggle-btn:active { transform: scale(0.97); }
+
+    /* ---------- HUD ---------- */
+    .hud { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 8px; }
+    .hud-card {
+        display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center;
+        padding: 8px 4px; border-radius: 14px; text-align: center;
+        background: linear-gradient(180deg, rgba(23, 18, 56, 0.85), rgba(13, 10, 36, 0.9));
+        border: 1px solid var(--line);
+        min-height: 66px; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hud-card small { font-size: 0.54rem; color: var(--sub); letter-spacing: 0.2px; white-space: nowrap; }
+    .hud-card b { font-size: 0.92rem; color: var(--text); line-height: 1.15; white-space: nowrap; }
+    .hud-card span { font-size: 0.53rem; color: var(--sub); line-height: 1.25; white-space: nowrap; }
+    .hud-card.cash b { color: var(--gold2); }
+    .hud-card.cash.hot { border-color: rgba(255, 201, 74, 0.8); box-shadow: 0 0 14px rgba(255, 201, 74, 0.32); }
+    .hud-card.cash.jack { border-color: var(--gold); box-shadow: 0 0 20px rgba(255, 227, 138, 0.55); animation: jackPulse 0.9s infinite alternate; }
+    @keyframes jackPulse { from { box-shadow: 0 0 10px rgba(255, 227, 138, 0.35); } to { box-shadow: 0 0 24px rgba(255, 227, 138, 0.8); } }
+    .hud-card.hits b { color: var(--lime); }
+
+    /* ---------- Wave ladder ---------- */
+    .ladder { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+    .lad {
+        display: flex; flex-direction: column; align-items: center; gap: 1px;
+        padding: 4px 1px; border-radius: 9px;
+        background: rgba(13, 10, 36, 0.8); border: 1px solid var(--line);
+        opacity: 0.5; transition: all 0.15s ease;
+    }
+    .lad b { font-size: 0.86rem; line-height: 1.05; }
+    .lad span { font-size: 0.44rem; color: var(--sub); white-space: nowrap; }
+    .lad.cur { opacity: 1; border-color: var(--cyan); box-shadow: 0 0 10px rgba(34, 240, 255, 0.45); }
+    .lad.cur span { color: var(--cyan2); }
+    .lad.done { opacity: 1; border-color: rgba(182, 255, 59, 0.75); background: rgba(182, 255, 59, 0.12); }
+    .lad.done span { color: var(--lime); }
+
+    /* ---------- Space stage ---------- */
+    .stage-wrap {
+        position: relative; height: 300px; width: 100%;
+        border-radius: 16px; overflow: hidden;
+        border: 1px solid var(--line2);
+        background: #03040f;
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), inset 0 0 30px rgba(0, 0, 0, 0.4);
+    }
+    #space { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+    .clash-banner {
+        position: absolute; left: 0; right: 0; top: 6%; text-align: center;
+        font-size: 1.55rem; font-weight: 900; letter-spacing: 1px;
+        opacity: 0; pointer-events: none; z-index: 4;
+    }
+    .clash-banner.win { color: #fff; text-shadow: 0 0 14px var(--cyan), 0 0 30px var(--magenta), 0 3px 0 #1a0a4a; }
+    .clash-banner.lose { color: #fff; text-shadow: 0 0 14px var(--red), 0 0 28px #c8203a, 0 3px 0 #5a0a14; }
+    .clash-banner.show { animation: clashPop 0.9s ease-out; }
+    @keyframes clashPop {
+        0% { opacity: 0; transform: scale(0.4) rotate(-7deg); }
+        18% { opacity: 1; transform: scale(1.16) rotate(2deg); }
+        45% { transform: scale(1) rotate(0); }
+        80% { opacity: 1; }
+        100% { opacity: 0; transform: scale(1.05); }
+    }
+
+    .float-win {
+        position: absolute; left: 0; right: 0; top: 56%; text-align: center;
+        font-size: 1.35rem; font-weight: 900; color: var(--cyan2);
+        text-shadow: 0 0 12px rgba(34, 240, 255, 0.85), 0 2px 0 rgba(0, 0, 0, 0.6);
+        opacity: 0; pointer-events: none; z-index: 4;
+    }
+    .float-win small { display: block; font-size: 0.7rem; color: #d8f8ff; font-weight: 700; margin-top: 2px; text-shadow: none; }
+    .float-win.show { animation: floatUp 1.25s ease-out; }
+    @keyframes floatUp {
+        0% { opacity: 0; transform: translateY(14px) scale(0.8); }
+        20% { opacity: 1; transform: translateY(0) scale(1.07); }
+        70% { opacity: 1; transform: translateY(-8px) scale(1); }
+        100% { opacity: 0; transform: translateY(-24px) scale(0.98); }
+    }
+
+    /* ---------- Status ---------- */
+    .status-row { display: flex; align-items: center; gap: 8px; }
+    .status-text {
+        flex: 1; min-width: 0; font-size: 0.68rem; line-height: 1.4; color: var(--sub);
+        background: rgba(13, 10, 36, 0.75); border: 1px solid var(--line);
+        border-radius: 12px; padding: 8px 10px; min-height: 40px;
+        display: flex; align-items: center;
+    }
+    .status-text.gold { color: var(--cyan2); border-color: rgba(34, 240, 255, 0.5); }
+    .paytag {
+        flex: 0 0 auto; min-width: 68px; text-align: center;
+        padding: 8px 10px; border-radius: 12px;
+        background: rgba(13, 10, 36, 0.85); border: 1px solid var(--line);
+        font-size: 0.92rem; font-weight: 900; color: var(--gold2);
+    }
+    .paytag.flash { animation: payFlash 0.6s ease; }
+    @keyframes payFlash { 0% { transform: scale(1); box-shadow: 0 0 0 rgba(255, 227, 138, 0); } 35% { transform: scale(1.12); box-shadow: 0 0 18px rgba(255, 227, 138, 0.7); } 100% { transform: scale(1); } }
+
+    /* ---------- Auto cashout ---------- */
+    .auto-bar {
+        display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+        padding: 7px 8px; border-radius: 12px;
+        background: rgba(13, 10, 36, 0.75); border: 1px solid var(--line);
+    }
+    .auto-label { font-size: 0.62rem; font-weight: 800; color: var(--sub); margin-right: 2px; white-space: nowrap; }
+    .auto-opt {
+        flex: 1 0 auto; min-width: 34px; padding: 5px 4px; border-radius: 8px; cursor: pointer;
+        font-size: 0.6rem; font-weight: 800; color: var(--sub);
+        background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+        transition: all 0.12s ease;
+    }
+    .auto-opt.on { color: #06121f; background: linear-gradient(180deg, var(--cyan2), var(--cyan)); border-color: var(--cyan); box-shadow: 0 0 10px rgba(34, 240, 255, 0.45); }
+
+    /* ---------- Actions ---------- */
+    .actions { display: grid; grid-template-columns: 1fr 1.05fr; gap: 8px; }
+    .start-btn, .cash-btn {
+        padding: 14px 8px; border-radius: 15px; border: none; cursor: pointer;
+        font-size: 0.86rem; font-weight: 900; letter-spacing: -0.2px;
+        transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.2s ease;
+        white-space: nowrap;
+    }
+    .start-btn {
+        color: #04121f;
+        background: linear-gradient(180deg, #9ffcff 0%, #22f0ff 45%, #2a7dff 100%);
+        box-shadow: 0 5px 0 #123a8a, 0 8px 18px rgba(34, 240, 255, 0.32);
+    }
+    .cash-btn {
+        color: #2a1a00;
+        background: linear-gradient(180deg, var(--gold2) 0%, var(--gold) 50%, #c08a1e 100%);
+        box-shadow: 0 5px 0 #7a5210, 0 8px 18px rgba(255, 201, 74, 0.25);
+    }
+    .cash-btn.ready { animation: readyGlow 0.9s infinite alternate; }
+    @keyframes readyGlow { from { box-shadow: 0 5px 0 #7a5210, 0 0 10px rgba(255, 201, 74, 0.35); } to { box-shadow: 0 5px 0 #7a5210, 0 0 24px rgba(255, 227, 138, 0.8); } }
+    .start-btn:active:not(:disabled), .cash-btn:active:not(:disabled) { transform: translateY(2px); }
+    .start-btn:disabled, .cash-btn:disabled { filter: grayscale(0.7) brightness(0.62); cursor: not-allowed; box-shadow: none; animation: none; }
+
+    /* ---------- Weapon deck ---------- */
+    .weapons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .weapon-btn {
+        display: flex; flex-direction: column; align-items: center; gap: 1px;
+        padding: 8px 3px 7px; border-radius: 13px; cursor: pointer;
+        background: linear-gradient(180deg, rgba(23, 18, 56, 0.92), rgba(13, 10, 36, 0.96));
+        border: 1px solid var(--line2); color: var(--text);
+        transition: transform 0.08s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .weapon-btn .wi-emoji { font-size: 1.15rem; line-height: 1.1; }
+    .weapon-btn .wi-name { font-size: 0.68rem; font-weight: 900; white-space: nowrap; }
+    .weapon-btn .wi-tag { font-size: 0.5rem; color: var(--sub); }
+    .weapon-btn .wi-prob { font-size: 0.62rem; font-weight: 800; color: var(--cyan2); white-space: nowrap; }
+    .weapon-btn .wi-next { font-size: 0.58rem; color: var(--sub); white-space: nowrap; }
+    .weapon-btn:not(:disabled):hover { border-color: var(--cyan); }
+    .weapon-btn:not(:disabled):active { transform: scale(0.97); }
+    .weapon-btn:disabled { filter: grayscale(0.6) brightness(0.62); cursor: not-allowed; }
+    .weapon-btn.active { border-color: var(--cyan); box-shadow: 0 0 12px rgba(34, 240, 255, 0.4); }
+    .weapon-btn[data-weapon="1"].active { border-color: var(--magenta); box-shadow: 0 0 12px rgba(255, 59, 212, 0.4); }
+    .weapon-btn[data-weapon="1"] .wi-prob { color: var(--magenta2); }
+    .weapon-btn[data-weapon="2"].active { border-color: var(--gold); box-shadow: 0 0 12px rgba(255, 201, 74, 0.4); }
+    .weapon-btn[data-weapon="2"] .wi-prob { color: var(--gold2); }
+
+    /* ---------- Bet panel ---------- */
+    .bet-panel {
+        display: flex; flex-direction: column; gap: 6px;
+        padding: 8px 10px; border-radius: 14px;
+        background: rgba(13, 10, 36, 0.75); border: 1px solid var(--line);
+    }
+    .bet-row { display: flex; align-items: center; gap: 5px; }
+    .bet-label { font-size: 0.62rem; color: var(--sub); font-weight: 700; }
+    #betText { font-size: 0.86rem; font-weight: 900; color: var(--gold2); margin-right: auto; padding-left: 2px; }
+    .adjust {
+        padding: 6px 8px; border-radius: 8px; cursor: pointer;
+        font-size: 0.62rem; font-weight: 800; color: var(--text);
+        background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line);
+    }
+    .adjust:active { transform: scale(0.95); }
+    .preset-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .preset {
+        padding: 8px 4px; border-radius: 9px; cursor: pointer;
+        font-size: 0.68rem; font-weight: 800; color: var(--sub);
+        background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+        transition: all 0.12s ease;
+    }
+    .preset.active { color: #201600; background: linear-gradient(180deg, var(--gold2), var(--gold)); border-color: var(--gold); }
+
+    /* ---------- Stats ---------- */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .stat {
+        display: flex; flex-direction: column; gap: 2px; align-items: center;
+        padding: 7px 3px; border-radius: 11px; text-align: center;
+        background: rgba(13, 10, 36, 0.78); border: 1px solid var(--line);
+    }
+    .stat-label { font-size: 0.52rem; color: var(--sub); white-space: nowrap; }
+    .stat-val { font-size: 0.74rem; font-weight: 800; color: var(--text); white-space: nowrap; }
+    .stat-val.gold { color: var(--gold2); }
+    .stat-val.up { color: var(--green); }
+    .stat-val.down { color: var(--red); }
+
+    /* ---------- History ---------- */
+    .history-wrap { padding: 8px 10px; border-radius: 14px; background: rgba(13, 10, 36, 0.65); border: 1px solid var(--line); }
+    .history-title { font-size: 0.58rem; color: var(--sub); font-weight: 800; margin-bottom: 5px; }
+    .history-tape { display: flex; flex-wrap: wrap; gap: 4px; min-height: 24px; }
+    .hist {
+        padding: 4px 7px; border-radius: 8px; font-size: 0.6rem; font-weight: 800;
+        background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); color: var(--sub);
+        white-space: nowrap;
+    }
+    .hist.w { color: var(--cyan2); border-color: rgba(34, 240, 255, 0.5); background: rgba(34, 240, 255, 0.08); }
+    .hist.big { color: var(--gold2); border-color: rgba(255, 227, 138, 0.7); background: rgba(255, 201, 74, 0.14); }
+    .hist.jackpot { color: #fff; border-color: var(--gold); background: linear-gradient(90deg, rgba(255, 201, 74, 0.5), rgba(255, 59, 212, 0.34)); box-shadow: 0 0 10px rgba(255, 227, 138, 0.5); }
+    .hist.bust { color: var(--red); border-color: rgba(255, 85, 110, 0.55); background: rgba(255, 85, 110, 0.12); }
+
+    /* ---------- Pay table ---------- */
+    .pay-section { padding: 10px 10px 12px; border-radius: 14px; background: rgba(13, 10, 36, 0.65); border: 1px solid var(--line); }
+    .pay-title { font-size: 0.72rem; font-weight: 800; color: var(--cyan2); margin-bottom: 7px; }
+    .pay-grid { display: flex; flex-direction: column; gap: 5px; }
+    .pay-card {
+        display: flex; flex-direction: column; gap: 3px;
+        padding: 6px 8px; border-radius: 10px;
+        background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(42, 34, 96, 0.8);
+    }
+    .pc-head { display: flex; align-items: center; gap: 6px; font-size: 0.64rem; }
+    .pc-head .pc-emoji { font-size: 1rem; line-height: 1; }
+    .pc-name { font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pc-rank { margin-left: auto; font-size: 0.52rem; color: var(--sub); white-space: nowrap; }
+    .pc-weapons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+    .pc-weapon {
+        padding: 3px 2px; border-radius: 7px; text-align: center; line-height: 1.35;
+        background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(42, 34, 96, 0.6);
+        font-size: 0.5rem; color: var(--sub);
+    }
+    .pc-weapon b { display: block; color: var(--cyan2); font-size: 0.56rem; white-space: nowrap; }
+    .pay-note { margin-top: 8px; font-size: 0.6rem; color: var(--sub); line-height: 1.55; }
+    .pay-note b { color: var(--gold2); }
+
+    .footer-note { text-align: center; font-size: 0.54rem; color: #4a4a80; padding: 4px 0 2px; }
+
+    /* ---------- Overlays ---------- */
+    #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 90; }
+    #screenFlash { position: fixed; inset: 0; pointer-events: none; z-index: 85; opacity: 0; background: radial-gradient(circle at 50% 45%, rgba(190, 240, 255, 0.85), rgba(190, 240, 255, 0) 70%); }
+    #screenFlash.on { animation: flash 0.5s ease-out; }
+    @keyframes flash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+
+    .win-overlay {
+        position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        pointer-events: none; z-index: 80; opacity: 0; transform: scale(0.85);
+        transition: opacity 0.2s ease, transform 0.2s ease; text-align: center; padding: 20px;
+        background: radial-gradient(circle at 50% 50%, rgba(3, 4, 15, 0.74), rgba(3, 4, 15, 0) 70%);
+    }
+    .win-overlay.show { opacity: 1; transform: scale(1); }
+    .wo-title { font-size: 2.1rem; font-weight: 900; letter-spacing: 1px; color: var(--gold2); text-shadow: 0 0 18px rgba(255, 227, 138, 0.9), 0 3px 0 rgba(0, 0, 0, 0.6); }
+    .wo-amount { font-size: 2.4rem; font-weight: 900; color: #fff; text-shadow: 0 0 18px rgba(34, 240, 255, 0.85); margin-top: 4px; }
+    .wo-mult { font-size: 0.9rem; font-weight: 800; color: #d8f8ff; margin-top: 4px; }
+
+    .overlay {
+        position: fixed; inset: 0; background: rgba(2, 3, 12, 0.88);
+        display: none; align-items: center; justify-content: center; z-index: 100; padding: 18px;
+    }
+    .overlay.show { display: flex; }
+    .modal {
+        width: 100%; max-width: 400px; max-height: 84vh; overflow-y: auto;
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        border: 1px solid var(--line2); border-radius: 18px; padding: 18px 16px 14px;
+        text-align: center; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+    }
+    .modal h3 { font-size: 0.98rem; color: var(--cyan2); margin-bottom: 8px; }
+    .modal p { font-size: 0.7rem; color: var(--sub); line-height: 1.55; margin-bottom: 8px; }
+    .modal ul { font-size: 0.66rem; color: var(--text); line-height: 1.62; text-align: left; padding-left: 14px; display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .modal ul b { color: var(--cyan2); }
+    .modal ul li::marker { color: var(--magenta); }
+    .ad-track { height: 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin: 10px 0 8px; }
+    .ad-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--violet), var(--cyan)); transition: width 0.1s linear; }
+    #adTime { font-size: 0.66rem; color: var(--sub); margin-bottom: 10px; }
+    .modal-btn {
+        width: 100%; padding: 12px; border-radius: 12px; border: none; cursor: pointer;
+        font-size: 0.8rem; font-weight: 900; color: #06121f;
+        background: linear-gradient(180deg, var(--cyan2), var(--cyan));
+        margin-top: 4px;
+    }
+    .modal-btn.ghost { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line2); color: var(--sub); margin-top: 8px; }
+    .rules-table { width: 100%; border-collapse: collapse; font-size: 0.56rem; margin: 6px 0 10px; text-align: left; }
+    .rules-table th, .rules-table td { padding: 3px 3px; border-bottom: 1px solid rgba(42, 34, 96, 0.6); white-space: nowrap; }
+    .rules-table th { color: var(--sub); font-weight: 700; }
+    .rules-table td.g { color: var(--cyan2); font-weight: 800; }
+
+    @media (max-width: 420px) {
+        body { padding: 8px 6px 22px; }
+        .container { gap: 8px; }
+        .stage-wrap { height: 272px; }
+        .h-title b { font-size: 0.74rem; }
+        .h-title small { display: none; }
+        .hud-card b { font-size: 0.84rem; }
+        .start-btn, .cash-btn { font-size: 0.76rem; padding: 13px 4px; }
+        .stat-val { font-size: 0.66rem; }
+        .stat-label { font-size: 0.48rem; }
+        .auto-label { width: 100%; }
+        .clash-banner { font-size: 1.35rem; }
+        .float-win { top: 52%; }
+        .weapon-btn .wi-name { font-size: 0.6rem; }
+    }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="screenFlash"></div>
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="h-left">
+            <a class="lobby-btn" href="../index.html">🏠 로비</a>
+            <div class="h-title"><b>🚀 네온 에일리언 인베이드</b><small>NEON ALIEN INVADE</small></div>
+        </div>
+        <div class="h-right">
+            <button class="icon-btn" id="soundBtn" title="사운드">🔊</button>
+            <div class="wallet"><span>🪙</span><span id="balanceText">10,000</span></div>
+        </div>
+    </div>
+
+    <!-- Sub bar -->
+    <div class="subbar">
+        <button class="free-btn" id="freeBtn">📺 무료 칩 +5,000</button>
+        <button class="toggle-btn" id="rulesBtn">❔ 배당표·규칙</button>
+    </div>
+
+    <!-- HUD -->
+    <div class="hud">
+        <div class="hud-card">
+            <small>🛸 현재 웨이브</small>
+            <b id="hudWave">🛸 정찰 드론</b>
+            <span id="hudWaveSub">1/6 · SCOUT DRONE (대기)</span>
+        </div>
+        <div class="hud-card cash" id="cashBadge">
+            <small>💰 워프 이탈</small>
+            <b id="hudMult">×—</b>
+            <span id="hudMultSub">첫 격추 후 가능</span>
+        </div>
+        <div class="hud-card hits">
+            <small>🎯 격추</small>
+            <b id="hudHits">0웨이브</b>
+            <span id="hudHitsSub">최고 0웨이브</span>
+        </div>
+    </div>
+
+    <!-- Wave ladder -->
+    <div class="ladder" id="ladder"></div>
+
+    <!-- Space stage -->
+    <div class="stage-wrap" id="stageWrap" data-wave="0" data-hits="0" data-phase="ready">
+        <canvas id="space"></canvas>
+        <div class="clash-banner" id="clashBanner">🔫 레이저 명중!</div>
+        <div class="float-win" id="floatWin"></div>
+    </div>
+
+    <!-- Status -->
+    <div class="status-row">
+        <div class="status-text" id="statusText">베팅을 고르고 🚀 출격을 누르세요</div>
+        <div class="paytag" id="payTag">0</div>
+    </div>
+
+    <!-- Auto cashout -->
+    <div class="auto-bar" id="autoBar">
+        <span class="auto-label">🤖 자동 워프 이탈</span>
+        <button class="auto-opt on" data-auto="0">OFF</button>
+        <button class="auto-opt" data-auto="1.5">×1.5</button>
+        <button class="auto-opt" data-auto="2">×2</button>
+        <button class="auto-opt" data-auto="3">×3</button>
+        <button class="auto-opt" data-auto="5">×5</button>
+        <button class="auto-opt" data-auto="10">×10</button>
+        <button class="auto-opt" data-auto="20">×20</button>
+        <button class="auto-opt" data-auto="50">×50</button>
+        <button class="auto-opt" data-auto="100">×100</button>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+        <button class="start-btn" id="startBtn">🚀 출격 (500)</button>
+        <button class="cash-btn" id="cashBtn" disabled>💰 워프 이탈</button>
+    </div>
+
+    <!-- Weapon deck -->
+    <div class="weapons" id="weaponRow">
+        <button class="weapon-btn" data-weapon="0" disabled>
+            <span class="wi-emoji">🔫</span>
+            <span class="wi-name">레이저 연사</span>
+            <span class="wi-tag">안전</span>
+            <span class="wi-prob">격추 80%</span>
+            <span class="wi-next">→ ×1.20</span>
+        </button>
+        <button class="weapon-btn" data-weapon="1" disabled>
+            <span class="wi-emoji">⚡</span>
+            <span class="wi-name">이온 빔</span>
+            <span class="wi-tag">균형</span>
+            <span class="wi-prob">격추 62.5%</span>
+            <span class="wi-next">→ ×1.54</span>
+        </button>
+        <button class="weapon-btn" data-weapon="2" disabled>
+            <span class="wi-emoji">💥</span>
+            <span class="wi-name">블랙홀 미사일</span>
+            <span class="wi-tag">모험</span>
+            <span class="wi-prob">격추 50%</span>
+            <span class="wi-next">→ ×1.92</span>
+        </button>
+    </div>
+
+    <!-- Bet panel -->
+    <div class="bet-panel">
+        <div class="bet-row">
+            <span class="bet-label">베팅</span>
+            <b id="betText">500</b>
+            <button class="adjust" data-adj="half">½</button>
+            <button class="adjust" data-adj="double">2X</button>
+            <button class="adjust" data-adj="max">MAX</button>
+            <button class="adjust" data-adj="allin">ALL IN</button>
+        </div>
+        <div class="preset-row">
+            <button class="preset" data-bet="100">100</button>
+            <button class="preset" data-bet="500">500</button>
+            <button class="preset" data-bet="1000">1K</button>
+            <button class="preset" data-bet="5000">5K</button>
+            <button class="preset" data-bet="10000">10K</button>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+        <div class="stat"><span class="stat-label">총 라운드</span><span class="stat-val" id="statRounds">0</span></div>
+        <div class="stat"><span class="stat-label">격추</span><span class="stat-val gold" id="statWins">0</span></div>
+        <div class="stat"><span class="stat-label">승률</span><span class="stat-val" id="statRate">0.0%</span></div>
+        <div class="stat"><span class="stat-label">순손익</span><span class="stat-val" id="statNet">0</span></div>
+        <div class="stat"><span class="stat-label">최고 배수</span><span class="stat-val gold" id="statMaxMult">0x</span></div>
+        <div class="stat"><span class="stat-label">최대 당첨</span><span class="stat-val gold" id="statMaxWin">0</span></div>
+        <div class="stat"><span class="stat-label">최고 웨이브</span><span class="stat-val gold" id="statMaxWave">0웨이브</span></div>
+        <div class="stat"><span class="stat-label">실드 붕괴</span><span class="stat-val" id="statLosses">0</span></div>
+    </div>
+
+    <!-- History -->
+    <div class="history-wrap">
+        <div class="history-title">📜 최근 12라운드</div>
+        <div class="history-tape" id="historyTape"></div>
+    </div>
+
+    <!-- Pay table -->
+    <div class="pay-section">
+        <div class="pay-title">🚀 은하 6웨이브 · 웨이브별 3가지 무기 (격추 확률 · 격추 전 배율)</div>
+        <div class="pay-grid" id="payGrid"></div>
+        <div class="pay-note" id="payNote"></div>
+    </div>
+
+    <div class="footer-note">🚀 Neon Alien Invade · 67th Mini Game · Powered by RoyMing-Lab</div>
+</div>
+
+<!-- Win overlay -->
+<div class="win-overlay" id="winOverlay">
+    <div class="wo-title" id="woTitle">BIG WIN</div>
+    <div class="wo-amount" id="woAmount">+0</div>
+    <div class="wo-mult" id="woMult">0.00x</div>
+</div>
+
+<!-- Ad modal -->
+<div class="overlay" id="adOverlay">
+    <div class="modal">
+        <h3>📺 보상형 광고 시청</h3>
+        <p>5초 후 <b style="color:var(--gold2)">+5,000칩</b>이 무료로 충전됩니다.<br>중간에 건너뛰면 지급되지 않아요.</p>
+        <div class="ad-track"><div class="ad-fill" id="adFill"></div></div>
+        <div id="adTime">5초 후 충전 완료...</div>
+        <button class="modal-btn ghost" id="adSkipBtn">건너뛰기 (미지급)</button>
+    </div>
+</div>
+
+<!-- Relief modal -->
+<div class="overlay" id="reliefOverlay">
+    <div class="modal">
+        <h3>🚨 긴급 구호금</h3>
+        <p>보유 칩이 100칩 미만이에요.<br>요격을 이어갈 수 있도록 <b style="color:var(--gold2)">+2,000칩</b>을 드립니다.</p>
+        <button class="modal-btn" id="reliefBtn">구호금 받고 계속하기</button>
+        <button class="modal-btn ghost" id="reliefAdBtn">📺 광고 보고 +5,000 더 받기</button>
+    </div>
+</div>
+
+<!-- Rules modal -->
+<div class="overlay" id="rulesOverlay">
+    <div class="modal">
+        <h3>🚀 네온 에일리언 인베이드 규칙</h3>
+        <ul>
+            <li><b>① 베팅 → 🚀 출격</b>: 은하 함선을 몰고 침공 웨이브 6단계(🛸 정찰 드론 → 👾 플라즈마 인베이더 → 🛰️ 방어 위성 → 🦑 성운 크라켄 → 🛡️ 드레드노트 함선 → 👑 모선 마더십)를 차례로 요격합니다.</li>
+            <li><b>② 매 웨이브 3가지 무기</b>: <b>🔫 레이저 연사(안전) · ⚡ 이온 빔(균형) · 💥 블랙홀 미사일(모험)</b> — 격추 확률 × 배율 = 1 인 공정 배율이라 무기 선택은 위험·보상 성향만 바꿉니다.</li>
+            <li><b>③ 격추 성공하면 배수 상승</b>: 언제든 <b>💰 워프 이탈</b> 가능. <b>실패하면 💥 실드 붕괴</b> — 베팅 몰수.</li>
+            <li><b>④ 모선 마더십(6웨이브) 격파</b>: 자동 정산 + 👑 모선 격파 오버레이·컨페티.</li>
+            <li><b>⑤ 격추 배수 = 0.96 × 누적 무기 배율</b> (은하 방어막 세금 4%, 소수 둘째 자리 반올림). 어느 무기로 어느 웨이브에서 멈추든 이론 <b>RTP 95.80~96.25%</b> — 최적 전략 상한 96.25%, 100% 초과 0.</li>
+            <li><b>⑥ BIG WIN 15x · MEGA WIN 50x · JACKPOT 200x</b>. 잔고 100칩 미만이면 구호금 +2,000칩.</li>
+        </ul>
+        <div id="rulesTable"></div>
+        <button class="modal-btn" id="rulesClose">닫기</button>
+    </div>
+</div>
+
+<script src="../shared/wallet.js"></script>
+<script>
+/* ===== CORE_START ===== */
+'use strict';
+
+var NEONALIEN = (function () {
+    var NSTAGES = 6;
+    var TAX_NUM = 96;      /* 은하 방어막 세금 4% → 0.96 */
+    var BIG_MULT = 15, MEGA_MULT = 50, JACKPOT_MULT = 200;
+
+    /* 은하 침공 6웨이브 · 무기 3종 (p = 격추 확률, g = 격추 전 배율×100). 모든 (p, g) 는 p × g = 1 (공정). */
+    var STAGES = [
+        { id: 1, name: '정찰 드론', short: '드론', en: 'SCOUT DRONE', emoji: '🛸', round: '1웨이브', p: [0.80, 0.625, 0.50], g: [125, 160, 200] },
+        { id: 2, name: '플라즈마 인베이더', short: '인베이더', en: 'PLASMA INVADER', emoji: '👾', round: '2웨이브', p: [0.625, 0.50, 0.40], g: [160, 200, 250] },
+        { id: 3, name: '방어 위성', short: '위성', en: 'DEFENSE SATELLITE', emoji: '🛰️', round: '3웨이브', p: [0.50, 0.40, 0.25], g: [200, 250, 400] },
+        { id: 4, name: '성운 크라켄', short: '크라켄', en: 'NEBULA KRAKEN', emoji: '🦑', round: '4웨이브', p: [0.40, 0.3125, 0.20], g: [250, 320, 500] },
+        { id: 5, name: '드레드노트 함선', short: '드레드', en: 'DREADNOUGHT', emoji: '🛡️', round: '5웨이브', p: [0.25, 0.20, 0.125], g: [400, 500, 800] },
+        { id: 6, name: '모선 마더십', short: '마더십', en: 'MOTHERSHIP', emoji: '👑', round: '6웨이브', p: [0.20, 0.125, 0.10], g: [500, 800, 1000] }
+    ];
+    var WEAPONS = [
+        { key: 'laser', name: '레이저 연사', emoji: '🔫', tag: '안전' },
+        { key: 'ion', name: '이온 빔', emoji: '⚡', tag: '균형' },
+        { key: 'blackhole', name: '블랙홀 미사일', emoji: '💥', tag: '모험' }
+    ];
+
+    /* fair100 = 격추 전 공정 배수 ×100 · net100 = 워프 이탈 배수 ×100 (0.96 곱해 소수 둘째 자리 반올림) */
+    function net100Of(fair100) { return Math.round(fair100 * TAX_NUM / 100); }
+    function gain100Of(fair100, gain100) { return Math.floor(fair100 * gain100 / 100); }
+    function payoutFor(stake, net100) { return Math.floor(stake * net100 / 100); }
+    function probOf(stage, weapon) { return STAGES[stage].p[weapon]; }
+    function gainOf(stage, weapon) { return STAGES[stage].g[weapon]; }
+
+    /* 격추 판정 — Math.random 스트림 1회 소비 (교차검증/시뮬레이션용) */
+    function weaponHit(stage, weapon) { return Math.random() < STAGES[stage].p[weapon]; }
+
+    /* 한 라운드 전체 진행 CORE.
+       policy(stage, hits, fair100, net100) -> {weapon:0|1|2} | {cashout:true} | null(기본 0) */
+    function playRound(stake, policy) {
+        var fair100 = 100, net100 = 0, hits = 0;
+        for (var stage = 0; stage < NSTAGES; stage++) {
+            var act = policy(stage, hits, fair100, net100) || { weapon: 0 };
+            if (act.cashout && hits > 0) {
+                return { kind: 'cashout', hits: hits, stage: stage, fair100: fair100, net100: net100, payout: payoutFor(stake, net100) };
+            }
+            var weapon = act.weapon || 0;
+            if (!weaponHit(stage, weapon)) {
+                return { kind: 'breach', hits: hits, stage: stage, fair100: fair100, net100: 0, payout: 0, lostAt: stage, lostWeapon: weapon };
+            }
+            hits++;
+            fair100 = gain100Of(fair100, STAGES[stage].g[weapon]);
+            net100 = net100Of(fair100);
+        }
+        return { kind: 'mothership', hits: NSTAGES, stage: NSTAGES, fair100: fair100, net100: net100, payout: payoutFor(stake, net100) };
+    }
+
+    return {
+        NSTAGES: NSTAGES, TAX_NUM: TAX_NUM, BIG_MULT: BIG_MULT, MEGA_MULT: MEGA_MULT, JACKPOT_MULT: JACKPOT_MULT,
+        STAGES: STAGES, WEAPONS: WEAPONS,
+        net100Of: net100Of, gain100Of: gain100Of, payoutFor: payoutFor,
+        probOf: probOf, gainOf: gainOf, weaponHit: weaponHit, playRound: playRound
+    };
+})();
+/* ===== CORE_END ===== */
+
+const $ = id => document.getElementById(id);
+const STORE_STATS = 'nai_neon_stats_v1';
+const STORE_HISTORY = 'nai_neon_history_v1';
+const STORE_BET = 'nai_neon_bet_v1';
+const STORE_SOUND = 'nai_neon_sound_v1';
+const HISTORY_MAX = 12;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+
+const balanceText = $('balanceText');
+const walletEl = document.querySelector('.wallet');
+const startBtn = $('startBtn');
+const cashBtn = $('cashBtn');
+const statusEl = $('statusText');
+const payTag = $('payTag');
+const floatWin = $('floatWin');
+const betText = $('betText');
+const historyTape = $('historyTape');
+const payGrid = $('payGrid');
+const payNote = $('payNote');
+const stageWrap = $('stageWrap');
+const soundBtn = $('soundBtn');
+const clashBanner = $('clashBanner');
+const weaponBtns = Array.from(document.querySelectorAll('.weapon-btn'));
+
+let balance = 10000;
+let bet = 500;
+let busy = false;
+let inRound = false;
+let depth = 0;           /* 현재 요격할 웨이브 인덱스 0..5 · 6 = 모선 마더십 격파 */
+let hits = 0;            /* 이번 라운드 격추 웨이브 수 */
+let fair100 = 100;       /* 격추 전 공정 배수 ×100 */
+let net100 = 0;          /* 현재 워프 이탈 배수 ×100 */
+let roundStake = 0;
+let autoTarget = 0;      /* 0 = OFF, 그 외 배수 */
+let lastWeapon = 0;
+let roundToken = 0;
+let stats = { rounds: 0, wins: 0, net: 0, maxMult: 0, maxWin: 0, maxWave: 0, losses: 0, motherships: 0 };
+let history = [];
+
+/* ---------------- Sound (Web Audio) ---------------- */
+const SFX = (() => {
+    let ctx = null;
+    let muted = false;
+    try { muted = localStorage.getItem(STORE_SOUND) === '1'; } catch (e) {}
+
+    function ensure() {
+        if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try { ctx = new AC(); } catch (e) { return null; }
+        return ctx;
+    }
+    function tone(freq, dur, type, gain, when, slideTo) {
+        if (muted) return;
+        const c = ensure(); if (!c) return;
+        try {
+            const t0 = c.currentTime + (when || 0);
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(Math.max(20, freq), t0);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + dur);
+            const peak = gain === undefined ? 0.05 : gain;
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(peak, t0 + Math.min(0.02, dur * 0.3));
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(g); g.connect(c.destination);
+            osc.start(t0); osc.stop(t0 + dur + 0.03);
+        } catch (e) {}
+    }
+    function noise(dur, gain, when, freq, q) {
+        if (muted) return;
+        const c = ensure(); if (!c) return;
+        try {
+            const t0 = c.currentTime + (when || 0);
+            const len = Math.max(1, Math.floor(c.sampleRate * dur));
+            const buf = c.createBuffer(1, len, c.sampleRate);
+            const dd = buf.getChannelData(0);
+            let ns = 24681357;   /* 전용 LCG (Math.random 은 격추 확률 전용) */
+            for (let i = 0; i < len; i++) {
+                ns = (Math.imul(ns, 1664525) + 1013904223) >>> 0;
+                dd[i] = ((ns / 4294967296) * 2 - 1) * (1 - i / len);
+            }
+            const src = c.createBufferSource(); src.buffer = buf;
+            const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq || 1800; bp.Q.value = q || 1;
+            const g = c.createGain(); g.gain.value = gain || 0.1;
+            src.connect(bp); bp.connect(g); g.connect(c.destination);
+            src.start(t0);
+        } catch (e) {}
+    }
+
+    return {
+        get muted() { return muted; },
+        ensure: ensure,
+        toggle() {
+            muted = !muted;
+            try { localStorage.setItem(STORE_SOUND, muted ? '1' : '0'); } catch (e) {}
+            if (!muted) { ensure(); tone(980, 0.08, 'sine', 0.05); }
+            return muted;
+        },
+        click() { tone(880, 0.04, 'square', 0.026); },
+        bet() { tone(1180, 0.05, 'triangle', 0.045); tone(880, 0.07, 'triangle', 0.04, 0.05); },
+        engine() {
+            /* 함선 출격 이륙 */
+            tone(160, 0.34, 'sawtooth', 0.045, 0.02, 520);
+            tone(320, 0.24, 'triangle', 0.04, 0.14, 640);
+            noise(0.26, 0.05, 0.04, 700, 0.7);
+        },
+        fire(w) {
+            if (w === 2) {
+                /* 블랙홀 미사일: 중저음 워프 */
+                tone(180, 0.3, 'sine', 0.07, 0, 42);
+                tone(90, 0.28, 'sawtooth', 0.05, 0.02, 30);
+                noise(0.24, 0.05, 0.02, 320, 0.5);
+            } else if (w === 1) {
+                /* 이온 빔: 상승 스윕 */
+                tone(240, 0.3, 'sawtooth', 0.05, 0, 1400);
+                tone(520, 0.26, 'square', 0.035, 0.03, 1900);
+            } else {
+                /* 레이저 연사: 3연발 펄스 */
+                tone(1500, 0.1, 'square', 0.045, 0, 420);
+                tone(1300, 0.1, 'square', 0.045, 0.1, 380);
+                tone(1100, 0.12, 'square', 0.045, 0.2, 320);
+            }
+        },
+        explode(w) {
+            noise(0.42, 0.14, 0, w === 2 ? 160 : 420, 0.6);
+            tone(w === 2 ? 70 : 120, 0.42, 'sine', 0.09, 0, 36);
+            if (w === 1) tone(1300, 0.2, 'triangle', 0.05, 0.02, 360);
+            if (w === 0) noise(0.16, 0.09, 0.04, 2600, 1.4);
+            if (w === 2) tone(52, 0.5, 'sawtooth', 0.06, 0.06, 26);
+        },
+        waveIn() {
+            /* 다음 웨이브 워프 등장 */
+            tone(340, 0.18, 'triangle', 0.045, 0, 620);
+            tone(620, 0.2, 'triangle', 0.04, 0.12, 900);
+        },
+        enemyFire() { tone(900, 0.18, 'square', 0.045, 0, 240); noise(0.14, 0.06, 0, 900, 1); },
+        shieldBreak() { noise(0.4, 0.15, 0, 2400, 1.6); tone(520, 0.34, 'sawtooth', 0.06, 0.01, 90); },
+        shipDown() { noise(0.5, 0.12, 0, 180, 0.5); tone(110, 0.48, 'sine', 0.085, 0, 40); tone(70, 0.42, 'sawtooth', 0.05, 0.08, 34); },
+        win() { tone(659, 0.09, 'triangle', 0.06); tone(880, 0.13, 'triangle', 0.06, 0.08); },
+        warp() { tone(300, 0.42, 'sawtooth', 0.05, 0, 2400); noise(0.4, 0.06, 0.02, 1800, 0.8); },
+        cashout() {
+            [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, 'triangle', 0.06, i * 0.08));
+            noise(0.25, 0.04, 0.05, 2500, 1);
+        },
+        bigWin() {
+            [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.18, 'triangle', 0.07, i * 0.09));
+            tone(1568, 0.5, 'sine', 0.06, 0.48);
+        },
+        jackpot() {
+            [392, 523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.2, 'triangle', 0.07, i * 0.085));
+            [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.5, 'sine', 0.05, 0.75 + i * 0.11));
+            noise(0.5, 0.06, 0.02, 3000, 1);
+        },
+        reward() { tone(880, 0.1, 'triangle', 0.06); tone(1320, 0.16, 'sine', 0.06, 0.1); },
+        relief() { tone(660, 0.12, 'sine', 0.05); tone(990, 0.18, 'sine', 0.05, 0.12); },
+        bad() { tone(220, 0.18, 'sawtooth', 0.05, 0, 110); }
+    };
+})();
+
+/* ---------------- Deep space scene (Canvas) ---------------- */
+const spaceCvs = $('space');
+const sctx = spaceCvs.getContext('2d');
+let SW = 0, SH = 0, SDPR = 1;
+
+const scene = {
+    shake: 0, flash: 0, flashCol: '120,230,255',
+    ship: { x: 0, y: 0, tx: 0, ty: 0 },
+    beams: [], enemyBolt: null, rings: [], sparks: [], chunks: [],
+    enemyDead: 0, enemyAlpha: 1, enemyFlash: 0,
+    waveIdx: -1, aimWave: -1, aimWeapon: 0,
+    warp: 0, shipBoom: 0
+};
+
+let _cseed = 0x51f2a3c7 >>> 0;
+function crand() {
+    _cseed = (Math.imul(_cseed, 1664525) + 1013904223) >>> 0;
+    return _cseed / 4294967296;
+}
+
+const stars = [];
+for (let i = 0; i < 112; i++) {
+    const layer = i < 56 ? 0 : (i < 92 ? 1 : 2);
+    stars.push({
+        x: crand(), y: crand(), r: layer === 2 ? 1.5 + crand() * 1.3 : 0.7 + crand() * 0.9,
+        sp: layer === 0 ? 0.012 : layer === 1 ? 0.028 : 0.056, ph: crand() * 6.283,
+        col: crand() < 0.2 ? '255,110,230' : crand() < 0.42 ? '130,240,255' : '235,240,255'
+    });
+}
+const nebulas = [];
+for (let i = 0; i < 4; i++) {
+    nebulas.push({
+        x: 0.12 + crand() * 0.76, y: 0.06 + crand() * 0.52, r: 0.32 + crand() * 0.26,
+        col: i === 0 ? '255,59,212' : i === 1 ? '34,240,255' : i === 2 ? '138,92,255' : '182,255,59',
+        ph: crand() * 6.283
+    });
+}
+
+function spaceGeom() { return { horizon: SH * 0.70, shipY: SH * 0.845, enemyY: SH * 0.29 }; }
+function targetX(s) { return SW * (0.385 + 0.115 * s); }
+function targetY() { return SH * 0.335; }
+
+function sizeSpace() {
+    const r = stageWrap.getBoundingClientRect();
+    SW = Math.max(200, r.width);
+    SH = Math.max(180, r.height);
+    SDPR = Math.min(window.devicePixelRatio || 1, 2);
+    spaceCvs.width = Math.round(SW * SDPR);
+    spaceCvs.height = Math.round(SH * SDPR);
+    sctx.setTransform(SDPR, 0, 0, SDPR, 0, 0);
+    if (typeof inRound !== 'undefined' && !inRound) {
+        scene.ship.x = SW * 0.5; scene.ship.tx = SW * 0.5;
+        scene.ship.y = spaceGeom().shipY; scene.ship.ty = spaceGeom().shipY;
+    }
+}
+window.addEventListener('resize', sizeSpace);
+
+/* ---------- enemy sprites ---------- */
+const INVADER_BITMAP = [
+    '00100000100',
+    '00010001000',
+    '00111111100',
+    '01101110110',
+    '11111111111',
+    '10111111101',
+    '10100000101',
+    '00011011000'
+];
+
+function drawSaucer(x, y, scale, alpha, flash, colA, colB, uArg) {
+    const u = uArg || SH * 0.082;
+    sctx.save();
+    sctx.translate(x, y);
+    sctx.scale(scale, scale);
+    sctx.globalAlpha *= alpha;
+    /* dome */
+    sctx.shadowColor = colB; sctx.shadowBlur = 12;
+    sctx.fillStyle = 'rgba(255,59,212,0.22)'; sctx.strokeStyle = flash > 0.4 ? '#ffffff' : colB; sctx.lineWidth = 1.8;
+    sctx.beginPath(); sctx.arc(0, -u * 0.34, u * 0.72, Math.PI, 0); sctx.closePath(); sctx.fill(); sctx.stroke();
+    /* body */
+    sctx.shadowColor = colA; sctx.shadowBlur = 14;
+    sctx.fillStyle = '#0c1c3a'; sctx.strokeStyle = flash > 0.4 ? '#ffffff' : colA; sctx.lineWidth = 2.1;
+    sctx.beginPath(); sctx.ellipse(0, 0, u * 1.55, u * 0.42, 0, 0, 6.283); sctx.fill(); sctx.stroke();
+    sctx.shadowBlur = 0;
+    for (let i = -2; i <= 2; i++) {
+        sctx.fillStyle = i % 2 ? '#b6ff3b' : '#ffc94a';
+        sctx.beginPath(); sctx.arc(i * u * 0.52, u * 0.06, u * 0.11, 0, 6.283); sctx.fill();
+    }
+    sctx.restore();
+}
+
+function drawInvader(x, y, flash, u) {
+    const px = u * 0.27;
+    const w = 11 * px, h = 8 * px;
+    sctx.save();
+    sctx.translate(x, y);
+    sctx.shadowColor = '#b6ff3b'; sctx.shadowBlur = 12;
+    sctx.fillStyle = flash > 0.4 ? '#ffffff' : '#b6ff3b';
+    for (let r = 0; r < 8; r++) {
+        for (let c2 = 0; c2 < 11; c2++) {
+            if (INVADER_BITMAP[r].charAt(c2) === '1') sctx.fillRect(-w / 2 + c2 * px, -h / 2 + r * px, px * 0.92, px * 0.92);
+        }
+    }
+    sctx.shadowBlur = 0;
+    sctx.fillStyle = '#ff3bd4';
+    sctx.fillRect(-w / 2 + 2 * px, -h / 2 + 3 * px, px * 0.9, px * 0.9);
+    sctx.fillRect(w / 2 - 3 * px, -h / 2 + 3 * px, px * 0.9, px * 0.9);
+    sctx.restore();
+}
+
+function drawSatellite(x, y, t, flash, u) {
+    sctx.save();
+    sctx.translate(x, y);
+    for (const d of [-1, 1]) {
+        const px0 = d === -1 ? -u * 2.65 : u * 0.8;
+        sctx.shadowColor = '#22f0ff'; sctx.shadowBlur = 8;
+        sctx.fillStyle = 'rgba(20,60,140,0.75)';
+        sctx.strokeStyle = flash > 0.4 ? '#ffffff' : '#22f0ff'; sctx.lineWidth = 1.6;
+        sctx.fillRect(px0, -u * 0.8, u * 1.85, u * 1.6);
+        sctx.strokeRect(px0, -u * 0.8, u * 1.85, u * 1.6);
+        sctx.shadowBlur = 0;
+        sctx.strokeStyle = 'rgba(34,240,255,0.45)'; sctx.lineWidth = 0.8;
+        for (let i = 1; i < 4; i++) {
+            sctx.beginPath(); sctx.moveTo(px0 + i * u * 0.4625, -u * 0.8); sctx.lineTo(px0 + i * u * 0.4625, u * 0.8); sctx.stroke();
+        }
+        sctx.beginPath(); sctx.moveTo(px0, 0); sctx.lineTo(px0 + u * 1.85, 0); sctx.stroke();
+    }
+    sctx.shadowColor = '#ff3bd4'; sctx.shadowBlur = 12;
+    sctx.fillStyle = '#131a3c'; sctx.strokeStyle = flash > 0.4 ? '#ffffff' : '#ff3bd4'; sctx.lineWidth = 2;
+    sctx.fillRect(-u * 0.62, -u * 0.95, u * 1.24, u * 1.9);
+    sctx.strokeRect(-u * 0.62, -u * 0.95, u * 1.24, u * 1.9);
+    sctx.shadowBlur = 0;
+    sctx.strokeStyle = '#22f0ff'; sctx.lineWidth = 1.8;
+    sctx.beginPath(); sctx.arc(0, -u * 0.05, u * 0.42, 0, 6.283); sctx.stroke();
+    sctx.beginPath(); sctx.moveTo(0, -u * 0.05); sctx.lineTo(u * 0.3, -u * 0.62); sctx.stroke();
+    const bl = 0.5 + 0.5 * Math.sin(t * 6);
+    sctx.fillStyle = 'rgba(255,85,110,' + (0.4 + 0.6 * bl).toFixed(2) + ')';
+    sctx.beginPath(); sctx.arc(0, u * 0.62, u * 0.14, 0, 6.283); sctx.fill();
+    sctx.restore();
+}
+
+function drawKraken(x, y, t, flash, u) {
+    sctx.save();
+    sctx.translate(x, y);
+    sctx.lineCap = 'round';
+    sctx.shadowColor = '#8a5cff'; sctx.shadowBlur = 10;
+    for (let i = 0; i < 6; i++) {
+        const bx = (i - 2.5) * u * 0.48;
+        const sway = Math.sin(t * 2.6 + i * 1.1) * u * 0.42;
+        sctx.strokeStyle = i % 2 ? '#8a5cff' : '#ff3bd4';
+        sctx.lineWidth = Math.max(2.2, u * 0.19);
+        sctx.beginPath();
+        sctx.moveTo(bx, u * 0.3);
+        sctx.quadraticCurveTo(bx + sway, u * 1.0, bx + sway * 1.5, u * 1.65 + (i % 2) * u * 0.2);
+        sctx.stroke();
+    }
+    sctx.shadowBlur = 0;
+    sctx.shadowColor = '#ff3bd4'; sctx.shadowBlur = 16;
+    sctx.fillStyle = '#2a0f4e'; sctx.strokeStyle = flash > 0.4 ? '#ffffff' : '#ff3bd4'; sctx.lineWidth = 2.2;
+    sctx.beginPath(); sctx.ellipse(0, -u * 0.35, u * 1.25, u * 1.0, 0, 0, 6.283); sctx.fill(); sctx.stroke();
+    sctx.shadowBlur = 0;
+    for (const d of [-1, 1]) {
+        sctx.fillStyle = '#b6ff3b';
+        sctx.beginPath(); sctx.ellipse(d * u * 0.46, -u * 0.38, u * 0.26, u * 0.16, d * 0.3, 0, 6.283); sctx.fill();
+        sctx.fillStyle = '#12061f';
+        sctx.beginPath(); sctx.ellipse(d * u * 0.46, -u * 0.38, u * 0.08, u * 0.15, 0, 0, 6.283); sctx.fill();
+    }
+    sctx.restore();
+}
+
+function drawDread(x, y, t, flash, u) {
+    sctx.save();
+    sctx.translate(x, y);
+    sctx.shadowColor = '#22f0ff'; sctx.shadowBlur = 14;
+    sctx.fillStyle = '#0d1734'; sctx.strokeStyle = flash > 0.4 ? '#ffffff' : '#22f0ff'; sctx.lineWidth = 2.2;
+    sctx.beginPath();
+    sctx.moveTo(-u * 2.7, u * 0.05); sctx.lineTo(-u * 1.7, -u * 0.62); sctx.lineTo(-u * 0.75, -u * 0.5);
+    sctx.lineTo(-u * 0.4, -u * 1.25); sctx.lineTo(u * 0.4, -u * 1.25); sctx.lineTo(u * 0.75, -u * 0.5);
+    sctx.lineTo(u * 1.7, -u * 0.62); sctx.lineTo(u * 2.7, u * 0.05); sctx.lineTo(u * 1.45, u * 0.82);
+    sctx.lineTo(-u * 1.45, u * 0.82); sctx.closePath(); sctx.fill(); sctx.stroke();
+    sctx.shadowBlur = 0;
+    for (const dx of [-1.7, -0.6, 0.6, 1.7]) {
+        sctx.fillStyle = '#ff3bd4';
+        sctx.beginPath(); sctx.arc(dx * u, u * 0.28, u * 0.17, 0, 6.283); sctx.fill();
+    }
+    const pulse = 0.5 + 0.5 * Math.sin(t * 4);
+    sctx.fillStyle = 'rgba(255,201,74,' + (0.5 + 0.5 * pulse).toFixed(2) + ')';
+    sctx.shadowColor = '#ffc94a'; sctx.shadowBlur = 14;
+    sctx.beginPath(); sctx.arc(0, -u * 0.35, u * 0.34, 0, 6.283); sctx.fill();
+    sctx.shadowBlur = 0;
+    sctx.restore();
+}
+
+function drawMothership(x, y, t, flash, u) {
+    sctx.save();
+    sctx.translate(x, y);
+    const aura = sctx.createRadialGradient(0, 0, u * 0.4, 0, 0, u * 3.2);
+    aura.addColorStop(0, 'rgba(255,201,74,0.20)'); aura.addColorStop(1, 'rgba(255,201,74,0)');
+    sctx.fillStyle = aura; sctx.beginPath(); sctx.arc(0, 0, u * 3.2, 0, 6.283); sctx.fill();
+    sctx.shadowColor = '#ff3bd4'; sctx.shadowBlur = 14;
+    sctx.fillStyle = '#170b36'; sctx.strokeStyle = flash > 0.4 ? '#ffffff' : '#ff3bd4'; sctx.lineWidth = 2.2;
+    sctx.beginPath();
+    sctx.moveTo(-u * 3.1, u * 0.2); sctx.lineTo(-u * 1.9, -u * 0.55); sctx.lineTo(u * 1.9, -u * 0.55); sctx.lineTo(u * 3.1, u * 0.2);
+    sctx.lineTo(u * 1.8, u * 0.95); sctx.lineTo(-u * 1.8, u * 0.95); sctx.closePath(); sctx.fill(); sctx.stroke();
+    sctx.shadowBlur = 0;
+    sctx.strokeStyle = '#ffc94a'; sctx.fillStyle = 'rgba(255,201,74,0.18)'; sctx.lineWidth = 2;
+    sctx.beginPath();
+    sctx.moveTo(-u * 1.3, -u * 0.55); sctx.lineTo(-u * 1.15, -u * 1.5); sctx.lineTo(-u * 0.62, -u * 0.95);
+    sctx.lineTo(-u * 0.25, -u * 1.75); sctx.lineTo(0, -u * 1.05); sctx.lineTo(u * 0.25, -u * 1.75);
+    sctx.lineTo(u * 0.62, -u * 0.95); sctx.lineTo(u * 1.15, -u * 1.5); sctx.lineTo(u * 1.3, -u * 0.55);
+    sctx.closePath(); sctx.fill(); sctx.stroke();
+    const pulse = 0.5 + 0.5 * Math.sin(t * 3.4);
+    sctx.shadowColor = '#ffc94a'; sctx.shadowBlur = 20;
+    sctx.fillStyle = 'rgba(255,227,138,' + (0.65 + 0.35 * pulse).toFixed(2) + ')';
+    sctx.beginPath(); sctx.arc(0, u * 0.18, u * 0.62, 0, 6.283); sctx.fill();
+    sctx.fillStyle = '#ff3bd4';
+    sctx.beginPath(); sctx.arc(0, u * 0.18, u * 0.26, 0, 6.283); sctx.fill();
+    sctx.shadowBlur = 0;
+    for (const dx of [-2.3, -1.6, 1.6, 2.3]) {
+        sctx.fillStyle = dx < 0 ? '#22f0ff' : '#b6ff3b';
+        sctx.beginPath(); sctx.arc(dx * u, u * 0.28, u * 0.12, 0, 6.283); sctx.fill();
+    }
+    sctx.restore();
+}
+
+function drawEnemy(k, cx, cy, t) {
+    const u = SH * 0.082;
+    const a = scene.enemyAlpha * (1 - scene.enemyDead);
+    if (a <= 0.01) return;
+    const sc = 1 + scene.enemyDead * 0.45;
+    const fl = scene.enemyFlash;
+    sctx.save();
+    sctx.globalAlpha = a;
+    sctx.translate(cx, cy + Math.sin(t * 1.4 + k) * u * 0.14);
+    sctx.scale(sc, sc);
+    if (k === 0) drawSaucer(0, 0, 1, 1, fl, '#22f0ff', '#ff3bd4', u);
+    else if (k === 1) drawInvader(0, 0, fl, u);
+    else if (k === 2) drawSatellite(0, 0, t, fl, u);
+    else if (k === 3) drawKraken(0, 0, t, fl, u);
+    else if (k === 4) drawDread(0, 0, t, fl, u);
+    else drawMothership(0, 0, t, fl, u);
+    sctx.restore();
+}
+
+function drawReticles(W, H, t) {
+    const cols = ['#22f0ff', '#ff3bd4', '#ffc94a'];
+    for (let s = 0; s < 3; s++) {
+        const x = targetX(s), y = targetY();
+        const on = s === scene.aimWeapon;
+        const pulse = on ? 0.5 + 0.5 * Math.sin(t * 5) : 0.25;
+        sctx.save();
+        sctx.strokeStyle = cols[s];
+        sctx.globalAlpha = 0.30 + pulse * 0.65;
+        sctx.lineWidth = on ? 1.8 : 1.2;
+        sctx.shadowColor = cols[s]; sctx.shadowBlur = on ? 12 : 5;
+        const r = 15 + pulse * 2.5;
+        sctx.beginPath(); sctx.arc(x, y, r, 0, 6.283); sctx.stroke();
+        sctx.beginPath();
+        sctx.moveTo(x - r - 4, y); sctx.lineTo(x - r + 3, y);
+        sctx.moveTo(x + r - 3, y); sctx.lineTo(x + r + 4, y);
+        sctx.moveTo(x, y - r - 4); sctx.lineTo(x, y - r + 3);
+        sctx.moveTo(x, y + r - 3); sctx.lineTo(x, y + r + 4);
+        sctx.stroke();
+        sctx.restore();
+    }
+}
+
+function drawGrid(W, H, hz, t) {
+    const gridH = H - hz;
+    sctx.save();
+    const vp = W * 0.5;
+    /* floor shade first */
+    const fg = sctx.createLinearGradient(0, hz, 0, H);
+    fg.addColorStop(0, 'rgba(8,3,28,0)'); fg.addColorStop(1, 'rgba(3,1,12,0.60)');
+    sctx.fillStyle = fg; sctx.fillRect(0, hz, W, gridH);
+    /* horizon line */
+    const hg = sctx.createLinearGradient(0, hz - 10, 0, hz + 10);
+    hg.addColorStop(0, 'rgba(255,59,212,0)'); hg.addColorStop(0.5, 'rgba(255,59,212,0.55)'); hg.addColorStop(1, 'rgba(34,240,255,0)');
+    sctx.fillStyle = hg; sctx.fillRect(0, hz - 10, W, 20);
+    /* horizontal lines flowing toward viewer */
+    const phase = (t * 0.25) % 1;
+    for (let k = 0; k < 9; k++) {
+        const q = (k + phase) / 9;
+        const yy = hz + gridH * q * q;
+        sctx.strokeStyle = 'rgba(34,240,255,' + (0.08 + 0.34 * q).toFixed(3) + ')';
+        sctx.lineWidth = 1;
+        sctx.beginPath(); sctx.moveTo(0, yy); sctx.lineTo(W, yy); sctx.stroke();
+    }
+    /* vertical perspective lines */
+    for (let i = -7; i <= 7; i++) {
+        const xb = vp + i * W * 0.135;
+        const g = sctx.createLinearGradient(0, hz, 0, H);
+        g.addColorStop(0, 'rgba(34,240,255,0.03)'); g.addColorStop(1, 'rgba(255,59,212,0.42)');
+        sctx.strokeStyle = g; sctx.lineWidth = 1;
+        sctx.beginPath(); sctx.moveTo(vp + i * W * 0.012, hz); sctx.lineTo(xb, H); sctx.stroke();
+    }
+    sctx.restore();
+}
+
+function drawWarp(W, H) {
+    const a = scene.warp;
+    sctx.save();
+    sctx.globalAlpha = Math.min(1, a * 1.3);
+    for (let i = 0; i < 26; i++) {
+        const x = crand() * W;
+        const y = crand() * H;
+        const len = 30 + crand() * 90;
+        sctx.strokeStyle = i % 3 === 0 ? '#ff3bd4' : (i % 3 === 1 ? '#22f0ff' : '#ffffff');
+        sctx.lineWidth = 1 + crand() * 1.8;
+        sctx.beginPath(); sctx.moveTo(x, y); sctx.lineTo(x, y + len * a); sctx.stroke();
+    }
+    sctx.restore();
+}
+
+function drawShip(t) {
+    const x = scene.ship.x, y = scene.ship.y;
+    const tilt = Math.max(-0.32, Math.min(0.32, (scene.ship.tx - scene.ship.x) * 0.012));
+    const flick = 0.7 + 0.3 * Math.sin(t * 26);
+    sctx.save();
+    sctx.translate(x, y);
+    sctx.rotate(tilt);
+    /* shield ring */
+    sctx.save();
+    sctx.strokeStyle = 'rgba(34,240,255,' + (0.18 + 0.08 * Math.sin(t * 3)).toFixed(3) + ')';
+    sctx.lineWidth = 1.4;
+    sctx.setLineDash([5, 5]);
+    sctx.beginPath(); sctx.arc(0, 0, 27, 0, 6.283); sctx.stroke();
+    sctx.restore();
+    /* engine flame */
+    const fg = sctx.createLinearGradient(0, 10, 0, 30 + 12 * flick);
+    fg.addColorStop(0, 'rgba(159,252,255,0.95)'); fg.addColorStop(0.45, 'rgba(34,240,255,0.6)'); fg.addColorStop(1, 'rgba(34,240,255,0)');
+    sctx.fillStyle = fg;
+    sctx.beginPath(); sctx.moveTo(-4, 9); sctx.lineTo(4, 9); sctx.lineTo(0, 26 + 12 * flick); sctx.closePath(); sctx.fill();
+    /* hull */
+    sctx.shadowColor = '#22f0ff'; sctx.shadowBlur = 12;
+    sctx.fillStyle = '#0c1430';
+    sctx.strokeStyle = '#22f0ff'; sctx.lineWidth = 2;
+    sctx.beginPath();
+    sctx.moveTo(0, -18); sctx.lineTo(6, -4); sctx.lineTo(15, 9); sctx.lineTo(6, 6); sctx.lineTo(0, 10);
+    sctx.lineTo(-6, 6); sctx.lineTo(-15, 9); sctx.lineTo(-6, -4); sctx.closePath();
+    sctx.fill(); sctx.stroke();
+    sctx.shadowBlur = 0;
+    sctx.fillStyle = '#ff3bd4';
+    sctx.beginPath(); sctx.ellipse(0, -4, 2.6, 5.5, 0, 0, 6.283); sctx.fill();
+    sctx.fillStyle = '#b6ff3b';
+    sctx.beginPath(); sctx.arc(-11, 7, 1.5, 0, 6.283); sctx.fill();
+    sctx.beginPath(); sctx.arc(11, 7, 1.5, 0, 6.283); sctx.fill();
+    sctx.restore();
+}
+
+function drawShipWreck() {
+    const x = scene.ship.x, y = scene.ship.y;
+    const a = Math.max(0, Math.min(1, scene.shipBoom));
+    sctx.save();
+    sctx.globalAlpha = a * 0.9;
+    sctx.translate(x, y);
+    sctx.rotate(0.5 * (1 - a));
+    sctx.strokeStyle = '#ff556e'; sctx.lineWidth = 2;
+    sctx.shadowColor = '#ff556e'; sctx.shadowBlur = 12;
+    sctx.beginPath(); sctx.moveTo(0, -14); sctx.lineTo(8, 4); sctx.lineTo(-2, 9); sctx.lineTo(-11, 5); sctx.closePath(); sctx.stroke();
+    sctx.restore();
+}
+
+function spawnBurst(x, y, kind) {
+    const cols = kind === 2 ? ['#b06bff', '#ffc94a', '#ffffff', '#ff3bd4']
+        : kind === 1 ? ['#ff3bd4', '#ff9df0', '#ffffff', '#b6ff3b']
+        : ['#22f0ff', '#9ffcff', '#ffffff', '#4ab8ff'];
+    scene.rings.push({ x: x, y: y, t: 0, dur: kind === 2 ? 0.58 : 0.45, r0: 6, r1: kind === 2 ? 80 : 58, col: cols[0] });
+    if (kind === 2) scene.rings.push({ x: x, y: y, t: -0.08, dur: 0.5, r0: 62, r1: 8, col: '#ffc94a' });
+    const n = kind === 2 ? 30 : 22;
+    for (let i = 0; i < n; i++) {
+        const a = crand() * 6.283, sp = 1.2 + crand() * 3.4;
+        scene.sparks.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, size: 1.8 + crand() * 2.6, col: cols[Math.floor(crand() * cols.length)] });
+    }
+    for (let i = 0; i < 8; i++) {
+        const a = crand() * 6.283, sp = 0.5 + crand() * 1.6;
+        scene.chunks.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, size: 3 + crand() * 3.4, col: cols[Math.floor(crand() * cols.length)], rot: crand() * 6.283, vr: (crand() - 0.5) * 0.4 });
+    }
+}
+
+function spawnShipDown() {
+    const x = scene.ship.x, y = scene.ship.y;
+    scene.rings.push({ x: x, y: y, t: 0, dur: 0.55, r0: 8, r1: 82, col: '#ff556e' });
+    scene.rings.push({ x: x, y: y, t: -0.06, dur: 0.5, r0: 54, r1: 6, col: '#ffc94a' });
+    for (let i = 0; i < 28; i++) {
+        const a = crand() * 6.283, sp = 1.0 + crand() * 3.2;
+        scene.sparks.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.4, life: 1, size: 1.8 + crand() * 2.8, col: ['#ff556e', '#ff9d4a', '#ffd0d8', '#22f0ff'][Math.floor(crand() * 4)] });
+    }
+    for (let i = 0; i < 10; i++) {
+        const a = crand() * 6.283, sp = 0.5 + crand() * 1.6;
+        scene.chunks.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.6, life: 1, size: 3 + crand() * 3.6, col: ['#ff556e', '#8a97a5', '#ffc94a', '#22f0ff'][Math.floor(crand() * 4)], rot: crand() * 6.283, vr: (crand() - 0.5) * 0.5 });
+    }
+}
+
+let lastSpaceFrame = 0;
+function drawSpace(now) {
+    requestAnimationFrame(drawSpace);
+    if (!SW || !SH) return;
+    const W = SW, H = SH, t = now / 1000;
+    const dt = Math.min(0.05, lastSpaceFrame ? (now - lastSpaceFrame) / 1000 : 0.016);
+    lastSpaceFrame = now;
+    const G = spaceGeom();
+
+    scene.ship.x += (scene.ship.tx - scene.ship.x) * Math.min(1, dt * 10);
+    scene.ship.y += (scene.ship.ty - scene.ship.y) * Math.min(1, dt * 10);
+    if (scene.enemyAlpha < 1) scene.enemyAlpha = Math.min(1, scene.enemyAlpha + dt * 3.2);
+    if (scene.enemyDead > 0 && scene.enemyDead < 1) scene.enemyDead = Math.min(1, scene.enemyDead + dt * 3.6);
+    if (scene.enemyFlash > 0) scene.enemyFlash = Math.max(0, scene.enemyFlash - dt * 4);
+    if (scene.warp > 0) scene.warp = Math.max(0, scene.warp - dt * 1.8);
+    if (scene.shipBoom > 0) scene.shipBoom = Math.max(0, scene.shipBoom - dt * 1.4);
+
+    sctx.save();
+    sctx.clearRect(0, 0, W, H);
+    if (scene.shake > 0.01) {
+        sctx.translate((crand() - 0.5) * 12 * scene.shake, (crand() - 0.5) * 9 * scene.shake);
+        scene.shake *= Math.pow(0.02, dt);
+    }
+
+    /* 1. deep space backdrop */
+    const bg = sctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#070418'); bg.addColorStop(0.55, '#04020f'); bg.addColorStop(1, '#020108');
+    sctx.fillStyle = bg; sctx.fillRect(-20, -20, W + 40, H + 40);
+
+    /* 2. nebulas */
+    for (let i = 0; i < nebulas.length; i++) {
+        const nb = nebulas[i];
+        const breathe = 0.55 + 0.25 * Math.sin(t * 0.6 + nb.ph);
+        const R = nb.r * W * 1.25;
+        const g = sctx.createRadialGradient(nb.x * W, nb.y * H, 2, nb.x * W, nb.y * H, R);
+        g.addColorStop(0, 'rgba(' + nb.col + ',' + (0.20 * breathe).toFixed(3) + ')');
+        g.addColorStop(0.55, 'rgba(' + nb.col + ',' + (0.07 * breathe).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(' + nb.col + ',0)');
+        sctx.fillStyle = g;
+        sctx.fillRect(nb.x * W - R, nb.y * H - R, R * 2, R * 2);
+    }
+
+    /* 3. starfield parallax */
+    for (let i = 0; i < stars.length; i++) {
+        const st = stars[i];
+        const yy = ((st.y + t * st.sp) % 1) * H;
+        const tw = 0.45 + 0.55 * Math.abs(Math.sin(t * (1.2 + st.sp * 24) + st.ph));
+        sctx.fillStyle = 'rgba(' + st.col + ',' + (tw * (st.r > 1.4 ? 0.95 : 0.7)).toFixed(3) + ')';
+        if (st.r > 1.4) {
+            sctx.fillRect(st.x * W - st.r, yy - 0.5, st.r * 2, 1);
+            sctx.fillRect(st.x * W - 0.5, yy - st.r, 1, st.r * 2);
+        } else {
+            sctx.beginPath(); sctx.arc(st.x * W, yy, st.r, 0, 6.283); sctx.fill();
+        }
+    }
+
+    /* 4. distant neon planet */
+    const px2 = W * 0.82 + Math.sin(t * 0.12) * 4, py2 = H * 0.14;
+    const pg = sctx.createRadialGradient(px2 - 8, py2 - 8, 2, px2, py2, 34);
+    pg.addColorStop(0, 'rgba(255,59,212,0.38)'); pg.addColorStop(0.7, 'rgba(122,59,255,0.16)'); pg.addColorStop(1, 'rgba(122,59,255,0)');
+    sctx.fillStyle = pg; sctx.beginPath(); sctx.arc(px2, py2, 34, 0, 6.283); sctx.fill();
+    sctx.strokeStyle = 'rgba(255,120,230,0.35)'; sctx.lineWidth = 1.4;
+    sctx.beginPath(); sctx.arc(px2, py2, 20, 0, 6.283); sctx.stroke();
+
+    /* 5. retro neon grid */
+    drawGrid(W, H, G.horizon, t);
+
+    /* 6. warp streaks */
+    if (scene.warp > 0.01) drawWarp(W, H);
+
+    /* 7. enemy or idle patrol */
+    if (scene.waveIdx >= 0) {
+        drawEnemy(scene.waveIdx, W * 0.5, G.enemyY, t);
+        if (stageWrap.dataset.phase === 'aim' && scene.waveIdx === scene.aimWave && scene.enemyDead === 0) drawReticles(W, H, t);
+    } else {
+        for (let i = 0; i < 3; i++) {
+            const dx = W * (0.24 + i * 0.26) + Math.sin(t * 0.8 + i * 2) * 10;
+            const dy = H * (0.20 + (i % 2) * 0.07) + Math.cos(t * 1.1 + i) * 4;
+            drawSaucer(dx, dy, 0.62, 0.30, 0, i === 1 ? '#ff3bd4' : '#22f0ff', i === 1 ? '#ffc94a' : '#ff3bd4', SH * 0.082);
+        }
+    }
+
+    /* 8. player beams */
+    for (let i = scene.beams.length - 1; i >= 0; i--) {
+        const bm = scene.beams[i];
+        bm.t += dt;
+        if (bm.t < 0) continue;
+        const p = bm.t / bm.dur;
+        if (p >= 1) { scene.beams.splice(i, 1); continue; }
+        if (bm.kind === 0) {
+            const hx = bm.x0 + (bm.x1 - bm.x0) * p, hy = bm.y0 + (bm.y1 - bm.y0) * p;
+            const p0 = Math.max(0, p - 0.35);
+            const tx0 = bm.x0 + (bm.x1 - bm.x0) * p0, ty0 = bm.y0 + (bm.y1 - bm.y0) * p0;
+            sctx.save();
+            sctx.strokeStyle = '#9ffcff'; sctx.lineWidth = 2.4; sctx.shadowColor = '#22f0ff'; sctx.shadowBlur = 12;
+            sctx.beginPath(); sctx.moveTo(tx0, ty0); sctx.lineTo(hx, hy); sctx.stroke();
+            sctx.restore();
+        } else if (bm.kind === 1) {
+            const a = Math.sin(Math.PI * Math.min(1, p));
+            sctx.save();
+            sctx.globalAlpha = a;
+            const q = Math.min(1, p * 1.6);
+            const g = sctx.createLinearGradient(bm.x0, bm.y0, bm.x1, bm.y1);
+            g.addColorStop(0, 'rgba(255,59,212,0.2)'); g.addColorStop(0.7, 'rgba(255,59,212,0.95)'); g.addColorStop(1, '#ffffff');
+            sctx.strokeStyle = g; sctx.lineWidth = 3 + 7 * a; sctx.lineCap = 'round';
+            sctx.shadowColor = '#ff3bd4'; sctx.shadowBlur = 18;
+            sctx.beginPath(); sctx.moveTo(bm.x0, bm.y0); sctx.lineTo(bm.x0 + (bm.x1 - bm.x0) * q, bm.y0 + (bm.y1 - bm.y0) * q); sctx.stroke();
+            sctx.restore();
+        } else {
+            const hx = bm.x0 + (bm.x1 - bm.x0) * p, hy = bm.y0 + (bm.y1 - bm.y0) * p;
+            const R = 9 + 5 * Math.sin(p * 9);
+            sctx.save();
+            const g = sctx.createRadialGradient(hx, hy, 1, hx, hy, R * 2.2);
+            g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, '#b06bff'); g.addColorStop(0.65, 'rgba(255,201,74,0.55)'); g.addColorStop(1, 'rgba(138,92,255,0)');
+            sctx.fillStyle = g; sctx.beginPath(); sctx.arc(hx, hy, R * 2.2, 0, 6.283); sctx.fill();
+            sctx.fillStyle = '#05010f'; sctx.beginPath(); sctx.arc(hx, hy, R * 0.62, 0, 6.283); sctx.fill();
+            sctx.restore();
+        }
+    }
+
+    /* 9. enemy counterattack bolt */
+    if (scene.enemyBolt) {
+        const eb = scene.enemyBolt;
+        eb.t += dt;
+        const p2 = Math.min(1, eb.t / eb.dur);
+        const bx2 = eb.x0 + (eb.x1 - eb.x0) * p2, by2 = eb.y0 + (eb.y1 - eb.y0) * p2;
+        const p0b = Math.max(0, p2 - 0.4);
+        const t0x = eb.x0 + (eb.x1 - eb.x0) * p0b, t0y = eb.y0 + (eb.y1 - eb.y0) * p0b;
+        sctx.save();
+        sctx.strokeStyle = 'rgba(255,85,110,0.9)'; sctx.lineWidth = 3; sctx.lineCap = 'round';
+        sctx.shadowColor = '#ff556e'; sctx.shadowBlur = 14;
+        sctx.beginPath(); sctx.moveTo(t0x, t0y); sctx.lineTo(bx2, by2); sctx.stroke();
+        sctx.fillStyle = '#ffd0d8'; sctx.beginPath(); sctx.arc(bx2, by2, 3, 0, 6.283); sctx.fill();
+        sctx.restore();
+        if (p2 >= 1) scene.enemyBolt = null;
+    }
+
+    /* 10. rings */
+    for (let i = scene.rings.length - 1; i >= 0; i--) {
+        const r = scene.rings[i];
+        r.t += dt;
+        if (r.t < 0) continue;
+        const p = r.t / r.dur;
+        if (p >= 1) { scene.rings.splice(i, 1); continue; }
+        sctx.globalAlpha = 1 - p;
+        sctx.strokeStyle = r.col; sctx.lineWidth = 2.2;
+        sctx.beginPath(); sctx.arc(r.x, r.y, r.r0 + (r.r1 - r.r0) * p, 0, 6.283); sctx.stroke();
+        sctx.globalAlpha = 1;
+    }
+
+    /* 11. sparks */
+    for (let i = scene.sparks.length - 1; i >= 0; i--) {
+        const p = scene.sparks[i];
+        p.x += p.vx; p.y += p.vy; p.vx *= 0.985; p.vy *= 0.985; p.life -= 0.03;
+        if (p.life <= 0) { scene.sparks.splice(i, 1); continue; }
+        sctx.globalAlpha = Math.max(0, p.life);
+        sctx.fillStyle = p.col;
+        sctx.beginPath(); sctx.arc(p.x, p.y, p.size * (0.5 + p.life * 0.5), 0, 6.283); sctx.fill();
+    }
+    sctx.globalAlpha = 1;
+
+    /* 12. debris chunks */
+    for (let i = scene.chunks.length - 1; i >= 0; i--) {
+        const p = scene.chunks[i];
+        p.x += p.vx; p.y += p.vy; p.vx *= 0.992; p.vy *= 0.992; p.rot += p.vr; p.life -= 0.02;
+        if (p.life <= 0) { scene.chunks.splice(i, 1); continue; }
+        sctx.save(); sctx.translate(p.x, p.y); sctx.rotate(p.rot);
+        sctx.globalAlpha = Math.max(0, p.life);
+        sctx.fillStyle = p.col;
+        sctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        sctx.restore();
+    }
+    sctx.globalAlpha = 1;
+
+    /* 13. player ship */
+    if (scene.shipBoom > 0.02) drawShipWreck(); else drawShip(t);
+
+    /* 14. flash */
+    if (scene.flash > 0.01) {
+        sctx.fillStyle = 'rgba(' + scene.flashCol + ',' + (scene.flash * 0.5).toFixed(3) + ')';
+        sctx.fillRect(-20, -20, W + 40, H + 40);
+        scene.flash *= Math.pow(0.02, dt);
+    }
+    sctx.restore();
+}
+
+/* ---------------- Wallet / Stats ---------------- */
+function loadBalance() { return Wallet.getBalance(); }
+function saveBalance() { Wallet.setBalance(Math.round(balance)); }
+function renderBalance(pop) {
+    balanceText.textContent = fmt(balance);
+    if (pop) {
+        walletEl.classList.remove('pop');
+        void walletEl.offsetWidth;
+        walletEl.classList.add('pop');
+    }
+}
+function addChips(n) {
+    balance += Math.round(n);
+    saveBalance();
+    renderBalance(true);
+}
+
+function loadStats() {
+    try {
+        const s = JSON.parse(localStorage.getItem(STORE_STATS) || 'null');
+        if (s && typeof s === 'object') {
+            stats.rounds = +s.rounds || 0;
+            stats.wins = +s.wins || 0;
+            stats.net = +s.net || 0;
+            stats.maxMult = +s.maxMult || 0;
+            stats.maxWin = +s.maxWin || 0;
+            stats.maxWave = +s.maxWave || 0;
+            stats.losses = +s.losses || 0;
+            stats.motherships = +s.motherships || 0;
+        }
+        const h = JSON.parse(localStorage.getItem(STORE_HISTORY) || 'null');
+        if (Array.isArray(h)) h.slice(-HISTORY_MAX).forEach(item => history.push(item));
+    } catch (e) {}
+}
+function saveStats() {
+    try {
+        localStorage.setItem(STORE_STATS, JSON.stringify(stats));
+        localStorage.setItem(STORE_HISTORY, JSON.stringify(history.slice(-HISTORY_MAX)));
+    } catch (e) {}
+}
+function renderStats() {
+    $('statRounds').textContent = stats.rounds.toLocaleString('ko-KR');
+    $('statWins').textContent = stats.wins.toLocaleString('ko-KR');
+    const rate = stats.rounds > 0 ? (stats.wins / stats.rounds) * 100 : 0;
+    $('statRate').textContent = rate.toFixed(1) + '%';
+    const netEl = $('statNet');
+    netEl.textContent = (stats.net >= 0 ? '+' : '−') + fmt(Math.abs(stats.net));
+    netEl.className = 'stat-val ' + (stats.net > 0 ? 'up' : stats.net < 0 ? 'down' : '');
+    $('statMaxMult').textContent = stats.maxMult > 0 ? stats.maxMult.toFixed(2) + 'x' : '0x';
+    $('statMaxWin').textContent = fmt(stats.maxWin);
+    const mwEl = $('statMaxWave');
+    mwEl.textContent = stats.maxWave + '웨이브';
+    mwEl.title = '모선 마더십 격파 ' + (stats.motherships || 0) + '회';
+    $('statLosses').textContent = stats.losses.toLocaleString('ko-KR');
+}
+function renderHistoryTape() {
+    historyTape.innerHTML = '';
+    history.slice(-HISTORY_MAX).forEach(h => {
+        const d = document.createElement('div');
+        let cls = 'hist';
+        if (h.kind === 'mothership') cls += ' jackpot';
+        else if (h.kind === 'breach') cls += ' bust';
+        else if (h.win > 0) cls += ((h.mult || 0) >= 15 ? ' big' : ' w');
+        d.className = cls;
+        d.dataset.win = String(Math.round(h.win || 0));
+        d.dataset.mult = String(h.mult || 0);
+        d.dataset.kind = h.kind || '';
+        d.dataset.waves = String(h.waves || 0);
+        d.textContent = h.kind === 'mothership' ? ('👑 +' + fmt(h.win))
+            : h.kind === 'breach' ? ('💥 ' + ((h.waves || 0) > 0 ? h.waves + '웨이브' : '실드'))
+            : ('+' + fmt(h.win));
+        d.title = h.kind === 'mothership' ? ('👑 모선 마더십 격파! +' + fmt(h.win) + ' (' + (h.mult || 0).toFixed(2) + 'x · ' + (h.waves || 0) + '웨이브)')
+            : h.kind === 'breach' ? ('💥 실드 붕괴 — 적의 반격 (' + (h.waves || 0) + '웨이브 격추 후)')
+            : ('+' + fmt(h.win) + ' (' + (h.mult || 0).toFixed(2) + 'x · ' + (h.waves || 0) + '웨이브)');
+        historyTape.appendChild(d);
+    });
+}
+function addHistory(pay, kind, n100, wavesReached) {
+    history.push({ win: pay, mult: Math.round(n100) / 100, kind: kind, waves: wavesReached });
+    if (history.length > HISTORY_MAX) history = history.slice(-HISTORY_MAX);
+    renderHistoryTape();
+}
+
+/* ---------------- UI helpers ---------------- */
+function setStatus(text, gold) {
+    statusEl.textContent = text;
+    statusEl.classList.toggle('gold', !!gold);
+}
+function flashPayTag(text) {
+    payTag.textContent = text;
+    payTag.classList.remove('flash');
+    void payTag.offsetWidth;
+    payTag.classList.add('flash');
+}
+function showFloat(main, sub) {
+    floatWin.innerHTML = '';
+    floatWin.textContent = main;
+    if (sub) { const s = document.createElement('small'); s.textContent = sub; floatWin.appendChild(s); }
+    floatWin.classList.remove('show');
+    void floatWin.offsetWidth;
+    floatWin.classList.add('show');
+}
+function flashScreen() {
+    const f = $('screenFlash');
+    f.classList.remove('on');
+    void f.offsetWidth;
+    f.classList.add('on');
+}
+function fmtMult(n100) { return (n100 / 100).toFixed(2); }
+
+function renderBet() {
+    betText.textContent = fmt(bet);
+    document.querySelectorAll('.preset').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.bet, 10) === bet);
+    });
+}
+
+function renderLadder() {
+    const box = $('ladder');
+    if (!box.children.length) {
+        NEONALIEN.STAGES.forEach((st, i) => {
+            const el = document.createElement('div');
+            el.className = 'lad';
+            el.dataset.wave = String(i);
+            el.innerHTML = '<b>' + st.emoji + '</b><span>' + st.short + '</span>';
+            box.appendChild(el);
+        });
+    }
+    Array.from(box.children).forEach((el, i) => {
+        el.classList.remove('cur', 'done');
+        if (inRound) {
+            if (i < hits) el.classList.add('done');
+            else if (i === depth) el.classList.add('cur');
+        } else if (i === 0) {
+            el.classList.add('cur');
+        }
+    });
+}
+
+function renderHud() {
+    const showIdx = inRound ? Math.min(depth, NEONALIEN.NSTAGES - 1) : 0;
+    const st = NEONALIEN.STAGES[showIdx];
+    $('hudWave').textContent = st.emoji + ' ' + st.name;
+    $('hudWaveSub').textContent = (showIdx + 1) + '/6 · ' + st.en + (inRound ? '' : ' (대기)');
+    const cashBadge = $('cashBadge');
+    if (inRound && hits >= 1) {
+        $('hudMult').textContent = '×' + fmtMult(net100);
+        $('hudMultSub').textContent = '지금 수령 +' + fmt(NEONALIEN.payoutFor(roundStake, net100));
+        cashBadge.classList.toggle('hot', net100 >= 1500);
+        cashBadge.classList.toggle('jack', net100 >= 20000);
+    } else {
+        $('hudMult').textContent = '×—';
+        $('hudMultSub').textContent = '첫 격추 후 가능';
+        cashBadge.classList.remove('hot', 'jack');
+    }
+    $('hudHits').textContent = (inRound ? hits : 0) + '웨이브';
+    $('hudHitsSub').textContent = '최고 ' + stats.maxWave + '웨이브';
+    stageWrap.dataset.wave = String(inRound ? depth : 0);
+    stageWrap.dataset.hits = String(inRound ? hits : 0);
+    stageWrap.dataset.phase = inRound ? (busy ? 'firing' : 'aim') : 'ready';
+    scene.waveIdx = inRound ? Math.min(depth, NEONALIEN.NSTAGES - 1) : -1;
+    scene.aimWave = inRound ? Math.min(depth, NEONALIEN.NSTAGES - 1) : -1;
+    scene.aimWeapon = lastWeapon;
+}
+
+function renderWeapons() {
+    const d = inRound ? Math.min(depth, NEONALIEN.NSTAGES - 1) : 0;
+    const baseFair = inRound ? fair100 : 100;
+    const st = NEONALIEN.STAGES[d];
+    weaponBtns.forEach((btn, i) => {
+        const p = st.p[i], g = st.g[i];
+        const nextNet = NEONALIEN.net100Of(NEONALIEN.gain100Of(baseFair, g));
+        btn.querySelector('.wi-emoji').textContent = NEONALIEN.WEAPONS[i].emoji;
+        btn.querySelector('.wi-name').textContent = NEONALIEN.WEAPONS[i].name;
+        btn.querySelector('.wi-tag').textContent = NEONALIEN.WEAPONS[i].tag;
+        const pct = p * 100;
+        btn.querySelector('.wi-prob').textContent = '격추 ' + (Math.round(pct) === pct ? pct.toFixed(0) : pct.toFixed(1)) + '%';
+        btn.querySelector('.wi-next').textContent = '→ ×' + fmtMult(nextNet);
+        btn.dataset.prob = String(p);
+        btn.dataset.next = String(nextNet);
+        btn.classList.toggle('active', i === lastWeapon);
+    });
+}
+
+function renderControls() {
+    if (busy) {
+        startBtn.disabled = true;
+        startBtn.textContent = inRound ? '🚀 발사 중...' : '🚀 함선 출격...';
+        cashBtn.disabled = true;
+        cashBtn.classList.remove('ready');
+        weaponBtns.forEach(b => { b.disabled = true; });
+    } else if (inRound) {
+        startBtn.disabled = true;
+        startBtn.textContent = '🚀 무기를 선택하세요';
+        weaponBtns.forEach(b => { b.disabled = false; });
+        cashBtn.disabled = hits < 1;
+        cashBtn.textContent = hits >= 1 ? ('💰 워프 이탈 ×' + fmtMult(net100)) : '💰 워프 이탈';
+        cashBtn.classList.toggle('ready', hits >= 1);
+    } else {
+        startBtn.disabled = false;
+        startBtn.textContent = '🚀 출격 (' + fmt(bet) + ')';
+        weaponBtns.forEach(b => { b.disabled = true; });
+        cashBtn.disabled = true;
+        cashBtn.textContent = '💰 워프 이탈';
+        cashBtn.classList.remove('ready');
+    }
+}
+function updateControls() {
+    renderControls();
+    renderHud();
+    renderLadder();
+    renderWeapons();
+}
+
+/* ---------------- Confetti (local LCG) ---------------- */
+const cvs = $('confetti');
+const cctx = cvs.getContext('2d');
+let particles = [];
+let confettiRunning = false;
+function sizeCanvas() { cvs.width = window.innerWidth; cvs.height = window.innerHeight; }
+sizeCanvas();
+window.addEventListener('resize', sizeCanvas);
+const CONFETTI_COLORS = ['#22f0ff', '#ff3bd4', '#b6ff3b', '#ffc94a', '#ffffff', '#8a5cff', '#9ffcff'];
+function confettiBurst(n) {
+    for (let i = 0; i < n; i++) {
+        particles.push({
+            x: window.innerWidth / 2 + (crand() - 0.5) * window.innerWidth * 0.62,
+            y: window.innerHeight * 0.32 + (crand() - 0.5) * 90,
+            vx: (crand() - 0.5) * 8,
+            vy: -crand() * 10 - 3,
+            size: 4 + crand() * 6,
+            rot: crand() * 360,
+            vr: (crand() - 0.5) * 14,
+            color: CONFETTI_COLORS[Math.floor(crand() * CONFETTI_COLORS.length)],
+            life: 1
+        });
+    }
+    if (!confettiRunning) { confettiRunning = true; requestAnimationFrame(confettiFrame); }
+}
+function confettiFrame() {
+    cctx.clearRect(0, 0, cvs.width, cvs.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy;
+        p.vy += 0.42;
+        p.vx *= 0.995;
+        p.rot += p.vr;
+        p.life -= 0.009;
+        if (p.life <= 0 || p.y > window.innerHeight + 40) { particles.splice(i, 1); continue; }
+        cctx.save();
+        cctx.translate(p.x, p.y);
+        cctx.rotate(p.rot * Math.PI / 180);
+        cctx.globalAlpha = Math.max(0, p.life);
+        cctx.fillStyle = p.color;
+        cctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * (0.5 + 0.5 * Math.abs(Math.cos(p.rot))));
+        cctx.restore();
+    }
+    if (particles.length > 0) requestAnimationFrame(confettiFrame);
+    else { confettiRunning = false; cctx.clearRect(0, 0, cvs.width, cvs.height); }
+}
+
+/* ---------------- Win overlay ---------------- */
+let winOverlayTimer = null;
+function showBanner(title, amount, sub, holdMs) {
+    $('woTitle').textContent = title;
+    $('woAmount').textContent = amount;
+    $('woMult').textContent = sub || '';
+    const ov = $('winOverlay');
+    ov.classList.add('show');
+    clearTimeout(winOverlayTimer);
+    winOverlayTimer = setTimeout(() => ov.classList.remove('show'), holdMs || 1600);
+}
+function showWinOverlay(pay, n100, kind, wavesReached) {
+    const x = n100 / 100;
+    let title = '', tier = '';
+    if (x >= NEONALIEN.JACKPOT_MULT) { title = '👑 JACKPOT'; tier = 'jack'; }
+    else if (x >= NEONALIEN.MEGA_MULT) { title = '💥 MEGA WIN'; tier = 'mega'; }
+    else if (x >= NEONALIEN.BIG_MULT) { title = '🔥 BIG WIN'; tier = 'big'; }
+    if (!title) return '';
+    const sub = x.toFixed(2) + 'x 베팅 · ' + wavesReached + '웨이브' + (kind === 'mothership' ? ' · 👑 모선 마더십' : '');
+    showBanner(title, '+' + fmt(pay), sub, tier === 'big' ? 1700 : 2400);
+    $('winOverlay').dataset.tier = tier;
+    if (tier === 'jack') { SFX.jackpot(); confettiBurst(190); flashScreen(); }
+    else if (tier === 'mega') { SFX.jackpot(); confettiBurst(130); flashScreen(); }
+    else { SFX.bigWin(); confettiBurst(80); }
+    return tier;
+}
+function showClashBanner(text, cls) {
+    clashBanner.textContent = text;
+    clashBanner.classList.remove('win', 'lose', 'show');
+    clashBanner.classList.add(cls);
+    void clashBanner.offsetWidth;
+    clashBanner.classList.add('show');
+}
+
+/* ---------------- Ad / relief ---------------- */
+let adRunning = false;
+let adToken = 0;
+function openAd() {
+    if (adRunning) return;
+    adRunning = true;
+    SFX.ensure();
+    const fill = $('adFill');
+    const timeEl = $('adTime');
+    fill.style.width = '0%';
+    timeEl.textContent = '5초 후 충전 완료...';
+    $('adOverlay').classList.add('show');
+    const my = ++adToken;
+    const t0 = performance.now();
+    const tick = () => {
+        if (my !== adToken) return;
+        const el = performance.now() - t0;
+        const p = Math.min(el / 5000, 1);
+        fill.style.width = (p * 100).toFixed(1) + '%';
+        const left = Math.ceil((5000 - el) / 1000);
+        timeEl.textContent = left > 0 ? left + '초 후 충전 완료...' : '충전 중...';
+        if (p < 1) { setTimeout(tick, 100); return; }
+        adRunning = false;
+        $('adOverlay').classList.remove('show');
+        addChips(5000);
+        SFX.reward();
+        confettiBurst(40);
+        setStatus('📺 광고 시청 완료! 무료 칩 +5,000 충전', true);
+    };
+    setTimeout(tick, 120);
+}
+function skipAd() {
+    if (!adRunning) return;
+    adToken++;
+    adRunning = false;
+    $('adOverlay').classList.remove('show');
+    setStatus('광고를 건너뛰었습니다 — 무료 칩은 지급되지 않습니다');
+    SFX.bad();
+}
+function showRelief() {
+    if (Math.floor(balance) >= 100) return;
+    $('reliefOverlay').classList.add('show');
+}
+function claimRelief() {
+    addChips(2000);
+    $('reliefOverlay').classList.remove('show');
+    SFX.relief();
+    confettiBurst(45);
+    setStatus('🚨 긴급 구호금 +2,000칩 지급 완료', true);
+}
+
+/* ---------------- Round flow ---------------- */
+function finishRound(pay, kind, n100v, wavesReached) {
+    const stake = roundStake;
+    const failName = NEONALIEN.STAGES[Math.min(depth, NEONALIEN.NSTAGES - 1)].name;
+    inRound = false;
+    busy = false;
+    if (pay > 0) {
+        addChips(pay);
+        stats.wins++;
+        if (pay > stats.maxWin) stats.maxWin = pay;
+        const x = n100v / 100;
+        if (x > stats.maxMult) stats.maxMult = x;
+        if (kind === 'mothership') stats.motherships = (stats.motherships || 0) + 1;
+    }
+    if (kind === 'breach') stats.losses++;
+    if (wavesReached > stats.maxWave) stats.maxWave = wavesReached;
+    stats.net += pay;
+    addHistory(pay, kind, n100v, wavesReached);
+    saveStats();
+    renderStats();
+    flashPayTag(fmt(pay));
+
+    /* 전장을 다음 라운드 대기 상태로 */
+    depth = 0; hits = 0; fair100 = 100; net100 = 0;
+    scene.beams = []; scene.enemyBolt = null; scene.enemyDead = 0; scene.enemyAlpha = 1;
+    scene.enemyFlash = 0; scene.warp = 0; scene.shipBoom = 0;
+    scene.ship.tx = SW * 0.5; scene.ship.ty = spaceGeom().shipY;
+    updateControls();
+
+    if (kind === 'breach') {
+        setStatus('💥 실드 붕괴! ' + (wavesReached > 0 ? wavesReached + '웨이브 격추 뒤 ' : '') + failName + '에서 적의 반격 — 베팅 ' + fmt(stake) + '칩 몰수', false);
+        showFloat('💥 실드 붕괴', (wavesReached > 0 ? wavesReached + '웨이브 격추 · ' : '') + '베팅 몰수');
+    } else if (kind === 'mothership') {
+        setStatus('👑 모선 마더십 격파! +' + fmt(pay) + '칩 (×' + fmtMult(n100v) + ' · 6웨이브 완파)', true);
+        showWinOverlay(pay, n100v, 'mothership', wavesReached);
+    } else {
+        SFX.cashout();
+        setStatus('💰 워프 이탈! +' + fmt(pay) + '칩 (×' + fmtMult(n100v) + ' · ' + wavesReached + '웨이브)', true);
+        const tier = showWinOverlay(pay, n100v, 'cashout', wavesReached);
+        if (!tier) showFloat('💰 +' + fmt(pay), '×' + fmtMult(n100v) + ' · ' + wavesReached + '웨이브');
+    }
+    if (balance < 100) { SFX.bad(); showRelief(); }
+}
+
+async function animateFire(weaponIdx, hit, token) {
+    const d = Math.min(depth, NEONALIEN.NSTAGES - 1);
+    const tx = targetX(weaponIdx), ty = targetY();
+    const g = spaceGeom();
+    scene.ship.tx = tx;
+    scene.aimWeapon = weaponIdx;
+    const wName = NEONALIEN.WEAPONS[weaponIdx].emoji + ' ' + NEONALIEN.WEAPONS[weaponIdx].name;
+    SFX.fire(weaponIdx);
+    await sleep(210);
+    if (token !== roundToken) return;
+    const sx = scene.ship.x, sy = scene.ship.y - 14;
+    if (weaponIdx === 0) {
+        scene.beams.push({ kind: 0, x0: sx, y0: sy, x1: tx, y1: ty, t: -0.04, dur: 0.30 });
+        scene.beams.push({ kind: 0, x0: sx, y0: sy, x1: tx, y1: ty, t: -0.10, dur: 0.30 });
+        scene.beams.push({ kind: 0, x0: sx, y0: sy, x1: tx, y1: ty, t: -0.16, dur: 0.30 });
+    } else if (weaponIdx === 1) {
+        scene.beams.push({ kind: 1, x0: sx, y0: sy, x1: tx, y1: ty, t: 0, dur: 0.34 });
+    } else {
+        scene.beams.push({ kind: 2, x0: sx, y0: sy, x1: tx, y1: ty, t: 0, dur: 0.34 });
+    }
+
+    if (hit) {
+        await sleep(170);
+        if (token !== roundToken) return;
+        spawnBurst(tx, ty, weaponIdx);
+        scene.enemyDead = 0.001;
+        scene.enemyFlash = 1;
+        scene.shake = weaponIdx === 2 ? 0.85 : 0.55;
+        scene.flash = 0.7;
+        scene.flashCol = weaponIdx === 0 ? '80,220,255' : weaponIdx === 1 ? '255,90,220' : '190,140,255';
+        showClashBanner(weaponIdx === 2 ? '💥 블랙홀 명중!' : weaponIdx === 1 ? '⚡ 이온 빔 명중!' : '🔫 레이저 명중!', 'win');
+        SFX.explode(weaponIdx);
+        await sleep(190);
+        if (token !== roundToken) return;
+        if (d + 1 < NEONALIEN.NSTAGES) {
+            scene.waveIdx = d + 1;
+            scene.enemyDead = 0; scene.enemyAlpha = 0; scene.enemyFlash = 0;
+            SFX.waveIn();
+            await sleep(300);
+            if (token !== roundToken) return;
+        }
+        scene.ship.tx = SW * 0.5;
+    } else {
+        await sleep(120);
+        if (token !== roundToken) return;
+        scene.enemyFlash = 1;
+        scene.enemyBolt = { t: 0, dur: 0.26, x0: SW * 0.5, y0: g.enemyY + 14, x1: scene.ship.x, y1: scene.ship.y - 6 };
+        SFX.enemyFire();
+        await sleep(200);
+        if (token !== roundToken) return;
+        spawnShipDown();
+        scene.shipBoom = 1;
+        scene.enemyBolt = null;
+        scene.shake = 1; scene.flash = 0.85; scene.flashCol = '255,85,110';
+        showClashBanner('💥 실드 붕괴!', 'lose');
+        SFX.shieldBreak();
+        await sleep(230);
+        if (token !== roundToken) return;
+        SFX.shipDown();
+        await sleep(300);
+        if (token !== roundToken) return;
+    }
+}
+
+async function startRound() {
+    if (busy || inRound) return;
+    if (document.querySelector('.overlay.show')) return;
+    SFX.ensure();
+    if (bet < 100) bet = 100;
+    if (bet > balance) {
+        SFX.bad();
+        if (balance < 100) showRelief();
+        else setStatus('보유 칩이 부족합니다 — 베팅을 낮춰주세요', false);
+        return;
+    }
+    const stake = bet;
+    roundStake = stake;
+    depth = 0; hits = 0; fair100 = 100; net100 = 0;
+    inRound = true;
+    balance -= stake;
+    saveBalance();
+    renderBalance(true);
+    stats.rounds++;
+    stats.net -= stake;
+    renderStats();
+    SFX.bet();
+    SFX.engine();
+    scene.beams = []; scene.enemyBolt = null; scene.enemyDead = 0; scene.enemyAlpha = 0;
+    scene.enemyFlash = 0; scene.warp = 0; scene.shipBoom = 0;
+    scene.ship.x = SW * 0.5; scene.ship.y = spaceGeom().shipY + 26;
+    scene.ship.tx = SW * 0.5; scene.ship.ty = spaceGeom().shipY;
+    payTag.textContent = '0';
+    busy = true;
+    updateControls();
+    const st = NEONALIEN.STAGES[0];
+    setStatus('🚀 출격! ' + st.emoji + ' ' + st.name + ' 출현 — 요격 준비 (1/6)', true);
+    const token = ++roundToken;
+    await sleep(520);
+    if (token !== roundToken) return;
+    busy = false;
+    updateControls();
+    setStatus('🚀 요격 준비 완료 — ' + st.emoji + ' ' + st.name + '에 사용할 무기를 선택하세요 (1/6)', true);
+}
+
+async function fire(weaponIdx) {
+    if (busy || !inRound) return;
+    if (document.querySelector('.overlay.show')) return;
+    if (weaponIdx < 0 || weaponIdx > 2) return;
+    SFX.ensure();
+    const token = ++roundToken;
+    busy = true;
+    lastWeapon = weaponIdx;
+    updateControls();
+    const d = Math.min(depth, NEONALIEN.NSTAGES - 1);
+    const st = NEONALIEN.STAGES[d];
+    const p = st.p[weaponIdx], g = st.g[weaponIdx];
+    const hit = Math.random() < p;   /* 격추 판정 — RNG 1회 소비 */
+    setStatus('🚀 ' + st.emoji + ' ' + st.name + ' 공격 — ' + NEONALIEN.WEAPONS[weaponIdx].emoji + ' ' + NEONALIEN.WEAPONS[weaponIdx].name + ' 발사!', false);
+    await animateFire(weaponIdx, hit, token);
+    if (token !== roundToken) return;
+
+    if (!hit) {
+        finishRound(0, 'breach', 0, hits);
+        return;
+    }
+
+    hits++;
+    fair100 = NEONALIEN.gain100Of(fair100, g);
+    net100 = NEONALIEN.net100Of(fair100);
+    depth = d + 1;
+
+    if (depth >= NEONALIEN.NSTAGES) {
+        const payFin = NEONALIEN.payoutFor(roundStake, net100);
+        finishRound(payFin, 'mothership', net100, hits);
+        return;
+    }
+
+    const payNow = NEONALIEN.payoutFor(roundStake, net100);
+    const nextSt = NEONALIEN.STAGES[depth];
+    busy = false;
+
+    if (autoTarget > 0 && net100 >= Math.round(autoTarget * 100)) {
+        busy = true;
+        updateControls();
+        setStatus('🤖 자동 워프 이탈 ×' + autoTarget + ' 발동! (' + hits + '웨이브 · ×' + fmtMult(net100) + ' · +' + fmt(payNow) + ')', true);
+        setTimeout(() => {
+            if (token === roundToken && inRound) { busy = false; cashOut(); }
+        }, 420);
+        return;
+    }
+
+    updateControls();
+    setStatus('🎯 격추 성공! ' + hits + '웨이브 돌파 — 💰 워프 이탈 ×' + fmtMult(net100) + ' (+' + fmt(payNow) + ') 또는 ' + nextSt.emoji + ' ' + nextSt.name + ' 요격', true);
+    showFloat('🎯 격추!', hits + '웨이브 · ×' + fmtMult(net100));
+}
+
+async function cashOut() {
+    if (!inRound || busy || hits < 1) return;
+    if (document.querySelector('.overlay.show')) return;
+    SFX.ensure();
+    busy = true;
+    const token = ++roundToken;
+    const pay = NEONALIEN.payoutFor(roundStake, net100);
+    updateControls();
+    setStatus('💰 워프 이탈 — ' + hits + '웨이브 ×' + fmtMult(net100) + ' (+' + fmt(pay) + ')', true);
+    scene.warp = 1;
+    scene.ship.ty = spaceGeom().shipY - 70;
+    SFX.warp();
+    await sleep(380);
+    if (token !== roundToken) return;
+    finishRound(pay, 'cashout', net100, hits);
+}
+
+/* ---------------- Pay table ---------------- */
+function buildPayInfo() {
+    payGrid.innerHTML = '';
+    NEONALIEN.STAGES.forEach((st, d) => {
+        const card = document.createElement('div');
+        card.className = 'pay-card';
+        card.dataset.wave = String(d);
+        const head = document.createElement('div');
+        head.className = 'pc-head';
+        const em = document.createElement('span'); em.className = 'pc-emoji'; em.textContent = st.emoji;
+        const nm = document.createElement('span'); nm.className = 'pc-name'; nm.textContent = st.name;
+        const rk = document.createElement('span'); rk.className = 'pc-rank'; rk.textContent = st.round + ' · ' + st.en;
+        head.appendChild(em); head.appendChild(nm); head.appendChild(rk);
+        card.appendChild(head);
+        const row = document.createElement('div');
+        row.className = 'pc-weapons';
+        for (let s = 0; s < 3; s++) {
+            const cell = document.createElement('div');
+            cell.className = 'pc-weapon';
+            const pct = st.p[s] * 100;
+            const pTxt = (Math.round(pct) === pct ? pct.toFixed(0) : pct.toFixed(1)) + '%';
+            cell.innerHTML = NEONALIEN.WEAPONS[s].emoji + ' ' + NEONALIEN.WEAPONS[s].name + ' <b>' + pTxt + ' · ×' + (st.g[s] / 100).toFixed(2) + '</b>';
+            row.appendChild(cell);
+        }
+        card.appendChild(row);
+        payGrid.appendChild(card);
+    });
+    payNote.innerHTML =
+        '격추 배수 = <b>0.96 × 지금까지의 무기 배율 누적 곱</b> (은하 방어막 세금 4% · 소수 둘째 자리 반올림). 모든 무기는 <b>격추 확률 × 배율 = 1</b> 인 공정 배율이라 어느 무기로 어느 웨이브에서 멈추든(자동 워프 이탈 포함) 이론 <b>RTP 95.80% ~ 96.25%</b> — 최적 전략 상한도 <b>96.25%</b>, 100% 초과 착취 구간 0. ' +
+        '예: 🔫 레이저 연사 1웨이브 성공 → <b>×1.20</b> · 🔫 레이저 연사 6웨이브 모선 마더십 → <b>×192.00</b> · ⚡ 이온 빔 6웨이브 → <b>×983.04</b> · 💥 블랙홀 미사일 6웨이브 → <b>×7,680.00</b>. ' +
+        '<b>🔥 BIG WIN 15x</b> · <b>💥 MEGA WIN 50x</b> · <b>👑 JACKPOT 200x</b> (모선 마더십 격파 시 자동 정산).';
+    const rt = $('rulesTable');
+    if (rt) {
+        let html = '<table class="rules-table"><tr><th>웨이브</th><th>적 함선</th><th>🔫 레이저</th><th>⚡ 이온</th><th>💥 블랙홀</th></tr>';
+        NEONALIEN.STAGES.forEach(st => {
+            html += '<tr><td>' + st.round + '</td><td>' + st.emoji + ' ' + st.short + '</td>';
+            for (let s = 0; s < 3; s++) {
+                const pct = st.p[s] * 100;
+                const pTxt = (Math.round(pct) === pct ? pct.toFixed(0) : pct.toFixed(1)) + '%';
+                html += '<td class="g">' + pTxt + ' / ×' + (st.g[s] / 100).toFixed(2) + '</td>';
+            }
+            html += '</tr>';
+        });
+        html += '</table>';
+        rt.innerHTML = html;
+    }
+}
+
+/* ---------------- Bet controls ---------------- */
+function clampBet(v) {
+    v = Math.floor(v);
+    if (!isFinite(v) || v < 100) v = 100;
+    if (v > Math.max(100, Math.floor(balance))) v = Math.max(100, Math.floor(balance));
+    return v;
+}
+function setBet(v) {
+    if (inRound || busy) return;
+    bet = clampBet(v);
+    try { localStorage.setItem(STORE_BET, String(bet)); } catch (e) {}
+    renderBet();
+    renderControls();
+    SFX.click();
+}
+document.querySelectorAll('.preset').forEach(btn => {
+    btn.addEventListener('click', () => { SFX.ensure(); setBet(parseInt(btn.dataset.bet, 10)); });
+});
+document.querySelectorAll('.adjust').forEach(btn => {
+    btn.addEventListener('click', () => {
+        SFX.ensure();
+        if (inRound || busy) return;
+        const adj = btn.dataset.adj;
+        if (adj === 'half') setBet(Math.max(100, Math.floor(bet / 2)));
+        else if (adj === 'double') setBet(bet * 2);
+        else if (adj === 'max') {
+            const presets = [100, 500, 1000, 5000, 10000];
+            let pick = 100;
+            presets.forEach(p => { if (p <= balance) pick = p; });
+            setBet(pick);
+        } else if (adj === 'allin') {
+            setBet(balance);
+        }
+    });
+});
+document.querySelectorAll('.auto-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+        SFX.ensure();
+        autoTarget = parseFloat(btn.dataset.auto) || 0;
+        document.querySelectorAll('.auto-opt').forEach(b => b.classList.toggle('on', b === btn));
+        SFX.click();
+        setStatus(autoTarget > 0 ? ('🤖 자동 워프 이탈 목표 ×' + autoTarget + ' 설정') : '🤖 자동 워프 이탈 OFF', autoTarget > 0);
+        if (autoTarget > 0 && inRound && !busy && hits >= 1) {
+            if (net100 >= Math.round(autoTarget * 100)) cashOut();
+        }
+    });
+});
+
+/* ---------------- Wiring ---------------- */
+startBtn.addEventListener('click', () => { SFX.ensure(); startRound(); });
+cashBtn.addEventListener('click', () => { SFX.ensure(); cashOut(); });
+weaponBtns.forEach(btn => {
+    btn.addEventListener('click', () => { SFX.ensure(); fire(parseInt(btn.dataset.weapon, 10)); });
+});
+soundBtn.addEventListener('click', () => {
+    const m = SFX.toggle();
+    soundBtn.textContent = m ? '🔇' : '🔊';
+});
+$('rulesBtn').addEventListener('click', () => { SFX.ensure(); $('rulesOverlay').classList.add('show'); });
+$('rulesClose').addEventListener('click', () => $('rulesOverlay').classList.remove('show'));
+$('freeBtn').addEventListener('click', () => openAd());
+$('adSkipBtn').addEventListener('click', () => skipAd());
+$('reliefBtn').addEventListener('click', () => claimRelief());
+$('reliefAdBtn').addEventListener('click', () => {
+    $('reliefOverlay').classList.remove('show');
+    openAd();
+});
+['adOverlay', 'reliefOverlay', 'rulesOverlay'].forEach(id => {
+    const ov = $(id);
+    ov.addEventListener('click', e => {
+        if (e.target === ov && id !== 'adOverlay') ov.classList.remove('show');
+    });
+});
+
+document.addEventListener('keydown', e => {
+    const modalOpen = !!document.querySelector('.overlay.show');
+    if (e.code === 'Escape') {
+        ['rulesOverlay', 'reliefOverlay'].forEach(id => $(id).classList.remove('show'));
+        return;
+    }
+    if (modalOpen) return;
+    if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        if (e.repeat) return;
+        SFX.ensure();
+        if (!inRound) startRound();
+        else if (!busy) fire(lastWeapon);
+    } else if (e.code === 'KeyC') {
+        if (e.repeat) return;
+        SFX.ensure();
+        cashOut();
+    } else if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') {
+        if (e.repeat) return;
+        SFX.ensure();
+        fire(parseInt(e.code.slice(-1), 10) - 1);
+    }
+});
+
+/* ---------------- Wallet sync ---------------- */
+Wallet.subscribe(function (shared) {
+    if (busy || inRound) return;
+    if (shared === balance) return;
+    balance = shared;
+    renderBalance();
+    renderBet();
+    renderControls();
+});
+
+/* ---------------- Init ---------------- */
+buildPayInfo();
+sizeSpace();
+requestAnimationFrame(drawSpace);
+
+balance = loadBalance();
+const savedBet = parseInt(localStorage.getItem(STORE_BET) || '', 10);
+if (isFinite(savedBet) && savedBet >= 100) bet = savedBet;
+if (bet > balance && balance >= 100) bet = clampBet(balance);
+loadStats();
+renderBalance();
+renderBet();
+renderStats();
+renderHistoryTape();
+updateControls();
+if (SFX.muted) soundBtn.textContent = '🔇';
+if (balance < 100) showRelief();
+</script>
+</body>
+</html>
